@@ -34,10 +34,10 @@ This guide also uses the latest versions for all software demonstrated as of its
 ### 📋 Order of projects configuration
 If one or more of the previous items is not yet configured please come back to this section after you complete their configuration steps.
 
->  - ✅ [M2Dev Server Source](https://github.com/d1str4ught/m2dev-server-src)
->  - ✅ [M2Dev Server](https://github.com/d1str4ught/m2dev-server)
->  - ✅ [M2Dev Client Source](https://github.com/d1str4ught/m2dev-client-src)
->  - ▶️ [M2Dev Client](https://github.com/d1str4ught/m2dev-client)&nbsp;&nbsp;&nbsp;&nbsp;[**YOU ARE HERE**]&nbsp;&nbsp;&nbsp;&nbsp;[**ALSO CONTAINS ADDITIONAL INFORMATION FOR POST-INSTALLATION STEPS**]
+>  - ✅ [M2Dev Server Source](https://github.com/itsketz/m2dev-server-src)
+>  - ✅ [M2Dev Server](https://github.com/itsketz/m2dev-server)
+>  - ✅ [M2Dev Client Source](https://github.com/itsketz/m2dev-client-src)
+>  - ▶️ [M2Dev Client](https://github.com/itsketz/m2dev-client)&nbsp;&nbsp;&nbsp;&nbsp;[**YOU ARE HERE**]&nbsp;&nbsp;&nbsp;&nbsp;[**ALSO CONTAINS ADDITIONAL INFORMATION FOR POST-INSTALLATION STEPS**]
 
 <br>
 
@@ -79,7 +79,7 @@ To clone the client, open up your command prompt and `cd` into your desired loca
   > Open up your terminal inside or `cd` into your desired folder and type this command:
   >
   > ```
-  > git clone https://github.com/d1str4ught/m2dev-client.git
+  > git clone https://github.com/itsketz/m2dev-client.git
   > ```
   >
   > <br>
@@ -389,7 +389,7 @@ Feeling ready to take on the WORLD??? Start by your first pull request!
   >
   > <br>
   >
-  > As you can see it says "**forked from d1str4ught/m2dev-server-src**".
+  > As you can see it says "**forked from itsketz/m2dev-server-src**".
   >
   > Also the highlighted message means that there are no pending changes in the official repo that this fork is lacking, nor it has any changes that the upstream (official) repo doesn't have. This is the state your fork needs to be in order to push a PR!
   >
@@ -408,7 +408,7 @@ Feeling ready to take on the WORLD??? Start by your first pull request!
   > Now add an upstream. An upstream is a repo that your fork gets updates from and is checked against whenever you are looking for changes. Execute this command:
   >
   > ```
-  > git remote add upstream https://github.com/d1str4ught/m2dev-server-src.git
+  > git remote add upstream https://github.com/itsketz/m2dev-server-src.git
   > ```
   >
   > This time, use the link from the official project as the upstream.
@@ -527,4 +527,4 @@ After finishing this part, you should now have knowledge of:
 ## A huge shoutout
 To the entire community that's been supporting this project and makes things possible!
 
-⭐ **NEW**: We are now on Discord, feel free to [check us out](https://discord.gg/ETnBChu2Ca)!
+⭐ **NEW**: We are now creeating a Discord, feel free to [check us out](https://discord.gg/)!
