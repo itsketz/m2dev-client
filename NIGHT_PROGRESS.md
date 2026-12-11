@@ -1,0 +1,62 @@
+# NIGHT_PROGRESS – autonomer Nachtlauf (Client, Branch `ki`)
+
+> Gestartet: 11.12.2026, 21:45 (Europe/Berlin) · Modell: Claude Opus 5.5
+> Repos: `itsketz/m2dev-client-src` + `itsketz/m2dev-client`, **nur Branch `ki`**, `main` unberührt (`1fa22c8` / `565a4a0`).
+> Diese Datei liegt inhaltsgleich in beiden Client-Repos. Details je Punkt: `Documents/DONE.md`, offene Funde: `Documents/TODO.md`.
+> Legende: `[x]` erledigt · `[ ]` offen · `[!] BLOCKIERT` (mit Begründung) · `[-]` bewusst nicht geändert (Entscheidung dokumentiert)
+> Verifikation: Windows-Build über GitHub Actions (`windows-latest`, MSVC) auf `ki`, ausgelöst per API.
+
+## Bereits vor dem Nachtlauf erledigt
+
+- [x] Schritt 0a/0b – `Documents/` (WORKFLOW, DONE, TODO, STRUKTUR)
+- [x] Einzelauftrag Discord-RPC entfernt – `src@9cba0f6`
+- [x] Schritt 1a – tote `#ifdef`-Blöcke – `src@1dfcf81`
+- [x] Schritt 1b – ungenutzte Funktionen/Variablen/Includes – `src@7cda687`
+- [x] Schritt 1c – verwaiste Dateien/Module – `src@7a7a375`, `cl@1d778b0`, Nachtrag `src@f278c59`, `cl@d16d0d6`
+- [x] Schritt 1d – obsoletes Python/C++-Glue – `src@113672c`, `cl@669ebfb`
+- [x] CI für `ki` freigeschaltet – `src@40e55a9` (Build 1a–1d: 0 Fehler)
+- [x] Schritt 2a – Abstürze & Lebenszyklus – `src@2750905` (Build: 0 Fehler)
+
+## Nachtlauf
+
+### Schritt 2b – Gameplay-, Netzwerk- & UI-Logik
+- [ ] wird bearbeitet …
+
+### Schritt 2c – Konfiguration, Pfade & Runtime
+- [ ] offen
+
+### Schritt 3a – Toolset & C++-Standard
+- [ ] offen
+
+### Schritt 3b – Hilfs- & Systembibliotheken
+- [ ] offen
+
+### Schritt 3c – Python-Runtime & Bindings
+- [ ] offen
+
+### Schritt 3d – Granny & Grafik/DirectX
+- [ ] offen
+
+### Schritt 4a – Heap-Allokationen & Lebensdauern
+- [ ] offen
+
+### Schritt 4b – VRAM, Texturen, Meshes, Granny
+- [ ] offen
+
+### Schritt 4c – Handles, Sockets, Threads, COM
+- [ ] offen
+
+### Schritt 5a – Messpunkte
+- [ ] offen
+
+### Schritt 5b – I/O-, Parsing- & Asset-Ladeketten
+- [ ] offen
+
+### Schritt 5c – Caching & Vorab-/Bedarfsladen
+- [ ] offen
+
+### Abschluss-Re-Check aller Punkte
+- [ ] offen
+
+## Abschluss-Report
+*(folgt am Ende)*
