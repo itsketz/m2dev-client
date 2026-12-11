@@ -3,7 +3,7 @@
 > Dieses Dokument liegt inhaltsgleich in **beiden** Repositories unter `Documents/STRUKTUR.md` (Branch `ki`).
 > Zugehörig: `Documents/WORKFLOW.md` (Arbeitsanweisung), `Documents/TODO.md` (Fundstellen je Unterschritt, IDs wie `[4a-01]`), `Documents/DONE.md` (Protokoll).
 > Stand der Analyse: 11.12.2026, Basis `main` = `m2dev-client-src@1fa22c8` / `m2dev-client@565a4a0`.
-> Änderungen am Code werden hier nachgezogen (zuletzt: Schritt 1d, `m2dev-client-src@113672c` + `m2dev-client@669ebfb`; davor 1c-Nachtrag `@f278c59`/`@d16d0d6`; davor Schritt 1b `@7cda687`; davor Schritt 1a `@1dfcf81`, Discord-RPC entfernt `@9cba0f6`). Details je Änderung: `Documents/DONE.md`.
+> Änderungen am Code werden hier nachgezogen (zuletzt: Schritt 2a, `m2dev-client-src@2750905`; davor Schritt 1d `@113672c`/`@669ebfb`; davor 1c-Nachtrag `@f278c59`/`@d16d0d6`; davor Schritt 1b `@7cda687`; davor Schritt 1a `@1dfcf81`, Discord-RPC entfernt `@9cba0f6`). Details je Änderung: `Documents/DONE.md`.
 
 ---
 
@@ -203,7 +203,7 @@ m2dev-client/
 5. `CPythonApplication::Initialize`, `CPythonLauncher` → `Py_Initialize` (frozen Stdlib).
 6. **`RunMainScript`**: ruft 33 `init*()`-Funktionen auf (nach Schritt 1d: 1.008 statt 1.158 Methoden in den Modultabellen, `grpThing` entfernt) und registriert damit die C++-Module (`pack`, `dbg`, `ime`, `grp`, `grpImage`, `grpText`, `wndMgr`, `app`, `systemSetting`, `chr`, `chrmgr`, `player`, `item`, `nonplayer`, `exchange`, `chat`, `textTail`, `net`, `miniMap`, `profiler`, `event`, `effect`, `fly`, `snd`, `eventMgr`, `shop`, `skill`, `quest`, `background`, `messenger`, `safebox`, `guild`, `ServerStateChecker` …), setzt `__DEBUG__`, führt **`system.py`** aus `root.pck` aus.
 7. `system.py` → Import-Hook → `prototype.py` → `app.Create(...)` (Fenster, D3D9-Gerät, Thread-Pool, IME) → `networkModule.MainStream` → **`app.Loop()`** (blockiert bis zum Beenden).
-8. Beim Beenden: `app.Clear()`, `Py_Finalize`, `app.Destroy()`, FreeType-Destroy.
+8. Beim Beenden: `app.Clear()`, `Py_Finalize`, `app.Destroy()` (beendet seit Schritt 2a **zuerst** den `CGameThreadPool`, danach Fenster, Karten, Charaktere, Ressourcen), FreeType-Destroy.
 
 ### 4.2 Hauptschleife (`CPythonApplication::Process`, ein Thread)
 

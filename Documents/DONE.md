@@ -155,3 +155,20 @@
 - **Warnungen:** 288 Meldungszeilen (MSBuild wiederholt jede Warnung), davon 236 × `LNK4099` (fehlende PDBs vorkompilierter Libs). Compiler-Warnungen im eigenen Code nur in `EterLib/IME.cpp`, `GameLib/MapManager.cpp`, `UserInterface/MarkManager.cpp`, `DumpProto/dump_proto.cpp` – **keine dieser Dateien wurde in 1a–1d geändert** (`git diff 1fa22c8..HEAD`), d. h. keine neuen Warnungen durch unsere Änderungen. Die bestehenden Warnungen sind als `[2a-07]`–`[2a-10]` eingetragen.
 - **Damit erfüllt:** Build-Verifikation von 1a („Build läuft fehlerfrei“), 1b („ohne neue Warnungen/Fehler“), 1c und 1d (Build-Teil).
 - **Weiterhin offen (nur auf Windows mit Server möglich):** Client-Start und UI-/Skript-Smoke-Test (1c/1d).
+
+## Schritt 2a — Abstürze & Lebenszyklus-Fehler (Client)
+
+- **Durchgang / Zeit:** 8 · 11.12.2026, ca. 21:30–21:45 (Europe/Berlin)
+- **Modell:** Claude Opus 5.5 (Empfehlung für komplexe Lebenszyklus-Bugs).
+- **Branch-Prüfung:** vorher `ki` = `05b28c0`, keine lokalen Änderungen; `main` = `1fa22c8` unverändert.
+- **Commit:** `m2dev-client-src@2750905` (5 Dateien, +20/−10).
+- **Behobene Fehler:**
+  - `[2a-03]` **Use-after-free beim Beenden:** `CGameThreadPool::Destroy()` lief in `CPythonApplication::Destroy()` erst nach dem Zerstören von Karten, Charakteren und Ressourcen; Hintergrund-Ladeaufträge (`[this, pArea]`, `[this, pTerrain]`, Datei-Lader) konnten auf freigegebene Objekte zugreifen. Pool wird jetzt als Erstes beendet.
+  - `[2a-01]` / `[2a-11]` Datenrennen auf `m_bShutdowned` in `CFileLoaderThread` und `TEMP_CAreaLoaderThread` → `std::atomic<bool>`; im Datei-Lader zusätzlich kein Leck mehr für Aufträge, die nach `Shutdown()` fertig werden (Prüfung unter dem Queue-Mutex).
+  - `[2a-09]` `DumpProto`: `%s` mit Argument `0` (sicherer Absturz beim Ausgeben der Mob-Tabelle) entfernt; `size_t` mit `%zu`.
+- **Umsortiert (kein Absturz):** `[2a-05]`→`[2b-05]`, `[2a-06]`→`[2b-06]`, `[2a-08]`→`[2b-07]`, `[2a-07]`→`[3a-07]`, `[2a-10]`→`[3a-08]`. `[2a-02]` bewusst unverändert (nur beim Start beschrieben).
+- **Verifikation:**
+  - **Windows-CI-Build** GitHub Actions `48869911743` auf `2750905`: **Erfolg, 0 Fehler**. Compiler-Warnungen 25 → 20 eindeutige; entfallen sind genau die 5 `DumpProto`-Formatwarnungen, **keine neue Warnung**.
+  - Statisch: `std::atomic<bool>` wird nur initialisiert, zugewiesen und gelesen (keine Kopie der Klassen – sonst Compilerfehler, CI sauber); `CGameThreadPool::Destroy()` ist idempotent und `Enqueue` nach `Destroy` führt Aufgaben synchron aus.
+- **Verifikation ausstehend (Windows mit Server):** Mehrfach Karte wechseln und während des Ladens den Client schließen – kein Absturz beim Beenden.
+- **Offene Punkte:** `[2a-12]` Es liegen keine Absturzberichte vor; für weitere Arbeit `syserr.txt`/Crash-Dumps sammeln oder ASan-Build per CI.

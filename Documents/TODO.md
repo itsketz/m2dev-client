@@ -89,18 +89,23 @@
 
 ### Schritt 2a
 *Crashs & Instabilitäten / Lebenszyklus*
-- [ ] `[2a-01]` `CFileLoaderThread::m_bShutdowned` ist ein normales `bool`, wird aber aus Pool-Threads gelesen und vom Hauptthread geschrieben (Data Race) – `src:src/EterLib/FileLoaderThread.h/.cpp`.
-- [ ] `[2a-02]` `CPackManager::GetFileWithPool`/`IsExist` lesen `m_entries` ohne Lock, `AddPack` sperrt – aktuell unkritisch, solange Packs nur beim Start geladen werden – `src:src/PackLib/PackManager.cpp`.
-- [ ] `[2a-03]` Shutdown-Reihenfolge prüfen: `CGameThreadPool` (statisch in `Main`) vs. `CFileLoaderThread` (statisches Member von `CResourceManager`) vs. `Py_Finalize` – zu prüfen auf Aufgaben, die nach dem Zerstören noch laufen.
-- [ ] `[2a-06]` **Skripte rufen nicht existierende Bindings auf** (bestand schon vor 1d, Laufzeitfehler bei Ausführung): `root/consolemodule.py` → `net.SendStrangePacket`, `chrmgr.EFFECT_STATE`, `snd.SetSoundScale`, `snd.SetAmbienceSoundScale`; `root/ui.py` → `wndMgr.TEXT_HORIZONTAL_ALIGN_ARABIC` (Z. ~471), `wndMgr.ClearSlotCoolTime` (Z. ~1479); `root/uiminimap.py` → `miniMap.RegisterColor` (Z. ~187); `root/uishop.py` → `shop.SetItemData` (Z. ~50). Je Fall prüfen: Binding ergänzen oder Aufruf entfernen.
-- [ ] `[2a-07]` **Zeiger auf 32 Bit abgeschnitten (x64):** `src:src/GameLib/MapManager.cpp:257` übergibt `(DWORD)mc_pcurEnvironmentData` an `ApplyLight` (C4311) – auf x64 werden die oberen 32 Bit verworfen; prüfen, wofür der Wert genutzt wird (Vergleich/Schlüssel?).
-- [ ] `[2a-08]` `src:src/EterLib/IME.cpp` (Z. 952, 1478, 1487, 1558, 1737): Casts `HKL` ↔ `DWORD`/`unsigned int` (C4311/C4312) – auf x64 Zeigerverkürzung; auf `HKL`/`UINT_PTR` umstellen.
-- [ ] `[2a-09]` `src:src/DumpProto/dump_proto.cpp:480`: `%s` im `fprintf` erhält `0` (int) → Absturz beim Ausgeben (C4313/C4477); weitere `%u`/`%d` für `size_t` (Z. 307, 617, 794).
-- [ ] `[2a-10]` `src:src/UserInterface/MarkManager.cpp` (Z. 102, 333, 340): Rückgabewert einer `[[nodiscard]]`-Funktion verworfen (C4834) – Fehlerfall wird ignoriert.
-- [ ] `[2a-05]` **JPEG-Speichern schlägt immer fehl:** `CPythonGraphic::SaveJPEG` (`src/EterPythonLib/PythonGraphic.cpp`) ruft `jpeg_save` aus `src/EterLib/JpegFile.h` – ein Stub, der immer 0 liefert; Python erhält „Failed to save JPEG“. Fix: echte Implementierung (z. B. `stb_image_write`, bereits im Repo) oder Funktion samt Binding entfernen (dann `JpegFile.*` löschen, Schritt 1d).
+- [x] `[2a-01]` `CFileLoaderThread::m_bShutdowned` jetzt `std::atomic<bool>`; nach `Shutdown()` fertig gewordene Ladeaufträge werden freigegeben statt in die bereits geleerte Queue gelegt (Leck) – `src@2750905`.
+- [ ] `[2a-02]` `CPackManager::GetFileWithPool`/`IsExist` lesen `m_entries` ohne Lock, `AddPack` sperrt – **bewusst unverändert**: Packs werden nur beim Start (vor dem Thread-Pool) geladen. Relevant erst, falls Packs zur Laufzeit nachgeladen werden – `src:src/PackLib/PackManager.cpp`.
+- [x] `[2a-03]` **Use-after-free beim Beenden behoben:** `CGameThreadPool` wurde in `CPythonApplication::Destroy()` erst nach `m_pyBackground`, `m_RaceManager`, `m_kChrMgr` usw. beendet; laufende Datei-/Karten-Ladeaufträge konnten auf zerstörte Objekte zugreifen. Pool wird jetzt als Erstes beendet (`Destroy()` ist idempotent; spätere `Enqueue`-Aufrufe laufen synchron) – `src@2750905`.
+- [x] `[2a-06]` → **verschoben nach `[2b-06]`** (Logikfehler, kein Absturz).
+- [x] `[2a-07]` → **verschoben nach `[3a-07]`**: `(DWORD)mc_pcurEnvironmentData` dient nur als Änderungszähler (`m_kSTPD.m_dwLightVersion`), kein Absturz; Warnung C4311 bei der Toolset-Bereinigung beheben.
+- [x] `[2a-08]` → **verschoben nach `[2b-07]`**: HKL-Konstanten wie `_CHT_HKL_DAYI` werden auf x64 als 32-Bit-Werte verglichen; echte HKL-Werte sind vorzeichenerweitert → Erkennung traditionell-chinesischer IMEs schlägt fehl (`src:src/EterLib/IME.cpp` Z. 952, 1478, 1487, 1558, 1737). Kein Absturz.
+- [x] `[2a-09]` `DumpProto`: `%s` erhielt `0` (Absturz beim Ausgeben der Mob-Tabelle) – Platzhalter entfernt; `size_t` mit `%zu` – `src@2750905`.
+- [x] `[2a-10]` → **verschoben nach `[3a-08]`**: verworfene `[[nodiscard]]`-Rückgabewerte in `sys_log`-Aufrufen (`src:src/UserInterface/MarkManager.cpp`), kein Absturz.
+- [x] `[2a-05]` → **verschoben nach `[2b-05]`** (Logikfehler, kein Absturz).
+- [x] `[2a-11]` `TEMP_CAreaLoaderThread::m_bShutdowned` (Karten-Lader) ebenfalls `std::atomic<bool>` – gleiches Muster wie `[2a-01]` – `src@2750905`.
+- [ ] `[2a-12]` Keine reproduzierbaren Absturzberichte vorhanden. Für weitere 2a-Arbeit: `syserr.txt`/Crash-Dumps vom Projektinhaber sammeln; zusätzlich ASan-Build (`-DENABLE_ASAN=ON`) per CI prüfen.
 
 ### Schritt 2b
 *Gameplay-, Netzwerk- & UI-Logik*
+- [ ] `[2b-05]` (aus `[2a-05]`) JPEG-Speichern schlägt immer fehl – `jpeg_save`-Stub in `src:src/EterLib/JpegFile.h`, Aufruf in `CPythonGraphic::SaveJPEG`.
+- [ ] `[2b-06]` (aus `[2a-06]`) 8 Skriptaufrufe auf nicht existierende Bindings (`consolemodule.py`, `ui.py`, `uiminimap.py`, `uishop.py`) – Liste in DONE Schritt 1d.
+- [ ] `[2b-07]` (aus `[2a-08]`) IME-HKL-Vergleiche auf x64 falsch.
 - [ ] `[2b-03]` **Falsche Fassung von `metin2_map_t1` geladen** (Server-Index 103): `cl:assets/outdoort1` stimmt nur zu 89,5 % mit `m2dev-server/share/locale/english/map/metin2_map_t1/server_attr` überein, `cl:assets/outdoorempirebattle1` zu 100 % (auch `Environment` passt). Fix-Optionen: Inhalt von `outdoort1/metin2_map_t1` durch die `outdoorempirebattle1`-Fassung ersetzen **oder** `outdoorempirebattle1` in die Pack-Liste nach `outdoort1` aufnehmen. Danach Ordner bereinigen.
 - [ ] `[2b-04]` **Weitere Kartenfassungen weichen vom Server ab** (geladene Fassung < 100 %): `season2/metin2_map_skipia_dungeon_01` (94,8 %, `season3_eu`-Fassung = 100 %, wird wegen Ladereihenfolge überschrieben → hängt mit `[2b-01]` zusammen), `metin2_map_skipia_dungeon_02` (96,9 %), `deviltower1` (92,6 %), `milgyo`, `t2–t4`, `guild_01–03`, `wl_01`, `sungzi` (97–99,6 %), `trent02` (Größe 4×4 vs. 3×3). `sungzi_*_hill_*`/`sungzi_snow_pass*` nur 2,5–6,4 % → zuerst Messmethode für diese Karten prüfen. Tabelle: STRUKTUR Kap. 6.3.
 - [ ] `[2b-01]` **Pack-Priorität:** `AddPack` überschreibt → der zuletzt geladene Pack gewinnt; die Patch-/Season-Packs stehen in der Liste **vor** den Basis-Packs. 889 Pfade, bei denen eine Basis-Version eine abweichende Patch-Version verdrängt (z. B. `ymir work/effect/background/*.mse`: `metin2_patch_eu3` ← `Effect`) – `src:src/UserInterface/UserInterface.cpp` (`PackInitialize`), `src:src/PackLib/PackManager.cpp`. Zu prüfen, welche Version korrekt ist. **Bestätigter Fall aus dem Server-Abgleich:** `season2/metin2_map_skipia_dungeon_01` – die `season3_eu`-Fassung passt zu 100 % zum Server, wird aber vom später geladenen `season2` (94,8 %) überschrieben.
@@ -124,6 +129,8 @@
 - [ ] `[3a-01]` `CMAKE_C_STANDARD` nicht gesetzt (README fordert C17) – `src:CMakeLists.txt`.
 - [ ] `[3a-02]` Pauschal unterdrückte Warnungen `/wd4828 /wd4996 /wd5033` – `src:CMakeLists.txt`; 4828 betrifft koreanische CP949-Kommentare (Umkodierung nach UTF-8 prüfen).
 - [x] `[3a-03]` CI-Workflow um Branch `ki` und `workflow_dispatch` erweitert – `src@40e55a9`. Hinweis: Pushes aus dieser Umgebung lösen den Lauf nicht automatisch aus; Start per API/„Run workflow“. Erster Lauf `48867633712`: **Erfolg**.
+- [ ] `[3a-07]` (aus `[2a-07]`) C4311 `GameLib/MapManager.cpp:257` – Licht-Version als `uintptr_t`/Zähler statt Zeiger-Cast.
+- [ ] `[3a-08]` (aus `[2a-10]`) C4834 `UserInterface/MarkManager.cpp` (Z. 102, 333, 340).
 - [ ] `[3a-05]` CI baut unnötig zstd-Tests und -Programme mit (`datagen`, `fullbench`, `fuzzer`, `paramgrill`, `zstd`, `zstreamtest`) – `src:vendor/CMakeLists.txt` (zstd-Optionen `ZSTD_BUILD_PROGRAMS`/`ZSTD_BUILD_TESTS` aus) → kürzere Build-Zeit.
 - [ ] `[3a-06]` 236 × `LNK4099` (PDB zu vorkompilierten Libs fehlt, u. a. Granny/Python) – kosmetisch, ggf. `/ignore:4099`.
 - [ ] `[3a-04]` Ausgangsbasis: C++20, MSVC v143/v145 – nächster Standard (C++23 `/std:c++latest`) prüfen.
