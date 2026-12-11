@@ -180,16 +180,16 @@
 
 ### Schritt 5a
 *Messpunkte & Engpass-Analyse*
-- [ ] `[5a-01]` Bisher nur eine Messung (`PackInitialize`, `GetTickCount`) – `src:src/UserInterface/UserInterface.cpp`. Messpunkte fehlen für Python-Start, Locale-Daten, Map-Load, Modell-/Textur-Load.
+- [x] `[5a-01]` Messpunkte über neuen Helfer `EterBase/LoadTimer.h` (`[LoadTime] … ms`, nur Debug-Log): App-Initialize, Python-Start, Modul-Registrierung, `LoadLocaleData`, `CMapManager::LoadMap` – `src@ccb614a`. Werte nur lokal messbar.
 
 ### Schritt 5b
 *I/O, Parsing & Asset-Ladeketten*
-- [ ] `[5b-01]` **Ladebremse:** `cl:config/metin2.cfg` setzt `PRE_LOADING_DELAY_TIME 20` und überschreibt damit den im Code auf 1 ms gesenkten Default; jeder Hintergrund-Ladeauftrag blockiert einen Pool-Worker 20 ms per `Sleep` (derselbe Pool lädt Karten-Areas) – `src:src/EterLib/FileLoaderThread.cpp:87`, `ResourceManager.cpp:13`, `src:src/UserInterface/PythonSystem.cpp`.
-- [ ] `[5b-02]` Pack-Start: 89 Packs sequenziell, jeder Index-Eintrag einzeln entschlüsselt und mit 261-Byte-Namensfeld in eine `unordered_map<string,…>` kopiert – `PackInitialize`, `src:src/PackLib/Pack.cpp`, `PackManager.cpp`.
-- [ ] `[5b-03]` Pro Datei neue `std::vector`-Allokation; `BufferPool` wird für das Ergebnis nur im Festplatten-Fallback genutzt – `src:src/PackLib/Pack.cpp`.
-- [ ] `[5b-04]` ~15.300 inhaltsgleiche Dateikopien (~367 MB) über verschiedene Asset-Ordner verteilt (MD5-Vergleich) – `cl:assets/`.
+- [x] `[5b-01]` `cl:config/metin2.cfg` 20 → 1 ms (`cl@7c57ec4`), Wert aus Konfigurationen im Code auf 0..5 ms begrenzt (`src@304ffaa`).
+- [x] `[5b-02]` Index-Keystream einmal pro Pack statt HChaCha20 je Eintrag (bitgleich), überlaufsichere Prüfungen, `file_name` terminiert, `reserve` – `src@a54f06d`. Parallelisierung des Pack-Starts nicht umgesetzt (Reihenfolge der Überlagerung muss erhalten bleiben).
+- [-] `[5b-03]` Ergebnis-Vektor je Datei bleibt: er gehört dem Aufrufer (Ressource), ein Pool brächte nur Kopien. Der Pool wird für den verschlüsselten Zwischenpuffer bereits genutzt.
+- [x] `[5b-04]` PackMaker speichert inhaltsgleiche Dateien je Pack nur einmal (5.171 Dateien / 88,5 MB roh) – `src@82410db`; Roundtrip unter Linux (locale, sound_m) byte-genau. Duplikate **über** Pack-Grenzen hinweg bleiben (würde Pack-Struktur ändern).
 
 ### Schritt 5c
 *Caching & Vorab-/Bedarfsladen*
-- [ ] `[5c-01]` Ressourcen werden über CRC32 des Dateinamens identifiziert (Kollisionsrisiko) – `src:src/EterLib/ResourceManager.cpp`.
-- [ ] `[5c-02]` Fest verdrahtete 30-s-Fenster (Vorlade-Referenz, Lösch-Wartezeit) und 30 Prüfungen pro Frame – `ResourceManager.cpp`; erst nach 4a-01 sinnvoll zu bewerten.
+- [x] `[5c-01]` Kollisionen werden jetzt gemeldet statt stillschweigend falsche Ressource; dabei Pufferüberlauf in `__GetFileCRC` (static char[MAX_PATH] ohne Längenprüfung) behoben – `src@8ab39e5`. Wechsel auf 64-Bit-Schlüssel [-]: CRC32 wird auch in Map-Daten (Objekt-CRCs) verwendet.
+- [-] `[5c-02]` 30-s-Fenster unverändert: nach Fix 4a-01 wirksam; Feinabstimmung erst mit lokalen Messwerten aus 5a sinnvoll.

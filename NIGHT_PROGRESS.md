@@ -77,17 +77,21 @@
 - [x] [4c-01] Timer-Auflösung gepaart, ungepaartes CoUninitialize entfernt – `src@1342fb4` – `src/UserInterface/UserInterface.cpp`
 - [x] [4c-01] ungenutzte CThread (Handle-Leck) entfernt – `src@3ecbd28` – `src/EterLib/Thread.h/.cpp`
 
-### Schritt 5a – Messpunkte
-- [ ] wird bearbeitet …
+### Schritt 5a – Messpunkte  ✅
+- [x] [5a-01] CLoadTimer-Messpunkte – `src@ccb614a` – `src/EterBase/LoadTimer.h`, `UserInterface.cpp`, `PythonApplication.cpp`, `GameLib/MapManager.cpp`
 
-### Schritt 5b – I/O-, Parsing- & Asset-Ladeketten
-- [ ] offen
+### Schritt 5b – I/O-, Parsing- & Asset-Ladeketten  ✅ (CI `48886552909`, `48888069608`)
+- [x] [5b-01] Ladeverzögerung 20 → 1 ms – `cl@7c57ec4` `config/metin2.cfg`; Begrenzung `src@304ffaa` `PythonSystem.cpp`
+- [x] [5b-02] Pack-Index schneller/robuster – `src@a54f06d` – `PackLib/Pack.cpp`, `PackManager.cpp`
+- [-] [5b-03] Ergebnis-Vektoren bleiben (gehören dem Aufrufer)
+- [x] [5b-04] PackMaker-Deduplizierung – `src@82410db` – `src/PackMaker/main.cpp` (Roundtrip byte-genau)
 
-### Schritt 5c – Caching & Vorab-/Bedarfsladen
-- [ ] offen
+### Schritt 5c – Caching & Vorab-/Bedarfsladen  ✅ (CI `48889679231`)
+- [x] [5c-01] Pufferüberlauf in `__GetFileCRC` behoben + Kollisionsmeldung – `src@8ab39e5` – `EterLib/ResourceManager.h/.cpp`
+- [-] [5c-02] Zeitfenster unverändert (erst messen)
 
 ### Abschluss-Re-Check aller Punkte
-- [ ] offen
+- [ ] wird bearbeitet …
 
 ## Abschluss-Report
 *(folgt am Ende)*

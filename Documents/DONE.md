@@ -223,3 +223,10 @@
 - **Commits:** `src@fd97fa5` [4a-01], `src@0c94bf5` [4a-02], `src@550133b` [4b-02], `src@1342fb4` + `src@3ecbd28` [4c-01]
 - **Ergebnis:** Referenz-Leck beim Hintergrund-Vorladen behoben (Hauptbefund: Ressourcen eines Frames blieben bis Programmende geladen); Besitz-Zeiger auf `unique_ptr`; toter Textur-Cache und tote Thread-Klasse entfernt; Timer-Auflösung und COM-Freigabe korrekt gepaart.
 - **Verifikation:** Windows-CI `48883180475` und `48884738186` erfolgreich, 0 Fehler, keine neue Warnung. Speichermessung (vorher/nachher) nur lokal möglich.
+
+## Schritt 5a/5b/5c — Ladezeiten (Client) · Nachtlauf
+
+- **Zeit:** 12.12.2026, ca. 01:00–02:15 · **Modell:** Claude Opus 5.5
+- **Commits:** `src@ccb614a` [5a-01], `src@304ffaa` + `cl@7c57ec4` [5b-01], `src@a54f06d` [5b-02], `src@82410db` [5b-04], `src@8ab39e5` [5c-01]
+- **Ergebnis:** Messpunkte; Ladebremse 20 ms entfernt; Pack-Index ohne HChaCha20 je Eintrag; PackMaker dedupliziert; Pufferüberlauf beim Normalisieren von Ressourcennamen behoben, CRC-Kollisionen werden gemeldet.
+- **Verifikation:** Keystream-Gleichheit lokal an 1000 Zufallseinträgen; PackMaker + Client-Lesecode unter Linux gebaut, `locale` und `sound_m` gepackt und alle 3.197 Dateien byte-genau verglichen; Windows-CI `48886552909`, `48888069608`, `48889679231` erfolgreich, 0 Fehler. Messwerte (5a) nur lokal.
