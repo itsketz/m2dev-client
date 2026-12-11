@@ -32,3 +32,29 @@
   - Python-Skripte unter `assets/root`, `uiscript`, `locale` parsen fehlerfrei mit Python 3 (`ast.parse`).
   - Kein Windows-Build durchgeführt (nicht nötig, da nur Dokumentation).
 - **Offene Punkte / Risiken:** Punkte mit „zu prüfen“ in TODO (z. B. `[2b-01]` gewollte Pack-Priorität, `[3c-03]` Debug-CRT) brauchen Bestätigung auf Windows bzw. durch den Projektinhaber. Entscheidungen offen: `[1a-05]` Discord behalten/entfernen, `[1c-08]` ungeladene Asset-Ordner.
+
+## Einzelauftrag — Server-Repos angelegt & Asset-Abgleich (Analyse)
+
+- **Durchgang / Zeit:** 2 · 11.12.2026, ca. 13:50–14:15 (Europe/Berlin)
+- **Modell:** Claude Opus 5.5
+- **Auftrag:** `m2dev-server-src` und `m2dev-server` in Branch `ki` übernehmen, Asset-Ordner des Clients mit dem Server abgleichen.
+- **Git:** In beiden Server-Repos `ki` von `main` erstellt und gepusht (`m2dev-server-src@ff37302`, `m2dev-server@baece27`, jeweils identisch mit `main`). In den Server-Repos wurde **nichts** geändert.
+- **Betroffene Dateien (Client-Repos):** `Documents/STRUKTUR.md` (neues Kapitel 6), `Documents/TODO.md` (`[1c-08]` präzisiert, neu `[1c-09]`, `[1c-10]`, `[2b-03]`, `[2b-04]`, `[2c-05]`, Ergänzung `[2b-01]`).
+- **Änderungen an Code/Assets:** keine.
+- **Verifikation / Methode:** Zuordnung Server-Karte → Client über `BasePosition` und `atlasinfo.txt` (wie `CPythonBackground::Warp`); Begehbarkeit `server_attr` (mit LZO aus `vendor/lzo-2.10` entpackt) gegen `attr.atr` verglichen; Monster über `mob_proto.txt` ↔ `npclist.txt`.
+- **Ergebnis:** `Outdoor` nicht benötigt. `outdoorempirebattle1` **benötigt** – enthält die zum Server passende `metin2_map_t1` (100 %), geladen wird aber die abweichende Fassung aus `outdoort1` (89,5 %). `outdoorfielddungeon1` benötigt, Atlas-Eintrag fehlt. `metin2_patch_pet2` vermutlich nicht benötigt.
+- **Offene Punkte / Risiken:** Sehr niedrige Werte bei `sungzi_*_hill_*`/`sungzi_snow_pass*` (2,5–6,4 %) noch nicht erklärt; vor Änderungen dort Messmethode prüfen.
+
+## Einzelauftrag — Discord-RPC entfernt (`[1a-05]`, `[1c-04]`)
+
+- **Durchgang / Zeit:** 2 · 11.12.2026, ca. 14:15 (Europe/Berlin)
+- **Modell:** Claude Opus 5.5
+- **Auftrag:** Entscheidung Projektinhaber: „discord funktion entfernen“.
+- **Commit:** `m2dev-client-src@9cba0f6` auf `ki` (getrennt von Dokumentations-Commits).
+- **Betroffene Dateien:**
+  - geändert: `src/CMakeLists.txt` (`add_subdirectory(Discord)` entfernt), `src/UserInterface/CMakeLists.txt` (Link auf `Discord` entfernt), `src/UserInterface/Locale_inc.h` (`//#define ENABLE_DISCORD_RPC` entfernt), `PythonApplication.cpp` (Start/Close), `PythonNetworkStream.cpp` (3× Update bei Phasenwechsel), `PythonNetworkStream.h` (3 Deklarationen), `PythonNetworkStreamPhaseGame.cpp` (Implementierung + `#pragma comment(lib, "discord_rpc_*.lib")`).
+  - gelöscht: `src/Discord/` (12 Dateien), `src/UserInterface/Discord.h`, `extern/include/discord_rpc.h`, `extern/include/discord_register.h`.
+  - Umfang: 22 Dateien, 1.888 Zeilen entfernt, keine Zeile hinzugefügt.
+- **Verifikation (Claude, statisch):** `grep -ri discord` über `src/`, `extern/`, CMake-Dateien → keine Treffer mehr. Alle entfernten Aufrufe lagen in `#if defined(ENABLE_DISCORD_RPC)`, der Schalter war nie gesetzt → der kompilierte Code ändert sich nicht, nur die gebaute/gelinkte Lib entfällt.
+- **Verifikation ausstehend (Windows):** `cmake -S . -B build` + Build `RelWithDebInfo`; Client starten, Login → Charakterwahl → Spiel → Beenden.
+- **Offene Punkte / Risiken:** `extern/include/rapidjson` jetzt ungenutzt → `[1c-11]`. Hinweis: Dieser Auftrag greift Schritt 1a/1c für genau einen Punkt vor; die übrigen Punkte von 1a/1c bleiben unberührt.

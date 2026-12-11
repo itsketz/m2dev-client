@@ -3,7 +3,7 @@
 > Dieses Dokument liegt inhaltsgleich in **beiden** Repositories unter `Documents/STRUKTUR.md` (Branch `ki`).
 > Zugehörig: `Documents/WORKFLOW.md` (Arbeitsanweisung), `Documents/TODO.md` (Fundstellen je Unterschritt, IDs wie `[4a-01]`), `Documents/DONE.md` (Protokoll).
 > Stand der Analyse: 11.12.2026, Basis `main` = `m2dev-client-src@1fa22c8` / `m2dev-client@565a4a0`.
-> Reine Bestandsaufnahme – es wurde **kein** Source-Code und **kein** Asset verändert.
+> Änderungen am Code werden hier nachgezogen (zuletzt: Discord-RPC entfernt, `m2dev-client-src@9cba0f6` auf `ki`). Details je Änderung: `Documents/DONE.md`.
 
 ---
 
@@ -14,12 +14,13 @@
 3. [Dependencies & Toolset](#3-dependencies--toolset)
 4. [Kern-Systeme & Datenflüsse](#4-kern-systeme--datenflüsse)
 5. [Bekanntes / Auffälliges](#5-bekanntes--auffälliges-bei-der-bestandsaufnahme)
+6. [Abgleich mit den Server-Repos](#6-abgleich-mit-den-server-repos)
 
 ---
 
 ## 1. Gesamtüberblick & Zusammenhang
 
-Das Projekt besteht aus vier Repos (Reihenfolge laut README): `m2dev-server-src` → `m2dev-server` → **`m2dev-client-src`** → **`m2dev-client`**. Dieses Dokument behandelt die beiden Client-Repos.
+Das Projekt besteht aus vier Repos (Reihenfolge laut README): `m2dev-server-src` → `m2dev-server` → **`m2dev-client-src`** → **`m2dev-client`**. Dieses Dokument behandelt die beiden Client-Repos; Kapitel 6 gleicht sie mit `m2dev-server` (Branch `ki` angelegt) ab.
 
 | Repo | Inhalt | Größe |
 |---|---|---|
@@ -67,10 +68,10 @@ m2dev-client-src/
 │                          (keine eigene .sln/.vcxproj im Repo – Solution wird von CMake in build/ erzeugt;
 │                          alte .sln/.vcproj liegen nur in vendor/-Bibliotheken)
 ├── .github/workflows/     CI: Windows-Build (RelWithDebInfo) bei Push auf main, Upload der bin/-Artefakte
-├── src/                   Eigener Code (16 statische Libs + 3 Executables)
+├── src/                   Eigener Code (15 statische Libs + 3 Executables)
 ├── extern/
 │   ├── include/           Header für DirectX 9/D3DX9, DirectInput, Granny, SpeedTree, Python 3.14,
-│   │                      WebView2, WIL, rapidjson, stb_image(+write), miniaudio, utf8, argparse, pcg, discord_rpc
+│   │                      WebView2, WIL, rapidjson, stb_image(+write), miniaudio, utf8, argparse, pcg
 │   └── library/           Vorkompilierte Binär-Libs (CMake IMPORTED/INTERFACE-Targets):
 │                          DirectX (d3d9, d3dx9, dinput8, dxguid), Granny (granny2_static),
 │                          Python (python314_static, ~105 MB), SpeedTree (static + static-debug),
@@ -99,7 +100,6 @@ m2dev-client-src/
 | **ScriptLib** | lib | 1k | Python-Einbettung: `CPythonLauncher` (Init, `RunFile` aus Pack, Traceback-Formatierung, Debug-Trace), `PythonUtils.h` mit Py2→Py3-Kompatibilitäts-Shims (`Py_InitModule`, `PyString_AsString` …) |
 | **EterPythonLib** | lib | 12k | UI-Fenstersystem für Python: `CWindowManager`, Fensterklassen, Slot-/Grid-Fenster, Module `grp`, `grpImage`, `grpText`, `wndMgr` |
 | **PythonModules** | lib | 616k (generiert) | Python-Standardbibliothek als *frozen* Bytecode (`M_*.c`, erzeugt mit `Tools/freeze/generate_legacy_frozen.py`) |
-| **Discord** | lib | 1,6k | Discord-RPC-Client (Named-Pipe-Verbindung) – aktuell deaktiviert, s. Kap. 5 |
 | **UserInterface** | **exe** | 61k | Hauptprogramm `Metin2_<Config>.exe`: `WinMain`, `CPythonApplication` (Hauptschleife), `CPythonNetworkStream` (alle Spielphasen + Paketverarbeitung), Instanzen/Charaktere, Spieler, Items, Skills, Chat, Gilde, Shop, Minimap, Quest, Gildenlogos (Mark-Up/-Download), Webseite (WebView2), Videos (DirectShow) und alle übrigen Python-Module |
 | **PackMaker** | **exe** | 0,1k | Erstellt aus einem Ordner eine `.pck` (zstd Level 17, `.py`-Dateien zusätzlich verschlüsselt) |
 | **DumpProto** | **exe** | 3k | Wandelt `item_proto.txt`/`mob_proto.txt` (+ `*_names_XX.txt`) in binäre, LZO-komprimierte Protos je Locale |
@@ -115,7 +115,7 @@ m2dev-client-src/
 
 #### Feature-Schalter
 - Global (CMake): `USE_LOD`, `DUNGEON_WORK`, `BUILDING_GRANNY_STATIC`, `GRANNY_THREADED`, `Py_NO_ENABLE_SHARED`, `UNICODE`, `NOMINMAX`, `_DISTRIBUTE` (Release/RelWithDebInfo), `DEBUG` (Debug); Option `ENABLE_ASAN`.
-- Spiel (`src/UserInterface/Locale_inc.h`): `ENABLE_COSTUME_SYSTEM`, `ENABLE_ENERGY_SYSTEM`, `ENABLE_DRAGON_SOUL_SYSTEM`, `ENABLE_NEW_EQUIPMENT_SYSTEM`, `ENABLE_ATLAS_SCALE`; **aus:** `ENABLE_DISCORD_RPC`.
+- Spiel (`src/UserInterface/Locale_inc.h`): `ENABLE_COSTUME_SYSTEM`, `ENABLE_ENERGY_SYSTEM`, `ENABLE_DRAGON_SOUL_SYSTEM`, `ENABLE_NEW_EQUIPMENT_SYSTEM`, `ENABLE_ATLAS_SCALE`. (`ENABLE_DISCORD_RPC` samt Modul `Discord` wurde entfernt.)
 - Version: `src/UserInterface/Version.h` → `1.0.28249.1`.
 
 ### 2.2 `m2dev-client`
@@ -186,7 +186,7 @@ m2dev-client/
 | Bilder | stb_image / stb_image_write, DDSTextureLoader9 | `extern/include`, `EterImageLib` |
 | Web | **WebView2** (statischer Loader) + WIL | `PythonApplicationWebPage.cpp` |
 | Video | DirectShow / DirectDraw (`strmiids`, `amstrmid`, `ddraw`, `qedit.h`) | `MovieMan.cpp` |
-| Sonstiges | rapidjson, utf8-cpp, argparse (PackMaker), PCG-Random, Discord-RPC | `extern/include` |
+| Sonstiges | rapidjson (seit Entfernen von Discord ungenutzt), utf8-cpp, argparse (PackMaker), PCG-Random | `extern/include` |
 | Systembibliotheken | `ws2_32`, `strmiids`, `amstrmid`, `dmoguids`, `ddraw`, `version`, `Dbghelp`, `pathcch`, `bcrypt` | `UserInterface/CMakeLists.txt`, `extern/library/Python` |
 | Werkzeuge Client-Repo | Python 3 auf dem Build-Rechner für `pack.py` | `assets/pack.py` |
 
@@ -305,7 +305,6 @@ Anfrage (Modell, Textur, Sound …)
 | `ProcessScanner.*` | Wird nur inkludiert, keine Aufrufe |
 | `PythonExceptionSender.*` | Klasse wird nirgends verwendet |
 | `EterPythonLib/PythonGraphicThingModule.cpp` | Modul `grpThing` existiert, `initgrpThing()` wird aber nie aufgerufen |
-| `Discord/` + `Discord.h` | Wird gebaut und gelinkt, `ENABLE_DISCORD_RPC` ist jedoch auskommentiert |
 | `vendor/DirectXMath` | Im Repo vorhanden, nicht im Build, nirgends inkludiert |
 | `__PERFORMANCE_CHECK__`, `__VTUNE__`, `NANOBEGIN/NANOEND` | Nie definierte bzw. leere Makros (Reste alter Profiler/Schutzmechanismen) |
 | `m_pyNetworkDatagram`, viele `//`-Blöcke | Auskommentierte Altlogik, z. B. ~310 Kommentarzeilen in `EterLib/JpegFile.cpp` |
@@ -325,7 +324,6 @@ Anfrage (Modell, Textur, Sound …)
 - `python314_static.lib` (~105 MB) und weitere Binär-Libs liegen direkt in Git (kein LFS, `.gitattributes` leer).
 - CI (`.github/workflows/main.yml`) baut nur bei Push auf `main` – Änderungen auf `ki` werden nicht automatisch gebaut.
 - Viele koreanische Kommentare (CP949/EUC-KR) erscheinen in UTF-8-Editoren als Zeichensalat; `/utf-8` ist gesetzt, `/wd4828` unterdrückt die Warnung dazu.
-- `Discord.h`: `case JOB_WOLFMAN` ohne `break` (aktuell folgenlos, weil letzter Fall; Feature ohnehin aus).
 
 ### 5.5 Kennzahlen
 
@@ -337,3 +335,55 @@ Anfrage (Modell, Textur, Sound …)
 | Pack-Quellordner | 91 (89 werden geladen) |
 | Asset-Dateien | ~54.200 (~2,2 GB) |
 | Sprachen | 17 (+ `common`) |
+
+---
+
+## 6. Abgleich mit den Server-Repos
+
+> Grundlage: `m2dev-server@baece27` (Branch `ki`). Verglichen wurde, welche Client-Asset-Ordner der Server tatsächlich braucht.
+> Skripte der Analyse liegen nicht im Repo; Methode unten beschrieben, Ergebnisse sind reproduzierbar.
+
+### 6.1 Wie Client und Server Karten zuordnen
+
+- Der Server kennt Karten über `share/locale/english/map/index` (Index → Name) und `<karte>/Setting.txt` (`BasePosition`, `MapSize`). Welche Karten ein Kanal betreibt, steht in `channels.py` (`MAP_ALLOW_NORMAL` für Kanal 1–4, `MAP_ALLOW_SPECIAL` für Kanal 99) – **66 aktive Karten**.
+- Der Client wählt die Karte **nicht über den Namen, sondern über die Weltposition**: `CPythonBackground::Warp` → `GlobalPositionToMapInfo` → Einträge aus `atlasinfo.txt` (`CMapManager::__LoadMapInfoVector`, zuerst `locale/<xx>/AtlasInfo.txt`, sonst `root/atlasinfo.txt`; im Repo existiert nur `root/atlasinfo.txt`).
+- Dadurch dürfen Namen abweichen (Server `metin2_map_monkey_dungeon` = Client `metin2_map_monkeydungeon`, Server `map_n_threeway` = Client `map_a2`, Server `metin2_map_devilcatacomb` = Client `metin2_map_devilsCatacomb`). Mehrere Server-Karten können dieselben Client-Daten nutzen (z. B. 5 Affen-Dungeons → `indoormonkeydungeon1`).
+- `mapproperty.txt` kann per `ParentMapName` auf eine andere Karte verweisen (Gildendörfer `_01/_02/_03` → `metin2_guild_village`).
+
+### 6.2 Methode
+
+1. Aktive Server-Karten → `BasePosition` → passender Eintrag in `atlasinfo.txt` → Client-Kartenpfad → Asset-Ordner, die diesen Pfad liefern (inkl. Parent-Karten).
+2. Inhaltlicher Abgleich je Karte: Server-`server_attr` (LZO, 128×128 Zellen à 50 Einheiten je Sectree) mit den Client-`attr.atr` (256×256 Zellen à 100 Einheiten je Area) verglichen; Bit 0 = blockiert. Ergebnis in % gleicher Zellen.
+3. Monster/NPCs: Server-`share/conf/mob_proto.txt` (Vnum + Ordner) gegen `root/npclist.txt` und Modellordner `ymir work/monster|monster2|npc|npc2`.
+
+### 6.3 Ergebnis je Asset-Ordner
+
+| Ordner | Benötigt? | Befund |
+|---|---|---|
+| `Outdoor` | **nein** | Karte `metin2_map`, `MapType "Invalid"`, kein Atlas-Eintrag, keine Server-Karte → Editor-Vorlage. TODO `[1c-08]` |
+| `outdoorempirebattle1` | **ja – richtige Fassung** | Enthält `metin2_map_t1` (Server-Index 103). Begehbarkeit **100 %** identisch mit dem Server, `Environment map_b_fielddungeon2.msenv` wie auf dem Server. Wird aktuell **nicht geladen**. TODO `[2b-03]` |
+| `outdoort1` | Ordner ja, **Inhalt falsch** | Liefert die geladene `metin2_map_t1`, stimmt aber nur zu **89,5 %** mit dem Server überein (`t1.msenv`). TODO `[2b-03]` |
+| `outdoorfielddungeon1` | **ja**, aber nicht erreichbar | `map_b_fielddungeon` passt zu Server-Karte 100 `metin2_map_fielddungeon` (gleiche Größe 2×2, gleiches Environment, 95,8 % Begehbarkeit). In `atlasinfo.txt` fehlt der Eintrag für Position (3200000, 0) → Client kann die Karte nicht laden. TODO `[2c-05]` |
+| `metin2_patch_pet2` | vermutlich **nein** | 5 Modelle (`leopard`, `turkey`, `leopard_young1`, `egg_pet`, `rabbit_pet`), keines im Server-`mob_proto`. TODO `[1c-10]` |
+| alle übrigen 86 geladenen Ordner | **ja** | Liefern mindestens eine aktive Karte und/oder vom Server genutzte Modelle bzw. allgemeine Assets (PC, Effekte, Items, UI, Sound, Locale). |
+
+**Auffällige Kartenfassungen (geladene Fassung < 100 % Übereinstimmung):**
+
+| Karte (Server-Index) | Geladen aus | % | Besser passende Fassung |
+|---|---|---:|---|
+| `metin2_map_t1` (103) | `outdoort1` | 89,5 | `outdoorempirebattle1` = 100 |
+| `season2/metin2_map_skipia_dungeon_01` (72) | `season2` (gewinnt wegen Ladereihenfolge) | 94,8 | `season3_eu` = 100 (wird von `season2` überschrieben) |
+| `metin2_map_skipia_dungeon_02` (73) | `patch2` | 96,9 | `season1/metin2_map_skipia_dungeon_02` = 100 (anderer Pfad, nicht im Atlas) |
+| `metin2_map_deviltower1` (66) | `indoordeviltower1` | 92,6 | – |
+| `metin2_map_milgyo` (65), `_t2/_t3/_t4` (105/110/111), `_guild_01–03` (4/24/44), `wl_01` (69), `sungzi` (114) | jeweilige Ordner | 97–99,6 | – |
+| `metin2_map_trent02` (68) | `outdoortrent02` | – | Größe abweichend: Client 4×4 Areas, Server 3×3 |
+| `sungzi_*_hill_01–03`, `sungzi_snow_pass01–03` (118–128) | `season1` | 2,5–6,4 | Werte so niedrig, dass ein Format-/Koordinatenunterschied wahrscheinlicher ist als falsche Daten – zu prüfen |
+
+Ziel-Zustand je Karte ist 100 % (die meisten Karten erreichen das bereits). Abweichungen bedeuten, dass Client und Server unterschiedliche begehbare Flächen annehmen (Laufen gegen unsichtbare Wände bzw. durch Hindernisse).
+
+**Weitere Befunde**
+- Server-Karte 101 `metin2_map_resources_zon` (Kanal 99) hat **keine** Client-Daten und keinen Atlas-Eintrag. TODO `[2c-05]`
+- In `season1`, `season2` und `season3_eu` liegen **27 Kartenkopien ohne aktive Server-Karte**: 18 ohne Atlas-Eintrag (u. a. `siege_01–03`, `sungzi_milgyo_pass_01–03`, `shinsutest_01`, `guild_inside01`) und 9 mit Atlas-Eintrag, aber ohne Server-Karte (u. a. `*_a`-Varianten, `n_desert_02`, `n_flame_02`, `ew02`). TODO `[1c-09]`
+- `atlasinfo.txt` enthält 22 Einträge ohne aktive Server-Karte (z. B. `map_b2`, `map_c2`, `metin2_map_bf*`, `metin2_map_t5`). TODO `[1c-09]`
+- Monster/NPC: Von 488 Modellordnern sind 464 einer Server-Vnum bzw. einem Server-Ordnernamen zugeordnet; ungenutzte Einzelmodelle u. a. in `Monster` (2), `NPC` (5), `metin2_patch_xmas` (2), `metin2_patch_w21_mobs(_m)` (je 2). TODO `[1c-10]`
+
