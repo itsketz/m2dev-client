@@ -63,7 +63,7 @@ Das Projekt besteht aus vier Repos (Reihenfolge laut README): `m2dev-server-src`
 
 ```
 m2dev-client-src/
-├── CMakeLists.txt         Root-Build: C++20, MSVC-Flags, globale Defines, add_subdirectory(vendor|src|extern)
+├── CMakeLists.txt         Root-Build: C++23 / C17, MSVC-Flags, globale Defines, add_subdirectory(vendor|src|extern)
 ├── buildtool/Utils.cmake  GroupSourcesByFolder() – nur VS-Ordnerdarstellung
 │                          (keine eigene .sln/.vcxproj im Repo – Solution wird von CMake in build/ erzeugt;
 │                          alte .sln/.vcproj liegen nur in vendor/-Bibliotheken)
@@ -77,7 +77,7 @@ m2dev-client-src/
 │                          Python (python314_static, ~105 MB), SpeedTree (static + static-debug),
 │                          WebView (WebView2LoaderStatic)
 └── vendor/                Im Quelltext mitgebaute Fremd-Libs:
-                           lzo-2.10, zstd-1.5.7, libsodium, freetype-2.13.3, mio (Memory-Mapped-IO),
+                           lzo-2.10, zstd-1.6.0, libsodium 1.0.22, freetype-2.14.3, mio (Memory-Mapped-IO),
                            (DirectXMath in Schritt 1c entfernt)
 ```
 
@@ -169,7 +169,7 @@ m2dev-client/
 | Plattform | **Nur Windows, x64** | Alle `.lib` und `Metin2.exe` sind PE x86-64 |
 | Build-System | CMake ≥ 3.19, Konfigurationen `Debug`, `RelWithDebInfo`, `Release` | `CMakeLists.txt` |
 | Compiler/Toolset | MSVC, Platform Toolset **v143** (VS 2022) oder **v145** (VS 2026); Windows-10-SDK empfohlen | README |
-| C++-Standard | **C++20** (`CMAKE_CXX_STANDARD 20`, z. B. `std::format`, `[[likely]]`) | `CMakeLists.txt` |
+| C++-Standard | **C++23** (`CMAKE_CXX_STANDARD 23`, seit `src@a3b54c2`; vorher C++20), C: **C17** | `CMakeLists.txt` |
 | C-Standard | README nennt C17 – in CMake **nicht** gesetzt (s. Kap. 5) | README / `CMakeLists.txt` |
 | Laufzeit | Statische CRT (`/MT`, `/MTd`), `/MP`, `/utf-8`, PDB auch im Release | `CMakeLists.txt` |
 | Rechte | Manifest `requireAdministrator` | `src/UserInterface/CMakeLists.txt` |
@@ -178,16 +178,16 @@ m2dev-client/
 | Eingabe | DirectInput 8 | `dinput8.lib` |
 | 3D/Animation | **Granny 2.11.8** (RAD Game Tools), statisch, `GRANNY_THREADED` | `extern/include/granny.h` |
 | Vegetation | **SpeedTreeRT 1.6.0** (IDV, 2003) – x64-Neubau der Lib | `extern/include/SpeedTreeRT.h` |
-| Audio | **miniaudio 0.11.22** (Header-only) | `extern/include/miniaudio.h` |
-| Fonts | **FreeType 2.13.3** (ohne HarfBuzz/PNG/zlib/bzip2/Brotli), Windows-Systemschriften (arial, tahoma …) | `vendor/CMakeLists.txt`, `EterLib/FontManager.cpp` |
-| Kompression | **zstd 1.5.7** (Packs), **LZO 2.10** (Protos, Netzwerk-Altlasten) | `vendor/` |
-| Kryptografie | **libsodium 1.0.20**: XChaCha20 (Packs), X25519-KX + XChaCha20-Poly1305 (Netzwerk) | `PackLib/config.h`, `EterBase/SecureCipher.h` |
+| Audio | **miniaudio 0.11.26** (Header-only) | `extern/include/miniaudio.h` |
+| Fonts | **FreeType 2.14.3** (ohne HarfBuzz/PNG/zlib/bzip2/Brotli), Windows-Systemschriften (arial, tahoma …) | `vendor/CMakeLists.txt`, `EterLib/FontManager.cpp` |
+| Kompression | **zstd 1.6.0** (Packs), **LZO 2.10** (Protos, Netzwerk-Altlasten) | `vendor/` |
+| Kryptografie | **libsodium 1.0.22**: XChaCha20 (Packs), X25519-KX + XChaCha20-Poly1305 (Netzwerk) | `PackLib/config.h`, `EterBase/SecureCipher.h` |
 | Dateizugriff | **mio** (Memory-Mapped Files) | `vendor/mio` |
 | Bilder | stb_image / stb_image_write, DDSTextureLoader9 | `extern/include`, `EterImageLib` |
 | Web | **WebView2** (statischer Loader) + WIL | `PythonApplicationWebPage.cpp` |
-| Video | DirectShow / DirectDraw (`strmiids`, `amstrmid`, `ddraw`, `qedit.h`) | `MovieMan.cpp` |
+| Video | ~~DirectShow / DirectDraw (`MovieMan.cpp`)~~ – **entfernt in [3b-03]** (`src@b2742b0`, war ungenutzt) | – |
 | Sonstiges | utf8-cpp, argparse (PackMaker), PCG-Random | `extern/include` |
-| Systembibliotheken | `ws2_32`, `strmiids`, `amstrmid`, `dmoguids`, `ddraw`, `version`, `Dbghelp`, `pathcch`, `bcrypt` | `UserInterface/CMakeLists.txt`, `extern/library/Python` |
+| Systembibliotheken | `ws2_32`, `version`, `Dbghelp`, `pathcch`, `bcrypt` | `UserInterface/CMakeLists.txt`, `extern/library/Python` |
 | Werkzeuge Client-Repo | Python 3 auf dem Build-Rechner für `pack.py` | `assets/pack.py` |
 
 ---
@@ -279,9 +279,9 @@ Anfrage (Modell, Textur, Sound …)
 
 | # | Fundstelle | Beobachtung | Mögliche Auswirkung |
 |---|---|---|---|
-| L1 `[5b-01]` | `config/metin2.cfg` (`PRE_LOADING_DELAY_TIME 20`) ↔ `EterLib/ResourceManager.cpp` (Default 1 ms) ↔ `FileLoaderThread.cpp:87` | Im Code wurde die Pause auf 1 ms gesenkt, die mitgelieferte Konfiguration setzt sie aber wieder auf **20 ms**. Jeder Hintergrund-Ladeauftrag blockiert danach einen Pool-Worker 20 ms per `Sleep` – derselbe Pool lädt auch Karten-Areas. | Spürbar langsameres Nachladen bei Kartenwechsel/vielen Objekten |
-| L2 `[4a-01]` | `EterLib/ResourceManager.h:63` (`std::map<long, CResource*>`) + `ResourceManager.cpp` (`ProcessBackgroundLoading`) | Die Liste „Referenz nach 30 s freigeben“ ist nach **Zeitstempel** geschlüsselt. Alle in einem Frame fertig geladenen Ressourcen haben denselben Zeitstempel → `insert` übernimmt nur die erste; die zusätzliche Referenz der übrigen wird **nie freigegeben**. | Speicherleck: vorab geladene Ressourcen bleiben dauerhaft im RAM |
-| L3 `[5b-02]` | `UserInterface.cpp` `PackInitialize` | 88 Packs werden sequenziell gemappt und **jeder Index-Eintrag einzeln** entschlüsselt und in eine `unordered_map<string,…>` kopiert (jeder Eintrag enthält ein 261-Byte-Namensfeld). | Startzeit und RAM steigen mit der Gesamtzahl der Dateien (~54k) |
+| L1 `[5b-01]` ✅ behoben (`src@304ffaa`, `cl@7c57ec4`) | `config/metin2.cfg` (`PRE_LOADING_DELAY_TIME 20`) ↔ `EterLib/ResourceManager.cpp` (Default 1 ms) ↔ `FileLoaderThread.cpp:87` | Im Code wurde die Pause auf 1 ms gesenkt, die mitgelieferte Konfiguration setzt sie aber wieder auf **20 ms**. Jeder Hintergrund-Ladeauftrag blockiert danach einen Pool-Worker 20 ms per `Sleep` – derselbe Pool lädt auch Karten-Areas. | Spürbar langsameres Nachladen bei Kartenwechsel/vielen Objekten |
+| L2 `[4a-01]` ✅ behoben (`src@fd97fa5`) | `EterLib/ResourceManager.h:63` (`std::map<long, CResource*>`) + `ResourceManager.cpp` (`ProcessBackgroundLoading`) | Die Liste „Referenz nach 30 s freigeben“ ist nach **Zeitstempel** geschlüsselt. Alle in einem Frame fertig geladenen Ressourcen haben denselben Zeitstempel → `insert` übernimmt nur die erste; die zusätzliche Referenz der übrigen wird **nie freigegeben**. | Speicherleck: vorab geladene Ressourcen bleiben dauerhaft im RAM |
+| L3 `[5b-02]` ✅ entschärft (`src@a54f06d`) | `UserInterface.cpp` `PackInitialize` | 88 Packs werden sequenziell gemappt und **jeder Index-Eintrag einzeln** entschlüsselt und in eine `unordered_map<string,…>` kopiert (jeder Eintrag enthält ein 261-Byte-Namensfeld). | Startzeit und RAM steigen mit der Gesamtzahl der Dateien (~54k) |
 | L4 `[5b-03]` | `CPack::GetFileWithPool` | Pro Datei neuer `std::vector` (Ergebnis) + bei verschlüsselten Dateien Kopie der komprimierten Daten. Der `BufferPool` wird für das Ergebnis nur im Festplatten-Fallback genutzt. | Viele Allokationen beim Laden |
 | L5 `[5b-04]` | `m2dev-client/assets` | **~15.300 redundante Dateikopien (~367 MB)** mit identischem Inhalt (MD5) in verschiedenen Ordnern, z. B. die fünf `indoor*dungeon*`-Ordner. | Größere Packs, längeres Packen, mehr Download-Volumen |
 | L6 `[3d-03]` | `PythonApplication::Process` | Ein Thread für Netzwerk, Update und Render; Frame-Begrenzung per `Sleep`; Skinning auf der CPU (Granny). | CPU-gebunden bei vielen Charakteren |
@@ -302,9 +302,9 @@ Anfrage (Modell, Textur, Sound …)
 | Bereich | Befund |
 |---|---|
 | ~~`__PERFORMANCE_CHECK__`, `__VTUNE__`, `NANOBEGIN/NANOEND` u. a.~~ | **Entfernt in Schritt 1a** (`src@1dfcf81`); bewusst behaltene Schalter siehe TODO `[1a-08]` |
-| `EterLib/JpegFile.*` | `.cpp` auskommentiert, Header nur Stubs → `SaveJPEG` schlägt immer fehl, TODO `[2a-05]` |
-| `UserInterface/MovieMan.cpp` | DirectShow-`IMultiMediaStream` + DirectDraw (von Microsoft als veraltet markiert) |
-| `ScriptLib/PythonLauncher.cpp` | `Py_FrozenFlag` (in Python 3.12+ veraltet); `RunMemoryTextFile`/`RunCompiledFile` vermutlich ungenutzt (zu prüfen) |
+| ~~`EterLib/JpegFile.*`~~ | **Behoben in [2b-05]** (`src@bd06688`): Screenshots über `stb_image_write` |
+| ~~`UserInterface/MovieMan.cpp`~~ | **Entfernt in [3b-03]** (`src@b2742b0`) |
+| `ScriptLib/PythonLauncher.cpp` | ~~`Py_FrozenFlag`~~ → `PyConfig` in [3c-02] (`src@75fbd3c`); `RunMemoryTextFile`/`RunCompiledFile` vermutlich ungenutzt (zu prüfen) |
 | `config.exe` | 32-Bit-Binary ohne Quellcode |
 
 ### 5.4 Build-/Doku-Unstimmigkeiten

@@ -230,3 +230,10 @@
 - **Commits:** `src@ccb614a` [5a-01], `src@304ffaa` + `cl@7c57ec4` [5b-01], `src@a54f06d` [5b-02], `src@82410db` [5b-04], `src@8ab39e5` [5c-01]
 - **Ergebnis:** Messpunkte; Ladebremse 20 ms entfernt; Pack-Index ohne HChaCha20 je Eintrag; PackMaker dedupliziert; Pufferüberlauf beim Normalisieren von Ressourcennamen behoben, CRC-Kollisionen werden gemeldet.
 - **Verifikation:** Keystream-Gleichheit lokal an 1000 Zufallseinträgen; PackMaker + Client-Lesecode unter Linux gebaut, `locale` und `sound_m` gepackt und alle 3.197 Dateien byte-genau verglichen; Windows-CI `48886552909`, `48888069608`, `48889679231` erfolgreich, 0 Fehler. Messwerte (5a) nur lokal.
+
+## Abschluss-Re-Check aller Punkte (Client) · Nachtlauf
+
+- **Zeit:** 12.12.2026, ca. 02:15–03:00 · **Modell:** Claude Opus 5.5
+- **Geprüft:** Alle seit `main` hinzugefügten C++-Zeilen (ohne Vendor) gegengelesen; alle Python-Aufrufe der 33 C++-Module in den Skripten gegen die registrierten `PyMethodDef`-Tabellen abgeglichen (keine Lücke durch Entfernungen aus 1b/2b-06/3b-03); geänderte Skripte per `ast` geparst; Reste entfernter Komponenten (Discord, MovieMan, JpegFile, TextureCache, CThread) gesucht – keine; Pack-Liste (87 + root) gegen die 88 Asset-Ordner – exakt deckungsgleich; Kanalreihenfolge der Screenshot-Kette (BGRX → RGB) korrekt.
+- **Nachgebessert:** `src@1c7128f` – Screenshot las bei 16-Bit-Formaten 4 statt 2 Byte je Pixel (Überlesen am Ende des Surfaces); `src@c2710d0` – README nannte C++20; `Documents/STRUKTUR.md` auf Versionen/Entfernungen aktualisiert.
+- **Verifikation:** Windows-CI `48891066119` (RelWithDebInfo) erfolgreich, 0 Fehler, einzige Compiler-Warnung in FreeType (Vendor).

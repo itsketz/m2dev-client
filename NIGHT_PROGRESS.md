@@ -90,8 +90,33 @@
 - [x] [5c-01] Pufferüberlauf in `__GetFileCRC` behoben + Kollisionsmeldung – `src@8ab39e5` – `EterLib/ResourceManager.h/.cpp`
 - [-] [5c-02] Zeitfenster unverändert (erst messen)
 
-### Abschluss-Re-Check aller Punkte
-- [ ] wird bearbeitet …
+### Abschluss-Re-Check aller Punkte  ✅ (CI `48891066119` RelWithDebInfo + `48892395533` Debug: 0 Fehler)
+- [x] Alle neuen C++-Zeilen seit `main` gegengelesen; Python-Aufrufe ↔ C++-Bindings (33 Module) abgeglichen – keine Lücke; geänderte Skripte geparst; Reste entfernter Komponenten gesucht – keine; Pack-Liste ↔ Asset-Ordner deckungsgleich
+- [x] Nachbesserung `src@1c7128f` – Screenshot: 16-Bit-Pixel als WORD (Überlesen behoben) – `src/EterPythonLib/PythonGraphic.cpp`
+- [x] Nachbesserung `src@c2710d0` – README C++23; `Documents/STRUKTUR.md` aktualisiert
 
 ## Abschluss-Report
-*(folgt am Ende)*
+
+**Angesetzt** bei Schritt 2b (letzter Stand vor dem Nachtlauf: 2a erledigt, `src@2750905`). Abgearbeitet: 2b, 2c, 3a, 3b, 3c, 3d, 4a, 4b, 4c, 5a, 5b, 5c, danach Re-Check.
+
+**Neu erledigt (Auswahl):**
+- Karten t1, Skipia 1/2, Feld-Dungeon mit Server abgeglichen; Screenshots funktionieren wieder; IME-Erkennung unter x64 repariert; WebView gehärtet
+- C++23 + C17, LNK4099 aus, zstd ohne Tools (Build ~8,2 → ~5,4 min), Compiler-Warnungen 8 → 1 (nur Vendor)
+- miniaudio 0.11.26, libsodium 1.0.22, zstd 1.6.0, FreeType 2.14.3; totes DirectShow-Video-System entfernt
+- PyConfig statt Py_FrozenFlag; Debug-Build erstmals geprüft, CRT-Konflikt behoben (CI-Eingabe `config`)
+- Referenz-Leck beim Vorladen (Hauptbefund Leaks), unique_ptr, TextureCache/CThread entfernt, Timer/COM gepaart
+- Ladebremse 20 ms → 1 ms, Pack-Index schneller/robuster, PackMaker dedupliziert, Pufferüberlauf bei Ressourcennamen behoben, Ladezeit-Messpunkte
+
+**Re-Check:** 16-Bit-Screenshot-Überlesen behoben; Doku nachgezogen. Sonst keine Befunde.
+
+**Blockiert [!]:** 2c-05 Server-Karte 101 ohne Client-Daten; 3b-02 Pack-Schlüssel/Nonce (Formatwechsel + Neupacken + Starttest); 3d-01–04 (D3D11, Shader, Granny, SpeedTree – Neuschreibung bzw. proprietär).
+
+**Morgen lokal testen/kompilieren (Windows):**
+1. `python pack.py --all` mit dem neuen PackMaker (Deduplizierungs-Ausgabe beachten), dann Client starten
+2. Login, Charakterauswahl, ins Spiel; `syserr.txt` prüfen (keine `PackInitialize: failed`, keine `CRC32 collision`)
+3. Kartenwechsel: t1, Skipia-Dungeon 1/2, Feld-Dungeon; mehrmals hin und her – Arbeitsspeicher/VRAM beobachten (4a-01)
+4. Screenshot (Druck-Taste) → JPEG in `screenshot/` öffnen
+5. Chinesische/koreanische IME (falls genutzt), WebView-Fenster, Konsole (Debug)
+6. Debug-Build starten: `log/log.txt` enthält `[LoadTime] …`-Zeilen – Werte als Basis für 5c-02
+7. Musik (bgm von Festplatte), Sound
+

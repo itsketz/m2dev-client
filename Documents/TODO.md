@@ -103,7 +103,7 @@
 
 ### Schritt 2b
 *Gameplay-, Netzwerk- & UI-Logik*
-- [x] `[2b-05]` **Screenshots repariert:** `CPythonGraphic::SaveJPEG` nutzt jetzt `stbi_write_jpg_to_func` (Qualität 100, Unicode-Pfad via `_wfopen`, Fehlerprüfung) statt des immer fehlschlagenden Stubs; `EterLib/JpegFile.h/.cpp` entfernt – `src@bd06688`.
+- [x] `[2b-05]` **Screenshots repariert:** `CPythonGraphic::SaveJPEG` nutzt jetzt `stbi_write_jpg_to_func` (Qualität 100, Unicode-Pfad via `_wfopen`, Fehlerprüfung) statt des immer fehlschlagenden Stubs; `EterLib/JpegFile.h/.cpp` entfernt – `src@bd06688`. **Re-Check:** 16-Bit-Formate lasen 4 statt 2 Byte je Pixel (Überlesen am Surface-Ende) → behoben `src@1c7128f`.
 - [x] `[2b-06]` 8 Aufrufe auf nicht existierende Bindings beseitigt: Konsolenbefehle `disconnect`, `regchre`, `snds`, `asnds` (lösten AttributeError aus) samt Methoden entfernt; nie aufgerufene Wrapper `ui.SetHorizontalAlignArabic`, `ui.ClearSlotCoolTime`, `uiminimap.__RegisterMiniMapColor`, `uishop.ShopDialog.SetItemData` entfernt – `cl@006637d`.
 - [x] `[2b-07]` IME: HKL-Konstanten als DWORD, Vergleich über `HKLToDWORD()` (untere 32 Bit) – Erkennung chinesischer IMEs auf x64 funktioniert wieder; C4311/C4312 in `IME.cpp` beseitigt – `src@4dbb4f1`.
 - [x] `[2b-03]` `metin2_map_t1`: Bereichsdaten (Terrain, `attr.atr`, Höhen, Wasser, Objekte, Schatten, Minimap) aus der server-passenden Fassung übernommen (89,5 % → **100 %**), `setting.txt` behält `t1.msenv` (das Original-`map_b_fielddungeon2.msenv` fehlt im Client); Duplikat `assets/outdoorempirebattle1` entfernt – `cl@5586a17`.
