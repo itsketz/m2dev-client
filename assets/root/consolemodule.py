@@ -78,22 +78,9 @@ class Console(object):
 		self.Print(app.GetInfo(app.INFO_EFFECT))
 		self.Print(app.GetInfo(app.INFO_TEXTTAIL))
 
-	def Disconnect(self):
-		"Disconnect by sending unknown packet"
-		net.SendStrangePacket()
-
 	def ToggleActorDirectionLine(self):
 		"Shows character's direction line"
 		chrmgr.ToggleDirectionLine()
-
-	def RegisterCharacterEffect(self, effectType, effectFileName):
-		"Set character's effect state (state number, bone name, effect filename/number)"
-		if effectFileName.isdigit():
-			effectFileName = self.GetFileName(int(effectFileName))
-
-		effectFullPathFileName = self.GetFullPathName(effectFileName)
-		chrmgr.RegisterEffect(chrmgr.EFFECT_STATE+int(effectType), "", effectFullPathFileName)
-		self.Print("effect state %d: %s" % (int(effectType), effectFullPathFileName))
 
 	def SetCharacterAffect(self, affectType, isVisible):
 		"Set character's affect (number, visiblity 1|0)"
@@ -162,14 +149,6 @@ class Console(object):
 	def SetSoundVolume(self, arg):
 		"Set Effect sound volumn (0 ~ 1.0)"
 		snd.SetSoundVolume(float(arg))
-
-	def SetSoundScale(self, arg):
-		"3D Sound scale (default : 200)"
-		snd.SetSoundScale(int(arg))
-
-	def SetAmbienceSoundScale(self, arg):
-		"3D Ambience sound scale (default : 200)"
-		snd.SetAmbienceSoundScale(int(arg))
 
 	def SetCoolTime(self):
 		"Cooltime toggle"
@@ -806,8 +785,6 @@ class ConsoleWindow(ui.Window):
 		self.AddFunction("exit",		Console.Exit)
 		self.AddFunction("mvol",		Console.SetMusicVolume)
 		self.AddFunction("svol",		Console.SetSoundVolume)
-		self.AddFunction("snds",		Console.SetSoundScale)
-		self.AddFunction("asnds",		Console.SetAmbienceSoundScale)
 		self.AddFunction("mspd",		Console.SetMovingSpeed)
 		self.AddFunction("pwd",			Console.ShowPath)
 		self.AddFunction("ls", 			Console.ShowList)
@@ -837,13 +814,11 @@ class ConsoleWindow(ui.Window):
 		self.AddFunction("wtt",	Console.SetWeaponTraceTexture)
 		self.AddFunction("wtm",	Console.SetWeaponTraceMode)
 
-		self.AddFunction("disconnect",	Console.Disconnect)
 		self.AddFunction("autorot", Console.SetAutoCameraRotationSpeed)
 
 		self.AddFunction("dirline", Console.ToggleActorDirectionLine)
 		self.AddFunction("pickc", Console.ShowPickedCharacterInfo)
 		self.AddFunction("infoc", Console.ShowCharacterInfo)
-		self.AddFunction("regchre", Console.RegisterCharacterEffect)
 		self.AddFunction("setchra", Console.SetCharacterAffect)
 		self.AddFunction("emoticon", Console.SetCharacterEmoticon)
 		self.AddFunction("perfinfo", Console.ShowPerformanceInfo)

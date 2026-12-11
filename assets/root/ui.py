@@ -467,9 +467,6 @@ class TextLine(Window):
 	def SetMultiLine(self):
 		wndMgr.SetMultiLine(self.hWnd, True)
 
-	def SetHorizontalAlignArabic(self):
-		wndMgr.SetHorizontalAlign(self.hWnd, wndMgr.TEXT_HORIZONTAL_ALIGN_ARABIC)
-
 	def SetHorizontalAlignLeft(self):
 		# MR-15: Multiline dialog messages
 		self.textHAlign = "left"
@@ -1474,9 +1471,6 @@ class SlotWindow(Window):
 
 	def TransferSlotCoolTime(self, slotIndex1, slotIndex2):
 		wndMgr.TransferSlotCoolTime(self.hWnd, slotIndex1, slotIndex2)
-
-	def ClearSlotCoolTime(self, slotIndex):
-		wndMgr.ClearSlotCoolTime(self.hWnd, slotIndex)
 
 	def DisableSlot(self, slotIndex):
 		wndMgr.DisableSlot(self.hWnd, slotIndex)

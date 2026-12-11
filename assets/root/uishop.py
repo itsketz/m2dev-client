@@ -46,9 +46,6 @@ class ShopDialog(ui.ScriptWindow):
 
 		wndMgr.RefreshSlot(self.itemSlotWindow.GetWindowHandle())
 
-	def SetItemData(self, pos, itemID, itemCount, itemPrice):
-		shop.SetItemData(pos, itemID, itemCount, itemPrice)
-
 	def LoadDialog(self):
 		try:
 			PythonScriptLoader = ui.PythonScriptLoader()
