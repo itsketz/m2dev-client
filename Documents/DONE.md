@@ -130,3 +130,16 @@
   - Fehlender Pack wäre unkritisch (`AddPack`-Fehler wird ignoriert); trotzdem aus der Liste entfernt.
 - **Verifikation ausstehend (Windows):** `python pack.py --all`, Client-Start, Login, Teleport auf einige Karten (z. B. Kartenwechsel in `season1`/`season2`-Gebiete), Haustiere/NPCs sichtbar.
 - **Offene Punkte / Risiken:** Anzeige-Namen gelöschter Karten bleiben in `uimapnameshower.py`/`locale_game.txt` (harmlos). Zugehörige Sounds/Texturen gelöschter Modelle können jetzt verwaist sein – nicht untersucht.
+
+## Schritt 1d — Obsoletes Python ↔ C++-Glue (Client)
+
+- **Durchgang / Zeit:** 7 · 11.12.2026, ca. 21:25–21:45 (Europe/Berlin)
+- **Modell:** **Claude Sonnet 5.5** (Agent, ausführend) + Claude Opus 5.5 (Auftrag, Gegenprüfung, Doku).
+- **Branch-Prüfung:** vorher `ki` = `f73b84f` (src) / `8be1f6c` (client); `main` unverändert.
+- **Commits:** `m2dev-client-src@113672c` (26 Dateien, −2.349 Zeilen), `m2dev-client@669ebfb` (5 Dateien, +9/−48).
+- **Durchgeführte Änderungen:** `[1d-01]` Modul `grpThing` gelöscht; `[1d-02]` `psyco`-Block entfernt; `[1d-03]` `TRUE`/`FALSE` in 4 Skripten → `True`/`False`, Builtins im Launcher entfernt; `[1d-04]` 150 ungenutzte Bindings (Tabelleneintrag + Wrapper) aus 23 Modulen entfernt.
+- **Verifikation (statisch):**
+  - Agent: Namenssuche über alle 50.136 Dateien unter `assets/`; Neuzählung 1.158 → 1.008 Tabelleneinträge; Klammerbilanz je Datei; `ast.parse` aller Skripte; Vorher/Nachher-Abgleich aller 6.598 `modul.funktion`-Zugriffe in Skripten → **keine neuen fehlenden Bindings**.
+  - Opus-Gegenprüfung: `grep -rawoF` der 150 entfernten Namen über alle Assets (Text + Binär) → 0 Treffer; kein C++-Stringliteral (`RunLine` etc.) nutzt einen entfernten Namen oder `TRUE`/`FALSE`; alle 23 geänderten `PyMethodDef`-Tabellen mit `NULL`-Abschluss, ohne fehlende Kommas, jeder Eintrag hat seine Wrapper-Funktion; Klammerbilanz unverändert; 5 geänderte Skripte parsen. `TRUE`/`FALSE` waren Int-Konstanten 1/0 → `True`/`False` verhalten sich in Python identisch.
+- **Verifikation ausstehend (Windows):** Build; Client-Start, Login, Charakterwahl, Inventar/Shop/Minimap öffnen, Konsole (`consolemodule`) – Smoke-Test ohne Python-Fehler in `syserr.txt`.
+- **Neue TODO-Einträge:** `[1d-05]` 58 weitere Binding-Kandidaten, `[1d-06]` 250 ungenutzte Konstanten, `[1b-12]` danach ungenutzte C++-Methoden, `[1b-13]` `initscriptWindow`, `[1c-14]` Python-2-Hilfsskripte in Assets, **`[2a-06]` 8 Skriptaufrufe auf nicht existierende Bindings** (bestehender Fehler).

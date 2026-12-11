@@ -3,7 +3,7 @@
 > Dieses Dokument liegt inhaltsgleich in **beiden** Repositories unter `Documents/STRUKTUR.md` (Branch `ki`).
 > Zugehörig: `Documents/WORKFLOW.md` (Arbeitsanweisung), `Documents/TODO.md` (Fundstellen je Unterschritt, IDs wie `[4a-01]`), `Documents/DONE.md` (Protokoll).
 > Stand der Analyse: 11.12.2026, Basis `main` = `m2dev-client-src@1fa22c8` / `m2dev-client@565a4a0`.
-> Änderungen am Code werden hier nachgezogen (zuletzt: Schritt 1c inkl. Nachtrag, `m2dev-client-src@f278c59` + `m2dev-client@d16d0d6`; davor Schritt 1b `@7cda687`; davor Schritt 1a `@1dfcf81`, Discord-RPC entfernt `@9cba0f6`). Details je Änderung: `Documents/DONE.md`.
+> Änderungen am Code werden hier nachgezogen (zuletzt: Schritt 1d, `m2dev-client-src@113672c` + `m2dev-client@669ebfb`; davor 1c-Nachtrag `@f278c59`/`@d16d0d6`; davor Schritt 1b `@7cda687`; davor Schritt 1a `@1dfcf81`, Discord-RPC entfernt `@9cba0f6`). Details je Änderung: `Documents/DONE.md`.
 
 ---
 
@@ -201,7 +201,7 @@ m2dev-client/
 3. **`PackInitialize("pack")`**: lädt zuerst `root.pck` (Pflicht), dann **87 fest im Code stehende** `.pck` der Reihe nach. Jede Datei wird gemappt, ihr Index entschlüsselt und in die globale Tabelle `CPackManager::m_entries` übernommen (**später geladene Packs überschreiben frühere Einträge**).
 4. `CGameThreadPool` wird angelegt (Worker = `hardware_concurrency`, Initialisierung in `CPythonApplication::Create`).
 5. `CPythonApplication::Initialize`, `CPythonLauncher` → `Py_Initialize` (frozen Stdlib).
-6. **`RunMainScript`**: ruft 33 `init*()`-Funktionen auf und registriert damit die C++-Module (`pack`, `dbg`, `ime`, `grp`, `grpImage`, `grpText`, `wndMgr`, `app`, `systemSetting`, `chr`, `chrmgr`, `player`, `item`, `nonplayer`, `exchange`, `chat`, `textTail`, `net`, `miniMap`, `profiler`, `event`, `effect`, `fly`, `snd`, `eventMgr`, `shop`, `skill`, `quest`, `background`, `messenger`, `safebox`, `guild`, `ServerStateChecker` …), setzt `__DEBUG__`, führt **`system.py`** aus `root.pck` aus.
+6. **`RunMainScript`**: ruft 33 `init*()`-Funktionen auf (nach Schritt 1d: 1.008 statt 1.158 Methoden in den Modultabellen, `grpThing` entfernt) und registriert damit die C++-Module (`pack`, `dbg`, `ime`, `grp`, `grpImage`, `grpText`, `wndMgr`, `app`, `systemSetting`, `chr`, `chrmgr`, `player`, `item`, `nonplayer`, `exchange`, `chat`, `textTail`, `net`, `miniMap`, `profiler`, `event`, `effect`, `fly`, `snd`, `eventMgr`, `shop`, `skill`, `quest`, `background`, `messenger`, `safebox`, `guild`, `ServerStateChecker` …), setzt `__DEBUG__`, führt **`system.py`** aus `root.pck` aus.
 7. `system.py` → Import-Hook → `prototype.py` → `app.Create(...)` (Fenster, D3D9-Gerät, Thread-Pool, IME) → `networkModule.MainStream` → **`app.Loop()`** (blockiert bis zum Beenden).
 8. Beim Beenden: `app.Clear()`, `Py_Finalize`, `app.Destroy()`, FreeType-Destroy.
 
@@ -301,12 +301,10 @@ Anfrage (Modell, Textur, Sound …)
 
 | Bereich | Befund |
 |---|---|
-| `EterPythonLib/PythonGraphicThingModule.cpp` | Modul `grpThing` existiert, `initgrpThing()` wird aber nie aufgerufen |
 | ~~`__PERFORMANCE_CHECK__`, `__VTUNE__`, `NANOBEGIN/NANOEND` u. a.~~ | **Entfernt in Schritt 1a** (`src@1dfcf81`); bewusst behaltene Schalter siehe TODO `[1a-08]` |
 | `EterLib/JpegFile.*` | `.cpp` auskommentiert, Header nur Stubs → `SaveJPEG` schlägt immer fehl, TODO `[2a-05]` |
 | `UserInterface/MovieMan.cpp` | DirectShow-`IMultiMediaStream` + DirectDraw (von Microsoft als veraltet markiert) |
 | `ScriptLib/PythonLauncher.cpp` | `Py_FrozenFlag` (in Python 3.12+ veraltet); `RunMemoryTextFile`/`RunCompiledFile` vermutlich ungenutzt (zu prüfen) |
-| `assets/root/system.py` | `psyco`-Block (Python-2-JIT, unter Py3 nie verfügbar) |
 | `config.exe` | 32-Bit-Binary ohne Quellcode |
 
 ### 5.4 Build-/Doku-Unstimmigkeiten
