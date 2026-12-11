@@ -180,3 +180,12 @@
 - **Änderungen:** siehe TODO `[2b-01]`–`[2b-07]` (Kartenfassungen t1/Skipia auf 100 % Server-Übereinstimmung, Screenshot-JPEG, 8 Aufrufe ohne Binding, IME x64).
 - **Verifikation:** Kartenabgleich `server_attr` ↔ `attr.atr` nach der Änderung je 100 %; Objekt-CRCs und Umgebungsdateien im Client vorhanden; geänderte Skripte parsen (ast); **Windows-CI `48872668956` (Commit `4dbb4f1`): Erfolg, 0 Fehler**, IME-Warnungen C4311/C4312 entfallen, keine neue Warnung.
 - **Ausstehend (Windows + Server):** Screenshot-Taste im Spiel (Datei in `screenshot/`), Kartenwechsel auf Reichskriegskarte und Skipia-Dungeons (Laufen an Hindernissen), Konsole öffnen.
+
+## Schritt 2c — Konfiguration, Pfade & Runtime (Client) · Nachtlauf
+
+- **Zeit:** 11.12.2026, ca. 22:25–22:40 · **Modell:** Claude Opus 5.5
+- **Commits:** `src@95b1815` [2c-03], `src@5a88002` [2c-02], `src@280db87` [2c-06], `src@efd4ad6` [2c-04], `cl@0e08554` [2c-05]
+- **Änderungen:** siehe TODO `[2c-01]`–`[2c-06]`.
+- **Verifikation:** **Windows-CI `48874094257` (Commit `efd4ad6`): Erfolg, 0 Fehler, keine neue Warnung** – der bisher nie kompilierte WebView-Härtungsblock baut. Atlas-Zuordnung per Skript: Server-Karte 100 → `map_b_fielddungeon` (`outdoorfielddungeon1`).
+- **Blockiert:** Server-Karte 101 ohne Client-Daten.
+- **Ausstehend (Windows):** In-Game-Webseite öffnen (Release-Build: kein Rechtsklick-Menü/F12 mehr), Warp auf Kanal 99 / Feld-Dungeon.

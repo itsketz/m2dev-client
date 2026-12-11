@@ -28,11 +28,17 @@
 - [-] [2b-01] globale Pack-Reihenfolge bewusst unverändert (nur belegte Fälle korrigiert)
 - [-] [2b-02] SQL-Escaping: nur Server
 
-### Schritt 2c – Konfiguration, Pfade & Runtime
-- [ ] wird bearbeitet …
+### Schritt 2c – Konfiguration, Pfade & Runtime  ✅ (CI `48874094257`: 0 Fehler, keine neue Warnung)
+- [x] [2c-02] fehlende/defekte Packs melden – `src@5a88002` – `src/UserInterface/UserInterface.cpp`
+- [x] [2c-03] richtige Dateinamen in Locale-Fehlermeldungen – `src@95b1815` – `src/UserInterface/PythonApplication.cpp`
+- [x] [2c-04] README korrigiert – `src@efd4ad6` – `README.md`
+- [x] [2c-05] Atlas-Eintrag Feld-Dungeon (Server-Karte 100) – `cl@0e08554` – `assets/root/atlasinfo.txt`
+- [x] [2c-06] WebView-Härtung in Release aktiv – `src@280db87` – `src/UserInterface/PythonApplicationWebPage.cpp`
+- [-] [2c-01] Server-IP in `serverinfo.py` bewusst unverändert
+- [!] BLOCKIERT [2c-05b] Server-Karte 101 `resources_zon`: keine Client-Kartendaten vorhanden
 
 ### Schritt 3a – Toolset & C++-Standard
-- [ ] offen
+- [ ] wird bearbeitet …
 
 ### Schritt 3b – Hilfs- & Systembibliotheken
 - [ ] offen

@@ -113,12 +113,12 @@
 
 ### Schritt 2c
 *Konfiguration, Pfade & Runtime*
-- [ ] `[2c-01]` Fest eingetragene öffentliche Server-IP `SERVER_IP = "178.18.255.214"` – `cl:assets/root/serverinfo.py` (landet in `root.pck`).
-- [ ] `[2c-02]` Pack-Liste (88 Einträge + `root`) fest im Code – `src:src/UserInterface/UserInterface.cpp`. Neue Asset-Ordner erfordern eine Code-Änderung; Option: Liste aus Datei/Ordner-Scan.
-- [ ] `[2c-03]` Fehlermeldungen in `LoadLocaleData` geben bei SkillDesc/SkillTable den falschen Dateinamen aus (`szMobProto` statt des jeweiligen Pfads) – `src:src/UserInterface/PythonApplication.cpp`.
-- [ ] `[2c-05]` **Server-Karten ohne Client-Zugang** (Kanal 99): Index 100 `metin2_map_fielddungeon` – Client-Daten vorhanden (`cl:assets/outdoorfielddungeon1/map_b_fielddungeon`, 95,8 %), aber **kein Eintrag in `root/atlasinfo.txt`** für Position (3200000, 0) → Warp scheitert. Index 101 `metin2_map_resources_zon` – weder Client-Daten noch Atlas-Eintrag.
-- [ ] `[2c-06]` WebView-Härtung nie aktiv: Block `#ifdef _LIVE` in `src:src/UserInterface/PythonApplicationWebPage.cpp` (DevTools, Kontextmenü, Browser-Tastenkürzel, Zoom deaktivieren) wird nie kompiliert, da `_LIVE` nirgends gesetzt ist. Vorschlag: an `_DISTRIBUTE` (Release/RelWithDebInfo) koppeln.
-- [ ] `[2c-04]` README `m2dev-client-src`: nennt C17 „wie in CMakeLists“ (nicht gesetzt) und `MinSizeRel` (nicht in `CMAKE_CONFIGURATION_TYPES`); empfiehlt `Metin2_<Config>.exe`, das Repo enthält aber eine vorgebaute `Metin2.exe`.
+- [-] `[2c-01]` Feste Server-IP in `assets/root/serverinfo.py` – **bewusst unverändert**: ist die Adresse des eigenen Servers; ein Auslagern in eine Konfigurationsdatei ist eine Produktentscheidung, kein Fehler.
+- [x] `[2c-02]` `PackInitialize` meldet fehlende/defekte `.pck` jetzt in `syserr.txt` (Rückgabewert von `AddPack` wurde ignoriert); `%zu` für `size_t` – `src@5a88002`. Die feste Pack-Liste selbst bleibt bewusst (Reihenfolge bestimmt die Priorität, s. `[2b-01]`).
+- [x] `[2c-03]` `LoadLocaleData`: Fehlermeldungen nennen jetzt `SkillDesc.txt`/`SkillTable.txt` statt der `mob_proto` – `src@95b1815`.
+- [x] `[2c-05]` Atlas-Eintrag `map_b_fielddungeon 3200000 0 2 2` für Server-Karte 100 ergänzt – `cl@0e08554`. **[!] BLOCKIERT:** Server-Karte 101 `metin2_map_resources_zon` – im Client existieren keine Kartendaten; ohne Quelldaten (Terrain, Objekte) nicht herstellbar. Empfehlung: Karte im Server aus `MAP_ALLOW_SPECIAL` nehmen oder Kartendaten beschaffen.
+- [x] `[2c-06]` WebView-Härtung (DevTools, Kontextmenü, Browser-Kürzel, Zoom aus) jetzt bei `_LIVE || _DISTRIBUTE` aktiv, d. h. in Release/RelWithDebInfo – `src@280db87`.
+- [x] `[2c-04]` README: Konfiguration `MinSizeRel` entfernt (existiert nicht) – `src@efd4ad6`; C17 wird mit `[3a-01]` in CMake gesetzt.
 
 ---
 
