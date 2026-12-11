@@ -1376,7 +1376,7 @@ class SlotWindow(Window):
 	def DisableCoverButton(self, slotIndex):
 		wndMgr.DisableCoverButton(self.hWnd, slotIndex)
 		
-	def SetAlwaysRenderCoverButton(self, slotIndex, bAlwaysRender = TRUE):
+	def SetAlwaysRenderCoverButton(self, slotIndex, bAlwaysRender = True):
 		wndMgr.SetAlwaysRenderCoverButton(self.hWnd, slotIndex, bAlwaysRender)
 
 	def AppendSlotButton(self, upName, overName, downName):

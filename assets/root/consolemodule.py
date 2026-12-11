@@ -496,11 +496,11 @@ class Console(object):
 		self.game.HideClock()
 
 	def ShowNotice(self):
-		app.SetVisibleNotice(TRUE)
+		app.SetVisibleNotice(True)
 		self.Print("Show Notice")
 
 	def HideNotice(self):
-		app.SetVisibleNotice(FALSE)
+		app.SetVisibleNotice(False)
 		self.Print("Hide Notice")
 
 	def SetSight(self, range):
@@ -622,13 +622,13 @@ class ConsoleWindow(ui.Window):
 				self.eventEscape()
 
 			self.SetText("")
-			return TRUE
+			return True
 
 		def OnPressEscapeKey(self):
 			self.SetText("")
 			wndMgr.KillFocus()
 			self.eventEscape()
-			return TRUE
+			return True
 
 	class ResizingButton(ui.DragButton):
 

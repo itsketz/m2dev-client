@@ -1113,7 +1113,7 @@ class Interface(object):
 	def OpenCubeWindow(self):
 		self.wndCube.Open()
 
-		if FALSE == self.wndInventory.IsShow():
+		if False == self.wndInventory.IsShow():
 			self.wndInventory.Show()
 
 	def UpdateCubeInfo(self, gold, itemVnum, count):

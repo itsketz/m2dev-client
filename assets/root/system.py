@@ -273,45 +273,6 @@ meta_hook = custom_import_hook()
 if meta_hook not in sys.meta_path:
 	sys.meta_path.insert(0, meta_hook)
 
-"""
-#
-# PSYCO installation (must move to system.py, systemrelease.pyc)
-#
-try:
-	import psyco
-	#from psyco.classes import *
-
-	def bind_me(bindable_list):
-		try:
-			for x in bindable_list:
-				try:
-					psyco.bind(x)
-				except:
-					pass
-		except:
-			pass		
-
-	_prev_psyco_old_module_do = module_do
-	def module_bind(module):
-		_prev_psyco_old_module_do(module)
-		#print 'start binding' + str(module)
-		try:
-			psyco.bind(module)
-		except:
-			pass
-		for x in module.__dict__.itervalues():
-			try:
-				psyco.bind(x)
-			except:
-				pass		
-		#print 'end binding'
-
-	dbg.Trace("PSYCO installed\\n")
-
-except Exception, msg:
-	bind_me = lambda x:None
-	dbg.Trace("No PSYCO support : %s\\n" % msg)
-"""
 
 def GetExceptionString(excTitle):
 	(excType, excMsg, excTraceBack)=sys.exc_info()

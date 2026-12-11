@@ -716,7 +716,7 @@ class LoginWindow(ui.ScriptWindow):
 	def __LoadLoginInfo(self, loginInfoFileName):
 		# This should not work in production
 		if not debugInfo.IsDebugMode():
-			app.loggined = FALSE
+			app.loggined = False
 		else:
 			try:
 				loginInfo={}
@@ -767,12 +767,12 @@ class LoginWindow(ui.ScriptWindow):
 			self.pwd = None		
 			self.loginnedServer = None
 			self.loginnedChannel = None			
-			app.loggined = FALSE
+			app.loggined = False
 
 			self.loginInfo = loginInfo
 
 			if self.id and self.pwd:
-				app.loggined = TRUE
+				app.loggined = True
 
 			if isAutoLogin:
 				self.Connect(id, pwd)
