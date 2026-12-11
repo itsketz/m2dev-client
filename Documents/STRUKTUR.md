@@ -3,7 +3,7 @@
 > Dieses Dokument liegt inhaltsgleich in **beiden** Repositories unter `Documents/STRUKTUR.md` (Branch `ki`).
 > Zugehörig: `Documents/WORKFLOW.md` (Arbeitsanweisung), `Documents/TODO.md` (Fundstellen je Unterschritt, IDs wie `[4a-01]`), `Documents/DONE.md` (Protokoll).
 > Stand der Analyse: 11.12.2026, Basis `main` = `m2dev-client-src@1fa22c8` / `m2dev-client@565a4a0`.
-> Änderungen am Code werden hier nachgezogen (zuletzt: Schritt 1b, `m2dev-client-src@7cda687`; davor Schritt 1a `@1dfcf81`, Discord-RPC entfernt `@9cba0f6`). Details je Änderung: `Documents/DONE.md`.
+> Änderungen am Code werden hier nachgezogen (zuletzt: Schritt 1c, `m2dev-client-src@7a7a375` + `m2dev-client@1d778b0`; davor Schritt 1b `@7cda687`; davor Schritt 1a `@1dfcf81`, Discord-RPC entfernt `@9cba0f6`). Details je Änderung: `Documents/DONE.md`.
 
 ---
 
@@ -71,14 +71,14 @@ m2dev-client-src/
 ├── src/                   Eigener Code (15 statische Libs + 3 Executables)
 ├── extern/
 │   ├── include/           Header für DirectX 9/D3DX9, DirectInput, Granny, SpeedTree, Python 3.14,
-│   │                      WebView2, WIL, rapidjson, stb_image(+write), miniaudio, utf8, argparse, pcg
+│   │                      WebView2, WIL, stb_image(+write), miniaudio, utf8, argparse, pcg
 │   └── library/           Vorkompilierte Binär-Libs (CMake IMPORTED/INTERFACE-Targets):
 │                          DirectX (d3d9, d3dx9, dinput8, dxguid), Granny (granny2_static),
 │                          Python (python314_static, ~105 MB), SpeedTree (static + static-debug),
 │                          WebView (WebView2LoaderStatic)
 └── vendor/                Im Quelltext mitgebaute Fremd-Libs:
                            lzo-2.10, zstd-1.5.7, libsodium, freetype-2.13.3, mio (Memory-Mapped-IO),
-                           DirectXMath (nicht im Build eingebunden, s. Kap. 5)
+                           (DirectXMath in Schritt 1c entfernt)
 ```
 
 #### Module in `src/` (Abhängigkeitsrichtung: unten → oben)
@@ -186,7 +186,7 @@ m2dev-client/
 | Bilder | stb_image / stb_image_write, DDSTextureLoader9 | `extern/include`, `EterImageLib` |
 | Web | **WebView2** (statischer Loader) + WIL | `PythonApplicationWebPage.cpp` |
 | Video | DirectShow / DirectDraw (`strmiids`, `amstrmid`, `ddraw`, `qedit.h`) | `MovieMan.cpp` |
-| Sonstiges | rapidjson (seit Entfernen von Discord ungenutzt), utf8-cpp, argparse (PackMaker), PCG-Random | `extern/include` |
+| Sonstiges | utf8-cpp, argparse (PackMaker), PCG-Random | `extern/include` |
 | Systembibliotheken | `ws2_32`, `strmiids`, `amstrmid`, `dmoguids`, `ddraw`, `version`, `Dbghelp`, `pathcch`, `bcrypt` | `UserInterface/CMakeLists.txt`, `extern/library/Python` |
 | Werkzeuge Client-Repo | Python 3 auf dem Build-Rechner für `pack.py` | `assets/pack.py` |
 
@@ -262,7 +262,7 @@ Anfrage (Modell, Textur, Sound …)
 - Modelle: Granny `.gr2` → `CGrannyModel`/`CGrannyModelInstance` mit Mesh-Deformern (Skinning auf CPU, `GrannyDeformPositionNormal`).
 - Sichtbarkeit: `CCullingManager` mit SphereLib-Sphere-Tree; Terrain-Quadtree; dynamische Sichtweite nach Renderzeit.
 - Text: FreeType-Glyph-Texturen (`GrpFontTexture`), Arabisch-Shaping aus EterLocale.
-- **Shader:** Es gibt keine Shader-Dateien (`.fx`/`.hlsl`/`.vsh`/`.psh`) in beiden Repos. Einzige aktive Shader sind Inline-Assembler-Programme `vs.1.1` für SpeedTree-Blätter/-Stämme (`SpeedTreeLib/VertexShaders.h`, `D3DXAssembleShader`). Die generischen Klassen `CVertexShader`/`CPixelShader` (`EterLib/GrpVertexShader.*`, `GrpPixelShader.*`, laden Shader-Dateien per `D3DXAssembleShaderFromFileW`) werden nirgends verwendet → `[1b-06]`. Ansonsten Fixed-Function-Pipeline.
+- **Shader:** Es gibt keine Shader-Dateien (`.fx`/`.hlsl`/`.vsh`/`.psh`) in beiden Repos. Einzige aktive Shader sind Inline-Assembler-Programme `vs.1.1` für SpeedTree-Blätter/-Stämme (`SpeedTreeLib/VertexShaders.h`, `D3DXAssembleShader`). Die früheren generischen Klassen `CVertexShader`/`CPixelShader` wurden in Schritt 1c entfernt (ungenutzt). Ansonsten Fixed-Function-Pipeline.
 
 ### 4.7 Audio
 
@@ -289,7 +289,7 @@ Anfrage (Modell, Textur, Sound …)
 
 ### 5.2 Kopplungen und Reihenfolge-Abhängigkeiten
 
-- **Pack-Liste fest im Code** (`UserInterface.cpp`): Neue Asset-Ordner werden ohne Code-Änderung nicht geladen. Die Ordner `Outdoor` und `outdoorempirebattle1` werden gepackt, aber **nie geladen**.
+- **Pack-Liste fest im Code** (`UserInterface.cpp`): Neue Asset-Ordner werden ohne Code-Änderung nicht geladen. Der Ordner `outdoorempirebattle1` wird gepackt, aber **nie geladen** (enthält die richtige `t1`-Fassung → TODO `[2b-03]`); `Outdoor` wurde in Schritt 1c entfernt.
 - **Pack-Priorität:** `CPackManager::AddPack` überschreibt bestehende Einträge, d. h. der **zuletzt** geladene Pack gewinnt. In der Liste stehen die `patch*`/`metin2_patch_*`/`season*`-Packs **vor** den Basis-Packs (`pc`, `monster`, `effect`, `ETC` …). Byte-Vergleich: **1.158** virtuelle Pfade existieren in mehreren geladenen Ordnern mit unterschiedlichem Inhalt; in **889** Fällen gewinnt dabei ein Basis-Ordner gegen einen Patch-Ordner (z. B. `ymir work/effect/background/*.mse`: `metin2_patch_eu3` ← `Effect`). Ob das gewollt ist, ist **zu prüfen**.
 - **Python ↔ C++:** Die 3D-Szene wird aus `game.py` gerendert; Modulnamen/Funktionssignaturen der 33 C++-Module sind die API der gesamten UI → jede Umbenennung erfordert Änderungen in beiden Repos.
 - **Client ↔ Server:** `Packet.h`, `item_proto`/`mob_proto`-Strukturen (`DumpProto` hat eigene Kopien der Structs) und der Paket-Kryptoablauf müssen zu `m2dev-server-src` passen.
@@ -301,18 +301,12 @@ Anfrage (Modell, Textur, Sound …)
 
 | Bereich | Befund |
 |---|---|
-| `ProcessScanner.*` | Seit Schritt 1b nirgends mehr eingebunden → TODO `[1c-01]` |
-| `PythonExceptionSender.*` | Klasse wird nirgends verwendet |
 | `EterPythonLib/PythonGraphicThingModule.cpp` | Modul `grpThing` existiert, `initgrpThing()` wird aber nie aufgerufen |
-| `vendor/DirectXMath` | Im Repo vorhanden, nicht im Build, nirgends inkludiert |
 | ~~`__PERFORMANCE_CHECK__`, `__VTUNE__`, `NANOBEGIN/NANOEND` u. a.~~ | **Entfernt in Schritt 1a** (`src@1dfcf81`); bewusst behaltene Schalter siehe TODO `[1a-08]` |
-| `EterLib/JpegFile.cpp` | Fast vollständig auskommentiert, Header noch inkludiert → TODO `[1c-12]` |
-| `UserInterface/Version.py` | Erzeugt `Version.h` aus Perforce (`p4`) – im Git-Workflow nicht nutzbar |
+| `EterLib/JpegFile.*` | `.cpp` auskommentiert, Header nur Stubs → `SaveJPEG` schlägt immer fehl, TODO `[2a-05]` |
 | `UserInterface/MovieMan.cpp` | DirectShow-`IMultiMediaStream` + DirectDraw (von Microsoft als veraltet markiert) |
 | `ScriptLib/PythonLauncher.cpp` | `Py_FrozenFlag` (in Python 3.12+ veraltet); `RunMemoryTextFile`/`RunCompiledFile` vermutlich ungenutzt (zu prüfen) |
 | `assets/root/system.py` | `psyco`-Block (Python-2-JIT, unter Py3 nie verfügbar) |
-| `assets/root/rootlibcythonizer.py`, `makepackscript_onlyrootnopython.txt`, `test_affect.py` | Alte Build-/Testskripte (nutzt `imp`, in Py 3.12 entfernt) – werden trotzdem in `root.pck` gepackt |
-| Assets | `vssver.scc` (SourceSafe) und `thumbs.db` in mehreren Ordnern – werden mitgepackt |
 | `config.exe` | 32-Bit-Binary ohne Quellcode |
 
 ### 5.4 Build-/Doku-Unstimmigkeiten
@@ -359,7 +353,7 @@ Anfrage (Modell, Textur, Sound …)
 
 | Ordner | Benötigt? | Befund |
 |---|---|---|
-| `Outdoor` | **nein** | Karte `metin2_map`, `MapType "Invalid"`, kein Atlas-Eintrag, keine Server-Karte → Editor-Vorlage. TODO `[1c-08]` |
+| `Outdoor` | **nein → in 1c gelöscht** | Karte `metin2_map`, `MapType "Invalid"`, kein Atlas-Eintrag, keine Server-Karte → Editor-Vorlage. TODO `[1c-08]` |
 | `outdoorempirebattle1` | **ja – richtige Fassung** | Enthält `metin2_map_t1` (Server-Index 103). Begehbarkeit **100 %** identisch mit dem Server, `Environment map_b_fielddungeon2.msenv` wie auf dem Server. Wird aktuell **nicht geladen**. TODO `[2b-03]` |
 | `outdoort1` | Ordner ja, **Inhalt falsch** | Liefert die geladene `metin2_map_t1`, stimmt aber nur zu **89,5 %** mit dem Server überein (`t1.msenv`). TODO `[2b-03]` |
 | `outdoorfielddungeon1` | **ja**, aber nicht erreichbar | `map_b_fielddungeon` passt zu Server-Karte 100 `metin2_map_fielddungeon` (gleiche Größe 2×2, gleiches Environment, 95,8 % Begehbarkeit). In `atlasinfo.txt` fehlt der Eintrag für Position (3200000, 0) → Client kann die Karte nicht laden. TODO `[2c-05]` |

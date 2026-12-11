@@ -46,6 +46,7 @@
 - [x] `[1b-07]` `m_pyNetworkDatagram` – Kommentarreste mit `[1a-06]` entfernt.
 - [x] `[1b-08]` `if (this)` im `CTimer`-Konstruktor entfernt (Rumpf unverändert) – `src@7cda687`. **Nicht geändert:** `if (0 != dwServerTime)` in `ELTimer_SetServerMSec` – die Bedingung wirkt (bei 0 werden `gs_dwServerTime`/`gs_dwClientTime` nicht gesetzt); nur der Kommentar „für Nanomite“ ist veraltet.
 - [x] `[1b-09]` Zusätzlich entfernt (je 1 Vorkommen = nur Definition) – `src@7cda687`: `s_wBoxIndicies` (`EterPythonLib/PythonGraphic.cpp`), `s_lpStencil` (`EterLib/GrpDevice.cpp`), `c_fNearLodScale`, `c_fFarLodScale`, `LOD_APPLY_MAX` (`EterGrnLib/LODController.cpp`), Deklaration `CInstanceBase::ChangeEffectTexture` (nie definiert, `UserInterface/InstanceBase.h`).
+- [ ] `[1b-11]` `IPythonExceptionSender` + `g_pkExceptionSender` (`src/ScriptLib/StdAfx.h`, `PythonUtils.cpp`, `PythonDebugModule.cpp`) – seit `[1c-02]` registriert niemand mehr einen Sender; alle Aufrufe laufen über `if (g_pkExceptionSender)` ins Leere.
 - [ ] `[1b-10]` **Bewusst nicht entfernt / unsicher:**
   - Statische Objekte mit Konstruktor-Seiteneffekt, nur einmal erwähnt: `gs_kActorInstBG` (`UserInterface/InstanceBase.cpp`), `gameThreadPool` (`UserInterface/UserInterface.cpp`, muss vor `CPythonApplication` existieren), `gs_logfile` (`EterBase/Debug.cpp`) – werden gebraucht.
   - `szArgv = CommandLineToArgv(...)` in `WinMain` wird nur angelegt und wieder freigegeben, nie gelesen – zusammen mit `nArgc` entfernbar, sobald sicher ist, dass keine Kommandozeilen-Auswertung geplant ist.
@@ -55,20 +56,20 @@
   - Nicht systematisch untersucht: nicht-statische Memberfunktionen und freie Funktionen in Headern (hohes Fehlrisiko ohne Compiler). Empfehlung: nach einem Windows-Build mit Linker-Option `/OPT:REF` + Map-Datei oder einem Analyse-Tool gezielt nachziehen.
 ### Schritt 1c
 *Verwaiste Dateien & tote Module*
-- [ ] `[1c-01]` `ProcessScanner.cpp/.h` – seit `[1b-04]` nirgends mehr inkludiert oder aufgerufen (enthält eigenen Thread via `_beginthread`) – `src:src/UserInterface/`.
-- [ ] `[1c-02]` `PythonExceptionSender.cpp/.h` – Klasse wird nirgends verwendet – `src:src/UserInterface/`.
-- [ ] `[1c-03]` `vendor/DirectXMath` – nicht im Build, nirgends inkludiert – `src:vendor/DirectXMath`.
+- [x] `[1c-01]` `src/UserInterface/ProcessScanner.cpp/.h` gelöscht – `src@7a7a375`.
+- [x] `[1c-02]` `src/UserInterface/PythonExceptionSender.cpp/.h` gelöscht, `#include` in `UserInterface.cpp` entfernt – `src@7a7a375`. Rest: Interface `IPythonExceptionSender`/`g_pkExceptionSender` → `[1b-11]`.
+- [x] `[1c-03]` `vendor/DirectXMath` gelöscht (4 Dateien) – `src@7a7a375`.
 - [x] `[1c-04]` Modul `src/Discord`, `UserInterface/Discord.h`, `extern/include/discord_rpc.h`, `discord_register.h` entfernt – `src@9cba0f6`.
-- [ ] `[1c-05]` `src:src/UserInterface/Version.py` – erzeugt `Version.h` per Perforce (`p4`), im Git-Workflow unbrauchbar.
-- [ ] `[1c-06]` `cl:assets/root/rootlibcythonizer.py`, `makepackscript_onlyrootnopython.txt`, `test_affect.py` – Altlasten, werden in `root.pck` mitgepackt (`rootlibcythonizer.py` nutzt `imp`, in Python 3.12 entfernt). `test_affect.py` wird von keinem Skript importiert (geprüft).
-- [ ] `[1c-07]` `vssver.scc` und `thumbs.db` in mehreren Asset-Ordnern (u. a. `cl:assets/Terrain/ymir work/terrainmaps/...`, `cl:assets/icon/icon/hair/`, `cl:assets/Zone/...`) – werden mitgepackt.
-- [ ] `[1c-08]` `cl:assets/Outdoor` (Karte `metin2_map`, `MapType "Invalid"`, kein Atlas-Eintrag, keine Server-Karte) → **löschen**. Server-Abgleich siehe STRUKTUR Kap. 6.
+- [x] `[1c-05]` `src/UserInterface/Version.py` gelöscht (`Version.h` bleibt) – `src@7a7a375`.
+- [x] `[1c-06]` `assets/root/rootlibcythonizer.py`, `makepackscript_onlyrootnopython.txt`, `test_affect.py` gelöscht – `cl@1d778b0`.
+- [x] `[1c-07]` 47 `vssver.scc`/`thumbs.db` (674 KB) unter `assets/` gelöscht (u. a. `Terrain`, `Zone`, `icon`, `season3_eu`) – `cl@1d778b0`.
+- [x] `[1c-08]` `assets/Outdoor` gelöscht (203 Dateien, 9,2 MB; Karte `metin2_map`, `MapType "Invalid"`) – `cl@1d778b0`.
   - `cl:assets/outdoorempirebattle1` wird **nicht** gelöscht: enthält die zum Server passende `metin2_map_t1` → siehe `[2b-03]`.
-- [ ] `[1c-09]` Ungenutzte Kartenkopien: 27 Karten in `cl:assets/season1`, `season2`, `season3_eu` ohne aktive Server-Karte (18 ohne Atlas-Eintrag, 9 nur im Atlas) sowie 22 Atlas-Einträge ohne aktive Server-Karte in `cl:assets/root/atlasinfo.txt`. Vor dem Löschen prüfen, ob eine spätere Server-Erweiterung sie braucht (z. B. `siege_*`, `*_a`-Varianten). Liste: STRUKTUR Kap. 6.3.
-- [ ] `[1c-10]` Modelle ohne Server-Mob: `cl:assets/metin2_patch_pet2` (alle 5 Modelle: `leopard`, `turkey`, `leopard_young1`, `egg_pet`, `rabbit_pet`), einzelne Modelle in `Monster` (2), `NPC` (5), `metin2_patch_xmas` (2), `metin2_patch_w21_mobs(_m)` (je 2), `metin2_patch_flame_dungeon` (2) u. a. – Abgleich `m2dev-server/share/conf/mob_proto.txt` ↔ `root/npclist.txt`. Hinweis: Modelle können auch ohne `mob_proto` genutzt werden (z. B. Pferde, Vnum 0) – vor Löschen gezielt prüfen.
-- [ ] `[1c-12]` `src:src/EterLib/JpegFile.cpp` besteht zu 310 von 312 Zeilen aus Kommentaren; `JpegFile.h` wird noch von `EterPythonLib/PythonGraphic.cpp` inkludiert → prüfen, ob die deklarierten Funktionen irgendwo genutzt werden, dann Datei + Include entfernen.
-- [ ] `[1c-13]` `src:src/EterLib/GrpVertexShader.cpp/.h` und `GrpPixelShader.cpp/.h` – Klassen `CVertexShader`/`CPixelShader` nirgends verwendet oder inkludiert (Nachweis Schritt 1b).
-- [ ] `[1c-11]` `extern/include/rapidjson` wird seit Entfernen von Discord nirgends mehr verwendet – `src:extern/include/rapidjson`.
+- [ ] `[1c-09]` **Entscheidung Projektinhaber offen.** Ungenutzte Kartenkopien: 27 Karten in `cl:assets/season1`, `season2`, `season3_eu` ohne aktive Server-Karte (18 ohne Atlas-Eintrag, 9 nur im Atlas) sowie 22 Atlas-Einträge ohne aktive Server-Karte in `cl:assets/root/atlasinfo.txt`. Vor dem Löschen prüfen, ob eine spätere Server-Erweiterung sie braucht (z. B. `siege_*`, `*_a`-Varianten). Liste: STRUKTUR Kap. 6.3.
+- [ ] `[1c-10]` **Entscheidung Projektinhaber offen.** Modelle ohne Server-Mob: `cl:assets/metin2_patch_pet2` (alle 5 Modelle: `leopard`, `turkey`, `leopard_young1`, `egg_pet`, `rabbit_pet`), einzelne Modelle in `Monster` (2), `NPC` (5), `metin2_patch_xmas` (2), `metin2_patch_w21_mobs(_m)` (je 2), `metin2_patch_flame_dungeon` (2) u. a. – Abgleich `m2dev-server/share/conf/mob_proto.txt` ↔ `root/npclist.txt`. Hinweis: Modelle können auch ohne `mob_proto` genutzt werden (z. B. Pferde, Vnum 0) – vor Löschen gezielt prüfen.
+- [x] `[1c-12]` **Nicht gelöscht – kein toter Code:** `JpegFile.h` enthält Inline-Stubs (`jpeg_save` u. a., geben immer 0 zurück), die `CPythonGraphic::SaveJPEG` (`EterPythonLib/PythonGraphic.cpp`) aufruft; `JpegFile.cpp` ist nur auskommentierter libjpeg-Code. → Fehler `[2a-05]`.
+- [x] `[1c-13]` `src/EterLib/GrpVertexShader.cpp/.h`, `GrpPixelShader.cpp/.h` gelöscht – `src@7a7a375`.
+- [x] `[1c-11]` `extern/include/rapidjson` gelöscht (37 Dateien) – `src@7a7a375`.
 
 ### Schritt 1d
 *Obsoletes Python <-> C++-Glue*
@@ -85,6 +86,7 @@
 - [ ] `[2a-01]` `CFileLoaderThread::m_bShutdowned` ist ein normales `bool`, wird aber aus Pool-Threads gelesen und vom Hauptthread geschrieben (Data Race) – `src:src/EterLib/FileLoaderThread.h/.cpp`.
 - [ ] `[2a-02]` `CPackManager::GetFileWithPool`/`IsExist` lesen `m_entries` ohne Lock, `AddPack` sperrt – aktuell unkritisch, solange Packs nur beim Start geladen werden – `src:src/PackLib/PackManager.cpp`.
 - [ ] `[2a-03]` Shutdown-Reihenfolge prüfen: `CGameThreadPool` (statisch in `Main`) vs. `CFileLoaderThread` (statisches Member von `CResourceManager`) vs. `Py_Finalize` – zu prüfen auf Aufgaben, die nach dem Zerstören noch laufen.
+- [ ] `[2a-05]` **JPEG-Speichern schlägt immer fehl:** `CPythonGraphic::SaveJPEG` (`src/EterPythonLib/PythonGraphic.cpp`) ruft `jpeg_save` aus `src/EterLib/JpegFile.h` – ein Stub, der immer 0 liefert; Python erhält „Failed to save JPEG“. Fix: echte Implementierung (z. B. `stb_image_write`, bereits im Repo) oder Funktion samt Binding entfernen (dann `JpegFile.*` löschen, Schritt 1d).
 
 ### Schritt 2b
 *Gameplay-, Netzwerk- & UI-Logik*

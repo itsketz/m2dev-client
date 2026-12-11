@@ -95,3 +95,19 @@
 - **Verifikation ausstehend (Windows):** Build `RelWithDebInfo` ohne neue Fehler/Warnungen; Start-Smoke-Test.
 - **Neue TODO-Einträge:** `[1b-10]` unsichere/bewusst belassene Kandidaten, `[1c-13]` Shader-Klassen-Dateien; `[1c-01]` präzisiert.
 - **Offene Punkte / Risiken:** Nicht-statische Memberfunktionen wurden bewusst nicht systematisch entfernt (ohne Compiler zu riskant) – nach Windows-Build mit Linker-Map nachziehen.
+
+## Schritt 1c — Verwaiste Dateien & tote Module (Client)
+
+- **Durchgang / Zeit:** 5 · 11.12.2026, ca. 20:50–21:05 (Europe/Berlin)
+- **Modell:** **Claude Sonnet 5.5** (Agent, ausführend) + Claude Opus 5.5 (Auftrag, Gegenprüfung, Doku).
+- **Branch-Prüfung:** vorher `ki` = `89256ef` (src) / `7bf73c7` (client), lokal = remote, keine lokalen Änderungen; `main` unverändert.
+- **Commits:** `m2dev-client-src@7a7a375`, `m2dev-client@1d778b0` (je ein Code-/Asset-Commit), danach separate Doku-Commits.
+- **m2dev-client-src:** 50 Dateien gelöscht, 1 Zeile geändert (−17.298 Zeilen): `ProcessScanner.*` `[1c-01]`, `PythonExceptionSender.*` + Include in `UserInterface.cpp` `[1c-02]`, `vendor/DirectXMath` `[1c-03]`, `Version.py` `[1c-05]`, `extern/include/rapidjson` (37 Dateien) `[1c-11]`, `GrpVertexShader.*`/`GrpPixelShader.*` `[1c-13]`.
+- **m2dev-client:** 253 Dateien gelöscht: 3 Altskripte in `assets/root` `[1c-06]`, 47 `vssver.scc`/`thumbs.db` (674 KB) `[1c-07]`, `assets/Outdoor` (203 Dateien, 9,2 MB) `[1c-08]`.
+- **Nicht gelöscht:** `[1c-12]` `JpegFile.*` – Header-Stubs werden von `SaveJPEG` aufgerufen → neuer Fehler `[2a-05]`. `[1c-09]`, `[1c-10]` – Entscheidung des Projektinhabers offen.
+- **Verifikation (statisch):**
+  - Agent: Referenzsuche je Datei/Bezeichner vorher/nachher, Staging-Durchsicht.
+  - Opus-Gegenprüfung: Commit `src` enthält nur Löschungen + 1 entfernte Include-Zeile; Suche nach `ProcessScanner`, `CRCPair`, `PythonExceptionSender.h`, `CPythonExceptionSender`, `GrpVertexShader`, `GrpPixelShader`, `CVertexShader`, `CPixelShader`, `rapidjson`, `DirectXMath`, `Version.py` in `src/`, `extern/`, CMake → 0 Treffer. Commit `client`: genau 203 × `assets/Outdoor/`, 47 Junk-Dateien, 3 Skripte; alle 25 übrigen `outdoor*`-Ordner unverändert; keine `vssver.scc`/`thumbs.db` mehr.
+  - Alle Libs sammeln Quellen per `GLOB_RECURSE` → gelöschte Dateien fallen ohne CMake-Änderung aus dem Build.
+- **Verifikation ausstehend (Windows):** Build `RelWithDebInfo`; `python pack.py --all` und Client-Start ohne fehlende Dateien.
+- **Neue TODO-Einträge:** `[1b-11]` totes `IPythonExceptionSender`-Interface, `[2a-05]` JPEG-Speichern immer fehlerhaft.
