@@ -137,24 +137,24 @@
 
 ### Schritt 3b
 *Hilfs- & Systembibliotheken*
-- [ ] `[3b-01]` Versionen prüfen/aktualisieren: zstd 1.5.7, LZO 2.10, libsodium 1.0.20, FreeType 2.13.3, mio, miniaudio 0.11.22, rapidjson, stb, utf8-cpp, argparse, WIL, WebView2-Loader.
-- [ ] `[3b-02]` Pack-Verschlüsselung: Schlüssel ist ein Platzhalter (`00 11 22 33 …`) und der Index aller Einträge nutzt dieselbe Nonce (Keystream-Wiederverwendung) – `src:src/PackLib/config.h`, `Pack.cpp`, `src:src/PackMaker/main.cpp`. Änderung erfordert neues Packen aller Assets.
-- [ ] `[3b-03]` `MovieMan` nutzt DirectShow-`IMultiMediaStream` + DirectDraw (veraltet) – `src:src/UserInterface/MovieMan.cpp`.
+- [x] `[3b-01]` Aktualisiert: **miniaudio 0.11.22 → 0.11.26** (`src@0cbe7e4`), **libsodium 1.0.20 → 1.0.22** (`src@fb8880c`), **zstd 1.5.7 → 1.6.0** und **FreeType 2.13.3 → 2.14.3** (`src@ce89ef8`, CMake-Nachbesserung `src@e618643`); Windows-CI `48877339529` ohne Fehler. Bereits aktuell: LZO 2.10, stb_image 2.30, stb_image_write 1.16. Nicht angefasst [-]: mio, rapidjson, utf8-cpp, argparse, WIL (Header ohne Versionskennung, keine bekannten Sicherheitsprobleme; Aktualisierung nur bei Bedarf), WebView2-Loader (proprietär, NuGet hier nicht erreichbar).
+- [!] `[3b-02]` **BLOCKIERT** – Pack-Verschlüsselung (Platzhalter-Schlüssel, gleiche Nonce für den Index): Behebung ändert das Pack-Format, erfordert neues Packen aller 88 `.pck` mit PackMaker unter Windows und einen Starttest; ohne lokale Laufzeitprüfung zu riskant. Empfehlung: zufälliger Schlüssel außerhalb des Repos, Nonce je Eintrag (z. B. aus Eintragsindex + Pack-Salt), danach alle Packs neu bauen.
+- [x] `[3b-03]` DirectShow/DirectDraw-Video-System **entfernt** statt umgebaut (war tot: keine Aufrufer, keine Videodateien) – `src@b2742b0`; CI `48878871473` ohne Fehler.
 
 ### Schritt 3c
 *Python-Runtime & Bindings*
-- [ ] `[3c-01]` Python-2-Kompatibilitäts-Shims (`Py_InitModule`, `PyString_AsString` …) – `src:src/ScriptLib/PythonUtils.h`; auf native Py3-Modul-Definition (`PyModuleDef`) umstellen.
-- [ ] `[3c-02]` `Py_FrozenFlag = 1` (veraltet seit Python 3.12) – `src:src/ScriptLib/PythonLauncher.cpp`; Umstieg auf `PyConfig`.
-- [ ] `[3c-03]` Nur Release-Lib `python314_static.lib` vorhanden, Debug-Build nutzt `/MTd` – mögliche CRT-Konflikte (zu prüfen) – `src:extern/library/Python`.
-- [ ] `[3c-04]` `python314_static.lib` (~105 MB) direkt in Git ohne LFS.
+- [-] `[3c-01]` Py2-Shims (`Py_InitModule`, `PyString_*`, `PyInt_*`) **bewusst behalten**: Der Shim erzeugt korrekte Py3-Module (`PyModuleDef` + `PyModule_Create`, Eintrag in `sys.modules`); eine Umstellung der 34 Module auf `PyImport_AppendInittab` ändert die Initialisierungsreihenfolge und ist ohne Laufzeittest nicht absicherbar. Kein funktionaler Nutzen.
+- [x] `[3c-02]` `Py_FrozenFlag` → `PyConfig` (`pathconfig_warnings=0`, sonst Verhalten wie `Py_Initialize()`) – `src@75fbd3c`; Sequenz lokal gegen Python 3.13 getestet.
+- [x] `[3c-03]` Debug-Build per CI geprüft (neue Eingabe `config` im Workflow, `src@506fe92`): Konflikt LNK4098 (LIBCMT neben LIBCMTD durch die /MT-Python-Lib) gefunden und mit `/NODEFAULTLIB:LIBCMT` nur für Debug behoben – `src@7c74a11`; Debug-CI `48881637657` ohne Fehler/Konflikt. Verbleibend: LNK4075 (/INCREMENTAL wird wegen LTCG der Python-Lib ignoriert, harmlos).
+- [-] `[3c-04]` `python314_static.lib` (99,7 MiB, knapp unter GitHub-Grenze 100 MiB) bleibt ohne LFS: Umstellung brächte ohne Umschreiben der Historie keinen Platzgewinn; bei einem späteren Python-Update, das die Grenze überschreitet, LFS einrichten.
 
 ### Schritt 3d
 *Granny & Grafik/DirectX*
-- [ ] `[3d-01]` Direct3D 9Ex + **D3DX9** aus dem Legacy-DirectX-SDK – `src:src/EterLib/GrpDevice.cpp`, `extern/library/DirectX`.
-- [ ] `[3d-02]` Shader: nur Inline-Assembler `vs.1.1` für SpeedTree (`src:src/SpeedTreeLib/VertexShaders.h`), sonst Fixed-Function-Pipeline.
-- [ ] `[3d-03]` Granny 2.11.8 (2017), Skinning auf der CPU (`GrannyDeformPositionNormal`) – `src:src/EterGrnLib/Mesh.cpp`.
-- [ ] `[3d-04]` SpeedTreeRT 1.6.0 (2003) – `src:extern/include/SpeedTreeRT.h`.
-- [ ] `[3d-05]` Für Granny gibt es nur eine Lib für alle Konfigurationen (zu prüfen auf Debug-CRT-Konflikte).
+- [!] `[3d-01]` **BLOCKIERT** – Wechsel von D3D9Ex/D3DX9 auf D3D11 o. ä. bedeutet eine Neuschreibung von EterLib/EterGrnLib/SpeedTreeLib (Device, Texturen, Fixed-Function-States, D3DX-Mathe, Effekte); nicht ohne GPU-/Laufzeittest machbar. Der Build nutzt bereits D3D9**Ex**; D3DX9 bleibt als statische Legacy-Abhängigkeit.
+- [!] `[3d-02]` **BLOCKIERT** – Shader-Modernisierung (vs.1.1 → HLSL) hängt an [3d-01]/[3d-04] und ist ohne Sichtprüfung nicht verifizierbar.
+- [!] `[3d-03]` **BLOCKIERT** – Granny ist proprietär (nur Binär-Lib 2.11.8, kein Update verfügbar); GPU-Skinning erfordert neue Shader-Pipeline ([3d-02]).
+- [!] `[3d-04]` **BLOCKIERT** – SpeedTreeRT 1.6.0 proprietär, keine neuere Lib/Quellen im Projekt.
+- [x] `[3d-05]` Debug-Build mit der einzigen Granny-Lib per CI geprüft (`48881637657`): kein CRT-Konflikt durch Granny (Konflikt kam von der Python-Lib, behoben in [3c-03]).
 
 ---
 

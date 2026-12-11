@@ -197,3 +197,22 @@
 - **Ergebnis:** C++23 + C17; Toolset VS 2026 (v145) in CI; zstd ohne Programme/Tests; LNK4099 aus; letzte eigene Compiler-Warnungen beseitigt.
 - **Verifikation:** **Windows-CI `48875418584` (Commit `a3b54c2`): Erfolg, 0 Fehler.** Eindeutige Compiler-Warnungen 8 → 2 (nur noch Vendor: FreeType C4005, libsodium C4319), LNK4099 236 → 0, Build-Schritt ~8,2 → ~5,4 min. zstd-Konfiguration zusätzlich lokal mit CMake geprüft.
 - **Hinweis:** MSBuild-Log zeigt keine Compiler-Kommandozeile; C++23 ist durch `CMAKE_CXX_STANDARD_REQUIRED ON` erzwungen (CMake bricht sonst ab).
+
+## Schritt 3b — Hilfs- & Systembibliotheken (Client) · Nachtlauf
+
+- **Zeit:** 11.12.2026, ca. 23:05–23:45 · **Modell:** Claude Opus 5.5
+- **Commits:** `src@0cbe7e4` (miniaudio 0.11.26), `src@fb8880c` (libsodium 1.0.22), `src@ce89ef8` + `src@e618643` (zstd 1.6.0, FreeType 2.14.3), `src@b2742b0` (DirectShow-Video-System entfernt)
+- **Ergebnis:** Vier Bibliotheken auf aktuellen Stand; altes Video-/Logo-System (DirectShow + DirectDraw 7, ohne Aufrufer und ohne Videodateien) samt 4 Link-Libs und `qedit.h` entfernt. [3b-02] Pack-Verschlüsselung blockiert (Formatänderung).
+- **Verifikation:** Lokale Builds (libsodium inkl. XChaCha20-Smoke-Test, zstd, FreeType), API-Abgleich der genutzten `ma_*`, `FT_*`, `ZSTD_*`-Funktionen; Windows-CI `48877339529` und `48878871473` erfolgreich, 0 Fehler. Der erste CI-Lauf (`48877134525`) scheiterte an fehlenden zstd-Hilfszielen unter MSVC → mit `if(TARGET …)` behoben.
+
+## Schritt 3c — Python-Runtime (Client) · Nachtlauf
+
+- **Zeit:** 11.12.2026, ca. 23:45–00:10 · **Modell:** Claude Opus 5.5
+- **Commits:** `src@75fbd3c` (PyConfig), `src@506fe92` (CI: Build-Konfiguration wählbar), `src@7c74a11` (Debug: `/NODEFAULTLIB:LIBCMT`)
+- **Ergebnis:** Veraltetes `Py_FrozenFlag` ersetzt; Debug-Build erstmals geprüft und CRT-Konflikt behoben. Shims und LFS bewusst unverändert.
+- **Verifikation:** PyConfig-Sequenz lokal gegen Python 3.13 gebaut und ausgeführt; Debug-CI `48880648243` (LNK4098 gefunden) → `48881637657` (behoben, 0 Fehler).
+
+## Schritt 3d — Granny & Grafik/DirectX (Client) · Nachtlauf
+
+- **Zeit:** 12.12.2026, ca. 00:10 · **Modell:** Claude Opus 5.5
+- **Ergebnis:** [3d-01]–[3d-04] blockiert (Neuschreibung bzw. proprietäre Bibliotheken ohne Update), [3d-05] per Debug-CI erledigt. Kein Code geändert.

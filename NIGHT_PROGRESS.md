@@ -47,14 +47,20 @@
 - [-] [3a-02] pauschale /wd-Schalter bewusst behalten
 - Toolset: CI nutzt bereits Visual Studio 2026 (v145, MSVC 19.52) – höchstes verfügbares Toolset.
 
-### Schritt 3b – Hilfs- & Systembibliotheken
-- [ ] wird bearbeitet …
+### Schritt 3b – Hilfs- & Systembibliotheken  ✅ (CI `48877339529` + `48878871473`: 0 Fehler)
+- [x] [3b-01] miniaudio 0.11.26 (`src@0cbe7e4`), libsodium 1.0.22 (`src@fb8880c`), zstd 1.6.0 + FreeType 2.14.3 (`src@ce89ef8`, `src@e618643`) – `extern/include/miniaudio.h`, `vendor/libsodium/**`, `vendor/zstd-1.6.0/**`, `vendor/freetype-2.14.3/**`, `vendor/CMakeLists.txt`, `CMakeLists.txt`
+- [!] [3b-02] BLOCKIERT – Pack-Schlüssel/Nonce: Formatänderung + Neupacken aller .pck + Starttest nötig
+- [x] [3b-03] DirectShow/DirectDraw-Video-System entfernt (tot) – `src@b2742b0` – `MovieMan.*`, `PythonApplicationLogo.cpp`, `PythonApplication.h`, `PythonApplicationModule.cpp`, `StdAfx.h`, `src/UserInterface/CMakeLists.txt`, `extern/include/qedit.h`
 
 ### Schritt 3c – Python-Runtime & Bindings
 - [ ] offen
 
 ### Schritt 3d – Granny & Grafik/DirectX
-- [ ] offen
+- [!] [3d-01] BLOCKIERT – D3D9→D3D11 = Neuschreibung der Grafik-Libs
+- [!] [3d-02] BLOCKIERT – Shader-Modernisierung hängt an 3d-01/3d-04
+- [!] [3d-03] BLOCKIERT – Granny proprietär, kein Update
+- [!] [3d-04] BLOCKIERT – SpeedTreeRT proprietär, kein Update
+- [x] [3d-05] Debug-Build mit Granny-Lib geprüft – kein Konflikt
 
 ### Schritt 4a – Heap-Allokationen & Lebensdauern
 - [ ] offen
