@@ -172,3 +172,11 @@
   - Statisch: `std::atomic<bool>` wird nur initialisiert, zugewiesen und gelesen (keine Kopie der Klassen – sonst Compilerfehler, CI sauber); `CGameThreadPool::Destroy()` ist idempotent und `Enqueue` nach `Destroy` führt Aufgaben synchron aus.
 - **Verifikation ausstehend (Windows mit Server):** Mehrfach Karte wechseln und während des Ladens den Client schließen – kein Absturz beim Beenden.
 - **Offene Punkte:** `[2a-12]` Es liegen keine Absturzberichte vor; für weitere Arbeit `syserr.txt`/Crash-Dumps sammeln oder ASan-Build per CI.
+
+## Schritt 2b — Gameplay-, Netzwerk- & UI-Logik (Client) · Nachtlauf
+
+- **Zeit:** 11.12.2026, ca. 21:50–22:25 · **Modell:** Claude Opus 5.5 (autonomer Nachtlauf)
+- **Commits:** `cl@5586a17` [2b-03], `cl@5aed968` [2b-04], `src@bd06688` [2b-05], `cl@006637d` [2b-06], `src@4dbb4f1` [2b-07]
+- **Änderungen:** siehe TODO `[2b-01]`–`[2b-07]` (Kartenfassungen t1/Skipia auf 100 % Server-Übereinstimmung, Screenshot-JPEG, 8 Aufrufe ohne Binding, IME x64).
+- **Verifikation:** Kartenabgleich `server_attr` ↔ `attr.atr` nach der Änderung je 100 %; Objekt-CRCs und Umgebungsdateien im Client vorhanden; geänderte Skripte parsen (ast); **Windows-CI `48872668956` (Commit `4dbb4f1`): Erfolg, 0 Fehler**, IME-Warnungen C4311/C4312 entfallen, keine neue Warnung.
+- **Ausstehend (Windows + Server):** Screenshot-Taste im Spiel (Datei in `screenshot/`), Kartenwechsel auf Reichskriegskarte und Skipia-Dungeons (Laufen an Hindernissen), Konsole öffnen.
