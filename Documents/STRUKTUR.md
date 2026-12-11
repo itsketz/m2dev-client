@@ -3,7 +3,7 @@
 > Dieses Dokument liegt inhaltsgleich in **beiden** Repositories unter `Documents/STRUKTUR.md` (Branch `ki`).
 > Zugehörig: `Documents/WORKFLOW.md` (Arbeitsanweisung), `Documents/TODO.md` (Fundstellen je Unterschritt, IDs wie `[4a-01]`), `Documents/DONE.md` (Protokoll).
 > Stand der Analyse: 11.12.2026, Basis `main` = `m2dev-client-src@1fa22c8` / `m2dev-client@565a4a0`.
-> Änderungen am Code werden hier nachgezogen (zuletzt: Schritt 1c, `m2dev-client-src@7a7a375` + `m2dev-client@1d778b0`; davor Schritt 1b `@7cda687`; davor Schritt 1a `@1dfcf81`, Discord-RPC entfernt `@9cba0f6`). Details je Änderung: `Documents/DONE.md`.
+> Änderungen am Code werden hier nachgezogen (zuletzt: Schritt 1c inkl. Nachtrag, `m2dev-client-src@f278c59` + `m2dev-client@d16d0d6`; davor Schritt 1b `@7cda687`; davor Schritt 1a `@1dfcf81`, Discord-RPC entfernt `@9cba0f6`). Details je Änderung: `Documents/DONE.md`.
 
 ---
 
@@ -44,7 +44,7 @@ Das Projekt besteht aus vier Repos (Reihenfolge laut README): `m2dev-server-src`
                                                                       ▼
                                                      m2dev-client/pack/<ordner>.pck   (zstd + XChaCha20)
                                                                       │
- m2dev-client/Metin2_<Config>.exe  ── lädt beim Start root.pck + 88 weitere .pck (fest im Code)
+ m2dev-client/Metin2_<Config>.exe  ── lädt beim Start root.pck + 87 weitere .pck (fest im Code)
                                    ── liest config/locale.cfg, config/metin2.cfg
                                    ── führt system.py aus root.pck aus → prototype.py → UI
 ```
@@ -130,7 +130,7 @@ m2dev-client/
 │   ├── mouse.cfg, channel.inf
 ├── bgm/                  25 MP3s (~81 MB) – werden direkt von der Platte gelesen (nicht gepackt)
 ├── mark/, upload/        Gildenlogos (TGA-Atlas) bzw. Upload-Bilder
-└── assets/               91 Pack-Quellordner + Werkzeuge (~2,2 GB)
+└── assets/               89 Pack-Quellordner + Werkzeuge (~2,0 GB, Stand nach Schritt 1c)
     ├── pack.py           Packt einen/alle Ordner parallel via PackMaker.exe nach ../pack/
     ├── PackMaker.exe     Vorgebaute Kopie des Tools
     ├── root/             Python-Kern der Oberfläche (~77 Skripte, ~40k Zeilen) → root.pck
@@ -198,7 +198,7 @@ m2dev-client/
 
 1. **`WinMain`** → `LoadConfig("config/locale.cfg")` setzt `locale/<xx>` und `locale/common`.
 2. **`Main`** → Zufalls-Seed, `Setup()` (Timer-Auflösung 1 ms via `timeBeginPeriod`, Granny-Log-Callback), Logdateien (`syserr.txt`, im Debug zusätzlich `log.txt` + Konsole), `sodium_init()`, FreeType-Init.
-3. **`PackInitialize("pack")`**: lädt zuerst `root.pck` (Pflicht), dann **88 fest im Code stehende** `.pck` der Reihe nach. Jede Datei wird gemappt, ihr Index entschlüsselt und in die globale Tabelle `CPackManager::m_entries` übernommen (**später geladene Packs überschreiben frühere Einträge**).
+3. **`PackInitialize("pack")`**: lädt zuerst `root.pck` (Pflicht), dann **87 fest im Code stehende** `.pck` der Reihe nach. Jede Datei wird gemappt, ihr Index entschlüsselt und in die globale Tabelle `CPackManager::m_entries` übernommen (**später geladene Packs überschreiben frühere Einträge**).
 4. `CGameThreadPool` wird angelegt (Worker = `hardware_concurrency`, Initialisierung in `CPythonApplication::Create`).
 5. `CPythonApplication::Initialize`, `CPythonLauncher` → `Py_Initialize` (frozen Stdlib).
 6. **`RunMainScript`**: ruft 33 `init*()`-Funktionen auf und registriert damit die C++-Module (`pack`, `dbg`, `ime`, `grp`, `grpImage`, `grpText`, `wndMgr`, `app`, `systemSetting`, `chr`, `chrmgr`, `player`, `item`, `nonplayer`, `exchange`, `chat`, `textTail`, `net`, `miniMap`, `profiler`, `event`, `effect`, `fly`, `snd`, `eventMgr`, `shop`, `skill`, `quest`, `background`, `messenger`, `safebox`, `guild`, `ServerStateChecker` …), setzt `__DEBUG__`, führt **`system.py`** aus `root.pck` aus.
@@ -281,7 +281,7 @@ Anfrage (Modell, Textur, Sound …)
 |---|---|---|---|
 | L1 `[5b-01]` | `config/metin2.cfg` (`PRE_LOADING_DELAY_TIME 20`) ↔ `EterLib/ResourceManager.cpp` (Default 1 ms) ↔ `FileLoaderThread.cpp:87` | Im Code wurde die Pause auf 1 ms gesenkt, die mitgelieferte Konfiguration setzt sie aber wieder auf **20 ms**. Jeder Hintergrund-Ladeauftrag blockiert danach einen Pool-Worker 20 ms per `Sleep` – derselbe Pool lädt auch Karten-Areas. | Spürbar langsameres Nachladen bei Kartenwechsel/vielen Objekten |
 | L2 `[4a-01]` | `EterLib/ResourceManager.h:63` (`std::map<long, CResource*>`) + `ResourceManager.cpp` (`ProcessBackgroundLoading`) | Die Liste „Referenz nach 30 s freigeben“ ist nach **Zeitstempel** geschlüsselt. Alle in einem Frame fertig geladenen Ressourcen haben denselben Zeitstempel → `insert` übernimmt nur die erste; die zusätzliche Referenz der übrigen wird **nie freigegeben**. | Speicherleck: vorab geladene Ressourcen bleiben dauerhaft im RAM |
-| L3 `[5b-02]` | `UserInterface.cpp` `PackInitialize` | 89 Packs werden sequenziell gemappt und **jeder Index-Eintrag einzeln** entschlüsselt und in eine `unordered_map<string,…>` kopiert (jeder Eintrag enthält ein 261-Byte-Namensfeld). | Startzeit und RAM steigen mit der Gesamtzahl der Dateien (~54k) |
+| L3 `[5b-02]` | `UserInterface.cpp` `PackInitialize` | 88 Packs werden sequenziell gemappt und **jeder Index-Eintrag einzeln** entschlüsselt und in eine `unordered_map<string,…>` kopiert (jeder Eintrag enthält ein 261-Byte-Namensfeld). | Startzeit und RAM steigen mit der Gesamtzahl der Dateien (~54k) |
 | L4 `[5b-03]` | `CPack::GetFileWithPool` | Pro Datei neuer `std::vector` (Ergebnis) + bei verschlüsselten Dateien Kopie der komprimierten Daten. Der `BufferPool` wird für das Ergebnis nur im Festplatten-Fallback genutzt. | Viele Allokationen beim Laden |
 | L5 `[5b-04]` | `m2dev-client/assets` | **~15.300 redundante Dateikopien (~367 MB)** mit identischem Inhalt (MD5) in verschiedenen Ordnern, z. B. die fünf `indoor*dungeon*`-Ordner. | Größere Packs, längeres Packen, mehr Download-Volumen |
 | L6 `[3d-03]` | `PythonApplication::Process` | Ein Thread für Netzwerk, Update und Render; Frame-Begrenzung per `Sleep`; Skinning auf der CPU (Granny). | CPU-gebunden bei vielen Charakteren |
@@ -325,7 +325,7 @@ Anfrage (Modell, Textur, Sound …)
 | Eigener C/C++-Code (ohne frozen Python) | ~165.000 Zeilen |
 | Größte Dateien | `PythonNetworkStreamPhaseGame.cpp` (4.357), `InstanceBase.cpp` (3.179), `PythonPlayerModule.cpp` (2.571) |
 | Python-UI-Code (`assets/root`) | ~40.300 Zeilen; größte: `ui.py` (3.716), `uiguild.py` (2.886), `uitooltip.py` (2.718), `game.py` (2.232) |
-| Pack-Quellordner | 91 (89 werden geladen) |
+| Pack-Quellordner | 89 (88 werden geladen; Stand nach Schritt 1c) |
 | Asset-Dateien | ~54.200 (~2,2 GB) |
 | Sprachen | 17 (+ `common`) |
 
@@ -357,7 +357,7 @@ Anfrage (Modell, Textur, Sound …)
 | `outdoorempirebattle1` | **ja – richtige Fassung** | Enthält `metin2_map_t1` (Server-Index 103). Begehbarkeit **100 %** identisch mit dem Server, `Environment map_b_fielddungeon2.msenv` wie auf dem Server. Wird aktuell **nicht geladen**. TODO `[2b-03]` |
 | `outdoort1` | Ordner ja, **Inhalt falsch** | Liefert die geladene `metin2_map_t1`, stimmt aber nur zu **89,5 %** mit dem Server überein (`t1.msenv`). TODO `[2b-03]` |
 | `outdoorfielddungeon1` | **ja**, aber nicht erreichbar | `map_b_fielddungeon` passt zu Server-Karte 100 `metin2_map_fielddungeon` (gleiche Größe 2×2, gleiches Environment, 95,8 % Begehbarkeit). In `atlasinfo.txt` fehlt der Eintrag für Position (3200000, 0) → Client kann die Karte nicht laden. TODO `[2c-05]` |
-| `metin2_patch_pet2` | vermutlich **nein** | 5 Modelle (`leopard`, `turkey`, `leopard_young1`, `egg_pet`, `rabbit_pet`), keines im Server-`mob_proto`. TODO `[1c-10]` |
+| `metin2_patch_pet2` | **nein → in 1c gelöscht** | 5 Modelle (`leopard`, `turkey`, `leopard_young1`, `egg_pet`, `rabbit_pet`), keines im Server-`mob_proto`. TODO `[1c-10]` |
 | alle übrigen 86 geladenen Ordner | **ja** | Liefern mindestens eine aktive Karte und/oder vom Server genutzte Modelle bzw. allgemeine Assets (PC, Effekte, Items, UI, Sound, Locale). |
 
 **Auffällige Kartenfassungen (geladene Fassung < 100 % Übereinstimmung):**
@@ -376,7 +376,7 @@ Ziel-Zustand je Karte ist 100 % (die meisten Karten erreichen das bereits). Abwe
 
 **Weitere Befunde**
 - Server-Karte 101 `metin2_map_resources_zon` (Kanal 99) hat **keine** Client-Daten und keinen Atlas-Eintrag. TODO `[2c-05]`
-- In `season1`, `season2` und `season3_eu` liegen **27 Kartenkopien ohne aktive Server-Karte**: 18 ohne Atlas-Eintrag (u. a. `siege_01–03`, `sungzi_milgyo_pass_01–03`, `shinsutest_01`, `guild_inside01`) und 9 mit Atlas-Eintrag, aber ohne Server-Karte (u. a. `*_a`-Varianten, `n_desert_02`, `n_flame_02`, `ew02`). TODO `[1c-09]`
-- `atlasinfo.txt` enthält 22 Einträge ohne aktive Server-Karte (z. B. `map_b2`, `map_c2`, `metin2_map_bf*`, `metin2_map_t5`). TODO `[1c-09]`
-- Monster/NPC: Von 488 Modellordnern sind 464 einer Server-Vnum bzw. einem Server-Ordnernamen zugeordnet; ungenutzte Einzelmodelle u. a. in `Monster` (2), `NPC` (5), `metin2_patch_xmas` (2), `metin2_patch_w21_mobs(_m)` (je 2). TODO `[1c-10]`
+- *(in Schritt 1c bereinigt, 26 gelöscht, 1 behalten)* In `season1`, `season2` und `season3_eu` lagen **27 Kartenkopien ohne aktive Server-Karte**: 18 ohne Atlas-Eintrag (u. a. `siege_01–03`, `sungzi_milgyo_pass_01–03`, `shinsutest_01`, `guild_inside01`) und 9 mit Atlas-Eintrag, aber ohne Server-Karte (u. a. `*_a`-Varianten, `n_desert_02`, `n_flame_02`, `ew02`). TODO `[1c-09]`
+- *(in Schritt 1c entfernt)* `atlasinfo.txt` enthielt 22 Einträge ohne aktive Server-Karte (z. B. `map_b2`, `map_c2`, `metin2_map_bf*`, `metin2_map_t5`). TODO `[1c-09]`
+- Monster/NPC: Zuordnung über `npclist.txt` (`vnum ordner` bzw. Alias-Zeilen `0 alias ordner`, `mob_proto`-Spalte `FOLDER` nennt den Alias). Korrekt ausgewertet waren 11 Modellordner ungenutzt; sie wurden in Schritt 1c gelöscht (TODO `[1c-10]`). Die frühere Zahl „464 von 488“ war wegen fehlender Alias-Auswertung zu niedrig.
 

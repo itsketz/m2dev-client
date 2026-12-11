@@ -111,3 +111,22 @@
   - Alle Libs sammeln Quellen per `GLOB_RECURSE` → gelöschte Dateien fallen ohne CMake-Änderung aus dem Build.
 - **Verifikation ausstehend (Windows):** Build `RelWithDebInfo`; `python pack.py --all` und Client-Start ohne fehlende Dateien.
 - **Neue TODO-Einträge:** `[1b-11]` totes `IPythonExceptionSender`-Interface, `[2a-05]` JPEG-Speichern immer fehlerhaft.
+
+## Schritt 1c (Nachtrag) — Ungenutzte Kartenkopien & Modelle (`[1c-09]`, `[1c-10]`)
+
+- **Durchgang / Zeit:** 6 · 11.12.2026, ca. 21:05–21:25 (Europe/Berlin)
+- **Modell:** Claude Opus 5.5 (Entscheidungsdaten mussten neu berechnet und abgesichert werden).
+- **Auftrag:** Entscheidung Projektinhaber: „Löschen“.
+- **Commits:** `m2dev-client@d16d0d6` (3.825 Dateien, ~149 MB), `m2dev-client-src@f278c59` (1 Zeile Pack-Liste).
+- **Durchgeführte Änderungen:**
+  - `[1c-09]` 26 Kartenkopien gelöscht, 22 Zeilen aus `assets/root/atlasinfo.txt` entfernt. `season1/metin2_map_skipia_dungeon_02` bewusst behalten (100 % Server-Übereinstimmung, für `[2b-04]`).
+  - `[1c-10]` 7 Modellordner bzw. Packs gelöscht (u. a. `metin2_patch_pet2` komplett), 16 Zeilen aus `assets/root/npclist.txt`, `"metin2_patch_pet2"` aus der Pack-Liste in `UserInterface.cpp`.
+- **Korrektur der Analyse:** Die Modell-Liste aus Schritt 0 berücksichtigte die Alias-Zeilen in `npclist.txt` nicht und war zu groß (z. B. wären `metinstone`, `guild_war_flag`, `reindeer_*` fälschlich gelöscht worden). Neu berechnet: 11 statt 25 ungenutzte Modellordner. Zusätzlich geprüft: keine Nennung der Modelle im C++-Code; `#`-Pfade in `npclist.txt` (lokale Ressourcen, `RaceManager.cpp`) – `sinseon`/`mirinae_brother` werden aus `season1/season1/npc/` geladen, nur die `NPC/`-Kopien gelöscht.
+- **Atlas:** Viele Karten stehen mehrfach im Atlas an verschiedenen Positionen; nur Einträge entfernt, deren Name nirgends an einer aktiven Position vorkommt (per Skript geprüft).
+- **Verifikation (statisch):**
+  - Nach dem Löschen alle 66 aktiven Server-Karten erneut über Position → Atlas → Kartendaten aufgelöst: 64 gefunden, 2 ohne Daten (100, 101 – wie vorher, `[2c-05]`).
+  - Kein Parent-Verweis (`ParentMapName`) auf gelöschte Karten.
+  - Atlas-/`npclist`-Zeilen byte-genau entfernt, Inhalt jeder Zeile vor dem Löschen geprüft.
+  - Fehlender Pack wäre unkritisch (`AddPack`-Fehler wird ignoriert); trotzdem aus der Liste entfernt.
+- **Verifikation ausstehend (Windows):** `python pack.py --all`, Client-Start, Login, Teleport auf einige Karten (z. B. Kartenwechsel in `season1`/`season2`-Gebiete), Haustiere/NPCs sichtbar.
+- **Offene Punkte / Risiken:** Anzeige-Namen gelöschter Karten bleiben in `uimapnameshower.py`/`locale_game.txt` (harmlos). Zugehörige Sounds/Texturen gelöschter Modelle können jetzt verwaist sein – nicht untersucht.
