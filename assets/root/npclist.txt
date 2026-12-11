@@ -118,16 +118,9 @@
 0	dog_young1_white	dog_young1
 0	tiger_young1_white	tiger_young1
 0	lion_young1_white	lion_young1
-0	turkey_1	turkey
-0	turkey_2	turkey
-0	turkey_3	turkey
 0	dinosaur_1	dinosaur
 0	dinosaur_2	dinosaur
 0	dinosaur_3	dinosaur
-0	leopard_black	leopard
-0	leopard_yellow	leopard
-0	leopard_young1_black	leopard_young1
-0	leopard_young1_yellow	leopard_young1
 101	stray_dog	
 102	wolf	
 103	wolf	
@@ -1318,11 +1311,6 @@
 20225	dinosaur_3	
 20226	unicorn	
 20227	unicorn1	
-20228	turkey_1	
-20229	turkey_2	
-20230	turkey_3
-20231	leopard_black
-20232	leopard_yellow
 20300	sinsu_patrol_spear	
 20301	sinsu_patrol_spear	
 20302	sinsu_patrol_spear	
@@ -1458,10 +1446,6 @@
 34018	dog_young1_white	
 34019	tiger_young1_white	
 34020	lion_young1_white	
-34021	egg_pet	
-34022	rabbit_pet
-34023	leopard_young1_black
-34024	leopard_young1_yellow
 34025	phoenix1
 50000	goods	
 50001	goods	
