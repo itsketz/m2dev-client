@@ -143,3 +143,15 @@
   - Opus-Gegenprüfung: `grep -rawoF` der 150 entfernten Namen über alle Assets (Text + Binär) → 0 Treffer; kein C++-Stringliteral (`RunLine` etc.) nutzt einen entfernten Namen oder `TRUE`/`FALSE`; alle 23 geänderten `PyMethodDef`-Tabellen mit `NULL`-Abschluss, ohne fehlende Kommas, jeder Eintrag hat seine Wrapper-Funktion; Klammerbilanz unverändert; 5 geänderte Skripte parsen. `TRUE`/`FALSE` waren Int-Konstanten 1/0 → `True`/`False` verhalten sich in Python identisch.
 - **Verifikation ausstehend (Windows):** Build; Client-Start, Login, Charakterwahl, Inventar/Shop/Minimap öffnen, Konsole (`consolemodule`) – Smoke-Test ohne Python-Fehler in `syserr.txt`.
 - **Neue TODO-Einträge:** `[1d-05]` 58 weitere Binding-Kandidaten, `[1d-06]` 250 ungenutzte Konstanten, `[1b-12]` danach ungenutzte C++-Methoden, `[1b-13]` `initscriptWindow`, `[1c-14]` Python-2-Hilfsskripte in Assets, **`[2a-06]` 8 Skriptaufrufe auf nicht existierende Bindings** (bestehender Fehler).
+
+## Windows-Build-Verifikation (CI) für Schritte 1a–1d
+
+- **Zeit:** 11.12.2026, 21:19–21:28 (Europe/Berlin)
+- **Modell:** Claude Opus 5.5
+- **Anlass:** Projektinhaber hat nur ein Handy und kann nicht selbst bauen.
+- **Änderung:** `.github/workflows/main.yml` auf `ki` um `ki` und `workflow_dispatch` erweitert – `src@40e55a9` (`[3a-03]`). Der Push löste keinen Lauf aus; gestartet per GitHub-API (`workflow_dispatch`, ref `ki`).
+- **Lauf:** GitHub Actions `48867633712`, Commit `40e55a9` (enthält alle Änderungen aus 1a, 1b, 1c, 1d und Discord-Entfernung), `windows-latest`, Visual Studio 18 2026, MSVC 19.52.37029, `RelWithDebInfo`.
+- **Ergebnis: Erfolg – 0 Fehler.** Gebaut: `Metin2_RelWithDebInfo.exe`, `PackMaker.exe`, `DumpProto.exe` (Artefakt `output_win`). Dauer Build ~8 min.
+- **Warnungen:** 288 Meldungszeilen (MSBuild wiederholt jede Warnung), davon 236 × `LNK4099` (fehlende PDBs vorkompilierter Libs). Compiler-Warnungen im eigenen Code nur in `EterLib/IME.cpp`, `GameLib/MapManager.cpp`, `UserInterface/MarkManager.cpp`, `DumpProto/dump_proto.cpp` – **keine dieser Dateien wurde in 1a–1d geändert** (`git diff 1fa22c8..HEAD`), d. h. keine neuen Warnungen durch unsere Änderungen. Die bestehenden Warnungen sind als `[2a-07]`–`[2a-10]` eingetragen.
+- **Damit erfüllt:** Build-Verifikation von 1a („Build läuft fehlerfrei“), 1b („ohne neue Warnungen/Fehler“), 1c und 1d (Build-Teil).
+- **Weiterhin offen (nur auf Windows mit Server möglich):** Client-Start und UI-/Skript-Smoke-Test (1c/1d).

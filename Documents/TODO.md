@@ -93,6 +93,10 @@
 - [ ] `[2a-02]` `CPackManager::GetFileWithPool`/`IsExist` lesen `m_entries` ohne Lock, `AddPack` sperrt – aktuell unkritisch, solange Packs nur beim Start geladen werden – `src:src/PackLib/PackManager.cpp`.
 - [ ] `[2a-03]` Shutdown-Reihenfolge prüfen: `CGameThreadPool` (statisch in `Main`) vs. `CFileLoaderThread` (statisches Member von `CResourceManager`) vs. `Py_Finalize` – zu prüfen auf Aufgaben, die nach dem Zerstören noch laufen.
 - [ ] `[2a-06]` **Skripte rufen nicht existierende Bindings auf** (bestand schon vor 1d, Laufzeitfehler bei Ausführung): `root/consolemodule.py` → `net.SendStrangePacket`, `chrmgr.EFFECT_STATE`, `snd.SetSoundScale`, `snd.SetAmbienceSoundScale`; `root/ui.py` → `wndMgr.TEXT_HORIZONTAL_ALIGN_ARABIC` (Z. ~471), `wndMgr.ClearSlotCoolTime` (Z. ~1479); `root/uiminimap.py` → `miniMap.RegisterColor` (Z. ~187); `root/uishop.py` → `shop.SetItemData` (Z. ~50). Je Fall prüfen: Binding ergänzen oder Aufruf entfernen.
+- [ ] `[2a-07]` **Zeiger auf 32 Bit abgeschnitten (x64):** `src:src/GameLib/MapManager.cpp:257` übergibt `(DWORD)mc_pcurEnvironmentData` an `ApplyLight` (C4311) – auf x64 werden die oberen 32 Bit verworfen; prüfen, wofür der Wert genutzt wird (Vergleich/Schlüssel?).
+- [ ] `[2a-08]` `src:src/EterLib/IME.cpp` (Z. 952, 1478, 1487, 1558, 1737): Casts `HKL` ↔ `DWORD`/`unsigned int` (C4311/C4312) – auf x64 Zeigerverkürzung; auf `HKL`/`UINT_PTR` umstellen.
+- [ ] `[2a-09]` `src:src/DumpProto/dump_proto.cpp:480`: `%s` im `fprintf` erhält `0` (int) → Absturz beim Ausgeben (C4313/C4477); weitere `%u`/`%d` für `size_t` (Z. 307, 617, 794).
+- [ ] `[2a-10]` `src:src/UserInterface/MarkManager.cpp` (Z. 102, 333, 340): Rückgabewert einer `[[nodiscard]]`-Funktion verworfen (C4834) – Fehlerfall wird ignoriert.
 - [ ] `[2a-05]` **JPEG-Speichern schlägt immer fehl:** `CPythonGraphic::SaveJPEG` (`src/EterPythonLib/PythonGraphic.cpp`) ruft `jpeg_save` aus `src/EterLib/JpegFile.h` – ein Stub, der immer 0 liefert; Python erhält „Failed to save JPEG“. Fix: echte Implementierung (z. B. `stb_image_write`, bereits im Repo) oder Funktion samt Binding entfernen (dann `JpegFile.*` löschen, Schritt 1d).
 
 ### Schritt 2b
@@ -119,7 +123,9 @@
 *Toolset & C++-Standard*
 - [ ] `[3a-01]` `CMAKE_C_STANDARD` nicht gesetzt (README fordert C17) – `src:CMakeLists.txt`.
 - [ ] `[3a-02]` Pauschal unterdrückte Warnungen `/wd4828 /wd4996 /wd5033` – `src:CMakeLists.txt`; 4828 betrifft koreanische CP949-Kommentare (Umkodierung nach UTF-8 prüfen).
-- [ ] `[3a-03]` CI baut nur `main` – `src:.github/workflows/main.yml`. Option: Trigger um `ki` erweitern, damit jeder Schritt automatisch gebaut wird.
+- [x] `[3a-03]` CI-Workflow um Branch `ki` und `workflow_dispatch` erweitert – `src@40e55a9`. Hinweis: Pushes aus dieser Umgebung lösen den Lauf nicht automatisch aus; Start per API/„Run workflow“. Erster Lauf `48867633712`: **Erfolg**.
+- [ ] `[3a-05]` CI baut unnötig zstd-Tests und -Programme mit (`datagen`, `fullbench`, `fuzzer`, `paramgrill`, `zstd`, `zstreamtest`) – `src:vendor/CMakeLists.txt` (zstd-Optionen `ZSTD_BUILD_PROGRAMS`/`ZSTD_BUILD_TESTS` aus) → kürzere Build-Zeit.
+- [ ] `[3a-06]` 236 × `LNK4099` (PDB zu vorkompilierten Libs fehlt, u. a. Granny/Python) – kosmetisch, ggf. `/ignore:4099`.
 - [ ] `[3a-04]` Ausgangsbasis: C++20, MSVC v143/v145 – nächster Standard (C++23 `/std:c++latest`) prüfen.
 
 ### Schritt 3b
