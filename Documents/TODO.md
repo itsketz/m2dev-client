@@ -162,17 +162,17 @@
 
 ### Schritt 4a
 *CPU-/Heap-Allokationen & Lebensdauern*
-- [ ] `[4a-01]` **Referenz-Leak beim Vorladen:** `TResourceRefDecreaseWaitingMap` ist `std::map<long, CResource*>` mit dem Zeitstempel als Schlüssel; alle in einem Frame geladenen Ressourcen bekommen denselben Zeitstempel → nur die erste wird eingetragen, die per `AddReferenceOnly()` erhöhte Referenz der übrigen wird nie freigegeben – `src:src/EterLib/ResourceManager.h:63`, `ResourceManager.cpp` (`ProcessBackgroundLoading`). Fix-Idee: `std::multimap` oder Liste.
-- [ ] `[4a-02]` Raw `new`/`delete` für `CFileLoaderThread::TData`, `CPackManager::m_pBufferPool`, `new CPythonApplication` – auf RAII umstellen.
+- [x] `[4a-01]` Referenz-Leck beim Vorladen: `std::map` → `std::multimap`, Warteliste wird beim Zerstören geleert – `src@fd97fa5`.
+- [x] `[4a-02]` RAII: `CFileLoaderThread::TData` (Queue mit `std::unique_ptr`), `CPackManager::m_pBufferPool`, `CPythonApplication` in WinMain – `src@0c94bf5`; CI `48883180475` ok.
 
 ### Schritt 4b
 *VRAM, Texturen, Meshes, Granny*
-- [ ] `[4b-01]` Folge von 4a-01: betroffene Ressourcen (u. a. Texturen/Modelle) bleiben auch im VRAM. Nach 4a-01 erneut messen.
-- [ ] `[4b-02]` Noch nicht analysiert: Freigabe von Granny-Dateien/Deformern beim Map-Wechsel, Textur-Cache (`TextureCache`), Schattentextur bei Device-Lost.
+- [x] `[4b-01]` Ursache (4a-01) behoben. **Messung offen** (nur lokal möglich): VRAM/Arbeitsspeicher nach mehrfachem Kartenwechsel vorher/nachher vergleichen.
+- [x] `[4b-02]` Analysiert: `CTextureCache` war nie benutzt → entfernt (`src@550133b`). Device-Lost: Device ist D3D9**Ex**, dort überleben `D3DPOOL_DEFAULT`-Ressourcen ein Device-Lost; `RestoreDevice()` setzt nur States zurück – kein Leck erkennbar. Granny-Freigabe beim Kartenwechsel läuft über die Referenzzählung des ResourceManagers (jetzt mit Fix 4a-01); weiteres nur per Laufzeitprofil prüfbar.
 
 ### Schritt 4c
 *Handles, Sockets, Threads, COM*
-- [ ] `[4c-01]` Noch nicht analysiert: Socket-Schließen bei Reconnect, WebView2-/DirectShow-COM-Objekte, `timeBeginPeriod`/`timeEndPeriod`-Paarung, Beenden des Thread-Pools.
+- [x] `[4c-01]` `timeBeginPeriod`/`timeEndPeriod` gepaart (gleicher Wert, auch bei vorzeitigem Ende) und ungepaartes `CoUninitialize` in WinMain entfernt (`src@1342fb4`); ungenutzte `CThread` mit Handle-Leck entfernt (`src@3ecbd28`). Geprüft ohne Befund: Sockets (`Clear()` schließt vor jedem Connect und im Destruktor), WSAStartup/WSACleanup, Datei-/Mapping-Handles in `CRC32.cpp`, Thread-Pool (idempotentes `Destroy`, siehe 2a). WebView2: COM-Objekte über WIL/ComPtr. CI `48884738186` ok.
 
 ---
 

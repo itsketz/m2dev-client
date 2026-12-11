@@ -52,8 +52,11 @@
 - [!] [3b-02] BLOCKIERT – Pack-Schlüssel/Nonce: Formatänderung + Neupacken aller .pck + Starttest nötig
 - [x] [3b-03] DirectShow/DirectDraw-Video-System entfernt (tot) – `src@b2742b0` – `MovieMan.*`, `PythonApplicationLogo.cpp`, `PythonApplication.h`, `PythonApplicationModule.cpp`, `StdAfx.h`, `src/UserInterface/CMakeLists.txt`, `extern/include/qedit.h`
 
-### Schritt 3c – Python-Runtime & Bindings
-- [ ] offen
+### Schritt 3c – Python-Runtime & Bindings  ✅
+- [x] [3c-02] PyConfig statt Py_FrozenFlag – `src@75fbd3c` – `src/ScriptLib/PythonLauncher.cpp`
+- [x] [3c-03] Debug-CI ermöglicht (`src@506fe92`, `.github/workflows/main.yml`) + LNK4098 behoben (`src@7c74a11`, `CMakeLists.txt`); Debug-CI `48881637657` ok
+- [-] [3c-01] Py2-Shims behalten (funktional korrekt, Umbau ohne Laufzeittest riskant)
+- [-] [3c-04] Python-Lib ohne LFS (99,7 MiB < 100 MiB)
 
 ### Schritt 3d – Granny & Grafik/DirectX
 - [!] [3d-01] BLOCKIERT – D3D9→D3D11 = Neuschreibung der Grafik-Libs
@@ -62,17 +65,20 @@
 - [!] [3d-04] BLOCKIERT – SpeedTreeRT proprietär, kein Update
 - [x] [3d-05] Debug-Build mit Granny-Lib geprüft – kein Konflikt
 
-### Schritt 4a – Heap-Allokationen & Lebensdauern
-- [ ] offen
+### Schritt 4a – Heap-Allokationen & Lebensdauern  ✅ (CI `48883180475`)
+- [x] [4a-01] Referenz-Leck Vorladen (multimap) – `src@fd97fa5` – `src/EterLib/ResourceManager.h/.cpp`
+- [x] [4a-02] RAII (unique_ptr) – `src@0c94bf5` – `FileLoaderThread.h/.cpp`, `ResourceManager.cpp`, `PackManager.h/.cpp`, `UserInterface.cpp`
 
-### Schritt 4b – VRAM, Texturen, Meshes, Granny
-- [ ] offen
+### Schritt 4b – VRAM, Texturen, Meshes, Granny  ✅
+- [x] [4b-01] Ursache über 4a-01 behoben – Messung nur lokal möglich
+- [x] [4b-02] ungenutzter TextureCache entfernt – `src@550133b` – `src/EterLib/TextureCache.*`, `ResourceManager.h/.cpp`; Device-Lost/Granny analysiert ohne Befund
 
-### Schritt 4c – Handles, Sockets, Threads, COM
-- [ ] offen
+### Schritt 4c – Handles, Sockets, Threads, COM  ✅ (CI `48884738186`)
+- [x] [4c-01] Timer-Auflösung gepaart, ungepaartes CoUninitialize entfernt – `src@1342fb4` – `src/UserInterface/UserInterface.cpp`
+- [x] [4c-01] ungenutzte CThread (Handle-Leck) entfernt – `src@3ecbd28` – `src/EterLib/Thread.h/.cpp`
 
 ### Schritt 5a – Messpunkte
-- [ ] offen
+- [ ] wird bearbeitet …
 
 ### Schritt 5b – I/O-, Parsing- & Asset-Ladeketten
 - [ ] offen

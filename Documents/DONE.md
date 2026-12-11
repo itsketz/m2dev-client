@@ -216,3 +216,10 @@
 
 - **Zeit:** 12.12.2026, ca. 00:10 · **Modell:** Claude Opus 5.5
 - **Ergebnis:** [3d-01]–[3d-04] blockiert (Neuschreibung bzw. proprietäre Bibliotheken ohne Update), [3d-05] per Debug-CI erledigt. Kein Code geändert.
+
+## Schritt 4a/4b/4c — Leaks: Heap, VRAM, Handles (Client) · Nachtlauf
+
+- **Zeit:** 12.12.2026, ca. 00:10–01:00 · **Modell:** Claude Opus 5.5
+- **Commits:** `src@fd97fa5` [4a-01], `src@0c94bf5` [4a-02], `src@550133b` [4b-02], `src@1342fb4` + `src@3ecbd28` [4c-01]
+- **Ergebnis:** Referenz-Leck beim Hintergrund-Vorladen behoben (Hauptbefund: Ressourcen eines Frames blieben bis Programmende geladen); Besitz-Zeiger auf `unique_ptr`; toter Textur-Cache und tote Thread-Klasse entfernt; Timer-Auflösung und COM-Freigabe korrekt gepaart.
+- **Verifikation:** Windows-CI `48883180475` und `48884738186` erfolgreich, 0 Fehler, keine neue Warnung. Speichermessung (vorher/nachher) nur lokal möglich.
