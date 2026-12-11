@@ -21,12 +21,19 @@
 
 ### Schritt 1a
 *Tote `#ifdef`-Blöcke & ungenutzte Feature-Flags*
-- [ ] `[1a-01]` `__PERFORMANCE_CHECK__` wird nirgends definiert – `src:src/UserInterface/PythonApplication.cpp` (Messblöcke in `Process()`), `src:src/UserInterface/PythonNetworkStreamPhaseGame.cpp`. Hinweis: Für Schritt 5a ggf. durch echte Messpunkte ersetzen statt nur löschen.
-- [ ] `[1a-02]` `__VTUNE__` wird nirgends definiert – `src:src/UserInterface/PythonApplication.cpp` (`Process()`).
-- [ ] `[1a-03]` `NANOBEGIN`/`NANOEND` sind leere Makros (Rest alter Schutzsoftware) – Definition u. a. `src:src/EterGrnLib/StdAfx.h`, Verwendung in mehreren Libs (`PythonApplication.cpp`, `PythonNetworkStream*.cpp`, `EterLib/Input.cpp`, `GameLib/MapOutdoorLoad.cpp`, `SphereLib/spherepack.cpp`, `PRTerrainLib/TextureSet.cpp` …).
-- [ ] `[1a-04]` CMake-Defines `USE_LOD` und `DUNGEON_WORK` werden im Code nicht abgefragt – `src:CMakeLists.txt`.
+- [x] `[1a-01]` `__PERFORMANCE_CHECK__` (13×) entfernt – `src@1dfcf81`. Echte Messpunkte folgen in Schritt 5a (`[5a-01]`).
+- [x] `[1a-02]` `__VTUNE__` (4×) entfernt – `src@1dfcf81`.
+- [x] `[1a-03]` `NANOBEGIN`/`NANOEND` (leere Makros, Rest der Armadillo-Nanomite-Schutzsoftware): Definitionen in `EterBase/StdAfx.h`, `EterGrnLib/StdAfx.h` und 26 Verwendungen in 12 Dateien entfernt – `src@1dfcf81`.
+- [x] `[1a-04]` CMake-Defines `USE_LOD`, `DUNGEON_WORK` entfernt (kein Treffer in `src/`, `extern/`, `vendor/`) – `src@1dfcf81`.
 - [x] `[1a-05]` `ENABLE_DISCORD_RPC` samt `#if`-Blöcken entfernt – **Entscheidung Projektinhaber 11.12.2026: entfernen**, umgesetzt in `src@9cba0f6` (siehe DONE „Einzelauftrag Discord“).
-- [ ] `[1a-06]` Auskommentierte Altlogik: zweiter Frame-Skip-Block in `PythonApplication::Process()`, `m_pyNetworkDatagram.Process()`, `wndText`/`wndSlot`-Registrierung in `src:src/EterPythonLib/PythonWindowManagerModule.cpp` (Z. ~2672), ~310 Kommentarzeilen in `src:src/EterLib/JpegFile.cpp`.
+- [x] `[1a-06]` Auskommentierte Altlogik entfernt: zweiter Frame-Skip-Block + Specular-Animation in `PythonApplication::Process()`, `m_pyNetworkDatagram`-Reste, `wndText`/`wndSlot`-Kommentarblock in `PythonWindowManagerModule.cpp` – `src@1dfcf81`. `EterLib/JpegFile.cpp` ist komplett auskommentiert → verschoben nach `[1c-12]`.
+- [x] `[1a-07]` Weitere nie definierte Debug-/Altschalter (bei 1a systematisch gefunden) entfernt – `src@1dfcf81`: `__PERFORMANCE_CHECKER__` (54×, `EterGrnLib`, `GameLib`), `__WINDOW_LEAK_CHECK__` (20×), `__MOVIE_MODE__`/`__MOVIE_MODE` (11×), `__HEIGHT_CACHE_TRACE__` (5×), `_TEST` (4×, `EterGrnLib`), `__RENDER_SLOT_AREA__`, `__DEBUG`, `__ATTACK_SPEED_CHECK__`, `__20040725_CAMERA_WORK__`, `ATTACK_TIME_LOG`, `CHECK_LOD`, `COUNT_SHOWING_SPHERE` (jeweils inkl. auskommentiertem `//#define`).
+- [ ] `[1a-08]` **Bewusst behalten** (nie definiert, aber Konfigurations-/Algorithmus-Alternativen eingebetteter Bibliotheken oder Feature-Gates mit Bedeutung):
+  - SpeedTree-Wrapper `WRAPPER_USE_GPU_WIND`, `WRAPPER_USE_CPU_WIND`, `WRAPPER_USE_DYNAMIC_LIGHTING`, `WRAPPER_USE_CPU_LEAF_PLACEMENT`, `WRAPPER_NO_BILLBOARD_MODE`, `WRAPPER_RENDER_HORIZONTAL_BILLBOARD`, `WRAPPER_FOREST_FROM_STF`, `WRAPPER_UP_POS_Y`, `SPEEDTREE_LIGHTING_DYNAMIC` (`src/SpeedTreeLib/SpeedTreeConfig.h`) → bei Schritt 3d entscheiden (GPU-Wind/Lighting könnte relevant werden).
+  - SphereLib `SPHERELIB_STRICT`, `__STATIC_RANGE__`; `EterLib/lineintersect_utils.cpp` `USE_CRAMERS_RULE`, `CHECK_ANSWERS` → Drittcode, beim Bereinigen der Libs mitbetrachten.
+  - `_USE_CPP_RTL_FLIP` (`EterPythonLib/PythonWindow.cpp`) – alternative RTL-Ausrichtung, relevant für die arabische Locale (`ae`).
+  - `_LIVE` (`UserInterface/PythonApplicationWebPage.cpp`) – enthält die **WebView-Härtung** (DevTools, Kontextmenü, Zoom aus). Wird nie aktiviert → siehe `[2c-06]`.
+  - SDK-/Systemmakros (`D3D_DISABLE_9EX`, `VC_EXTRALEAN`, `APSTUDIO_*`, `LZO1X_999_MEM_COMPRESS`, `BYTE`, `__BORLANDC__`) – keine Projektschalter.
 
 ### Schritt 1b
 *Ungenutzte Funktionen, Klassen, Variablen & Includes*
@@ -36,7 +43,8 @@
 - [ ] `[1b-04]` `#include "ProcessScanner.h"` ohne Nutzung – `UserInterface.cpp`, `PythonApplication.cpp`.
 - [ ] `[1b-05]` `CPythonLauncher::RunMemoryTextFile` und `RunCompiledFile` werden außerhalb von `PythonLauncher.*` nicht aufgerufen – `src:src/ScriptLib/PythonLauncher.cpp/.h`.
 - [ ] `[1b-06]` `CVertexShader`/`CPixelShader` (Assemblieren von Shader-Dateien) werden außerhalb ihrer eigenen Dateien nicht verwendet – `src:src/EterLib/GrpVertexShader.*`, `GrpPixelShader.*` (zu prüfen, ob über Makros/Vererbung doch genutzt).
-- [ ] `[1b-07]` `m_pyNetworkDatagram` nur noch in einem Kommentar – `PythonApplication.cpp`.
+- [x] `[1b-07]` `m_pyNetworkDatagram` – Kommentarreste mit `[1a-06]` entfernt.
+- [ ] `[1b-08]` Dummy-`if`s „für Nanomite“ in `src:src/EterBase/Timer.cpp` (`if (0 != dwServerTime)`, `if (this)`) – `if (this)` ist in C++ immer wahr bzw. undefiniertes Verhalten; Rest der entfernten Schutzsoftware `[1a-03]`.
 
 ### Schritt 1c
 *Verwaiste Dateien & tote Module*
@@ -51,6 +59,7 @@
   - `cl:assets/outdoorempirebattle1` wird **nicht** gelöscht: enthält die zum Server passende `metin2_map_t1` → siehe `[2b-03]`.
 - [ ] `[1c-09]` Ungenutzte Kartenkopien: 27 Karten in `cl:assets/season1`, `season2`, `season3_eu` ohne aktive Server-Karte (18 ohne Atlas-Eintrag, 9 nur im Atlas) sowie 22 Atlas-Einträge ohne aktive Server-Karte in `cl:assets/root/atlasinfo.txt`. Vor dem Löschen prüfen, ob eine spätere Server-Erweiterung sie braucht (z. B. `siege_*`, `*_a`-Varianten). Liste: STRUKTUR Kap. 6.3.
 - [ ] `[1c-10]` Modelle ohne Server-Mob: `cl:assets/metin2_patch_pet2` (alle 5 Modelle: `leopard`, `turkey`, `leopard_young1`, `egg_pet`, `rabbit_pet`), einzelne Modelle in `Monster` (2), `NPC` (5), `metin2_patch_xmas` (2), `metin2_patch_w21_mobs(_m)` (je 2), `metin2_patch_flame_dungeon` (2) u. a. – Abgleich `m2dev-server/share/conf/mob_proto.txt` ↔ `root/npclist.txt`. Hinweis: Modelle können auch ohne `mob_proto` genutzt werden (z. B. Pferde, Vnum 0) – vor Löschen gezielt prüfen.
+- [ ] `[1c-12]` `src:src/EterLib/JpegFile.cpp` besteht zu 310 von 312 Zeilen aus Kommentaren; `JpegFile.h` wird noch von `EterPythonLib/PythonGraphic.cpp` inkludiert → prüfen, ob die deklarierten Funktionen irgendwo genutzt werden, dann Datei + Include entfernen.
 - [ ] `[1c-11]` `extern/include/rapidjson` wird seit Entfernen von Discord nirgends mehr verwendet – `src:extern/include/rapidjson`.
 
 ### Schritt 1d
@@ -82,6 +91,7 @@
 - [ ] `[2c-02]` Pack-Liste (88 Einträge + `root`) fest im Code – `src:src/UserInterface/UserInterface.cpp`. Neue Asset-Ordner erfordern eine Code-Änderung; Option: Liste aus Datei/Ordner-Scan.
 - [ ] `[2c-03]` Fehlermeldungen in `LoadLocaleData` geben bei SkillDesc/SkillTable den falschen Dateinamen aus (`szMobProto` statt des jeweiligen Pfads) – `src:src/UserInterface/PythonApplication.cpp`.
 - [ ] `[2c-05]` **Server-Karten ohne Client-Zugang** (Kanal 99): Index 100 `metin2_map_fielddungeon` – Client-Daten vorhanden (`cl:assets/outdoorfielddungeon1/map_b_fielddungeon`, 95,8 %), aber **kein Eintrag in `root/atlasinfo.txt`** für Position (3200000, 0) → Warp scheitert. Index 101 `metin2_map_resources_zon` – weder Client-Daten noch Atlas-Eintrag.
+- [ ] `[2c-06]` WebView-Härtung nie aktiv: Block `#ifdef _LIVE` in `src:src/UserInterface/PythonApplicationWebPage.cpp` (DevTools, Kontextmenü, Browser-Tastenkürzel, Zoom deaktivieren) wird nie kompiliert, da `_LIVE` nirgends gesetzt ist. Vorschlag: an `_DISTRIBUTE` (Release/RelWithDebInfo) koppeln.
 - [ ] `[2c-04]` README `m2dev-client-src`: nennt C17 „wie in CMakeLists“ (nicht gesetzt) und `MinSizeRel` (nicht in `CMAKE_CONFIGURATION_TYPES`); empfiehlt `Metin2_<Config>.exe`, das Repo enthält aber eine vorgebaute `Metin2.exe`.
 
 ---

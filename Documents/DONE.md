@@ -58,3 +58,24 @@
 - **Verifikation (Claude, statisch):** `grep -ri discord` über `src/`, `extern/`, CMake-Dateien → keine Treffer mehr. Alle entfernten Aufrufe lagen in `#if defined(ENABLE_DISCORD_RPC)`, der Schalter war nie gesetzt → der kompilierte Code ändert sich nicht, nur die gebaute/gelinkte Lib entfällt.
 - **Verifikation ausstehend (Windows):** `cmake -S . -B build` + Build `RelWithDebInfo`; Client starten, Login → Charakterwahl → Spiel → Beenden.
 - **Offene Punkte / Risiken:** `extern/include/rapidjson` jetzt ungenutzt → `[1c-11]`. Hinweis: Dieser Auftrag greift Schritt 1a/1c für genau einen Punkt vor; die übrigen Punkte von 1a/1c bleiben unberührt.
+
+## Schritt 1a — Tote `#ifdef`-Blöcke & ungenutzte Feature-Flags (Client)
+
+- **Durchgang / Zeit:** 3 · 11.12.2026, ca. 14:10–14:35 (Europe/Berlin)
+- **Modell:** Claude Opus 5.5 (Empfehlung für 1a war Sonnet 5.5; Auftrag kam in dieser Sitzung)
+- **Branch-Prüfung vorher:** `m2dev-client-src` lokal = `origin/ki` = `0515762`, keine lokalen Änderungen; `main` = `1fa22c8`.
+- **Commit:** `m2dev-client-src@1dfcf81` (nur Code; Doku separat).
+- **Betroffene Bereiche:** 41 Dateien in `EterBase`, `EterLib`, `EterGrnLib`, `EterPythonLib`, `GameLib`, `PRTerrainLib`, `ScriptLib`, `SphereLib`, `UserInterface` + `CMakeLists.txt`. **+0 / −874 Zeilen.**
+- **Durchgeführte Änderungen:**
+  - 15 nie definierte Debug-/Altschalter samt Blöcken entfernt (`[1a-01]`, `[1a-02]`, `[1a-07]`), dabei bei `#else`-Zweigen der aktive Zweig behalten und bei `#ifndef` der Inhalt behalten. Werkzeug: eigenes `unifdef`-Skript (bricht bei komplexen Ausdrücken/`#elif` ab; kam nicht vor), vorher per Testdatei geprüft.
+  - `NANOBEGIN`/`NANOEND`: Definitionen + 26 Verwendungen entfernt (`[1a-03]`).
+  - CMake: `USE_LOD`, `DUNGEON_WORK` entfernt (`[1a-04]`).
+  - Auskommentierte Altblöcke entfernt (`[1a-06]`).
+- **Referenznachweis:** Für jeden Schalter `#define`-Suche in `src/`, `extern/include/` und allen `CMakeLists.txt` → kein Treffer; nach der Änderung keine Restreferenz.
+- **Verifikation (Claude, statisch):**
+  - **Präprozessor-Äquivalenz:** Alte Fassung (`0515762`) und neue Fassung aller 40 Quelldateien mit `pcpp` 1.30 und denselben undefinierten Schaltern ausgewertet → **40/40 token-identisch** (Kommentare/Leerraum ignoriert). Gegenprobe mit eingeschleuster Änderung wird erkannt.
+  - `#if`/`#endif`-Bilanz in allen geänderten Dateien ausgeglichen.
+  - Diff enthält ausschließlich gelöschte Zeilen.
+- **Verifikation ausstehend (Windows):** `cmake -S . -B build` + Build `RelWithDebInfo` (erwartet: identisches Ergebnis, da token-identisch); Start/Login-Smoke-Test.
+- **Neue TODO-Einträge:** `[1a-08]` bewusst behaltene Schalter, `[1b-08]` Nanomite-Dummy-`if`s, `[1c-12]` `JpegFile.cpp`, `[2c-06]` WebView-Härtung `_LIVE` nie aktiv.
+- **Offene Punkte / Risiken:** Keine funktionale Änderung zu erwarten. Restrisiko nur, falls einer der Schalter außerhalb von Repo/CMake gesetzt würde (z. B. manuell in Visual-Studio-Projekteinstellungen) – im Repo nicht der Fall.

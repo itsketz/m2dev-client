@@ -3,7 +3,7 @@
 > Dieses Dokument liegt inhaltsgleich in **beiden** Repositories unter `Documents/STRUKTUR.md` (Branch `ki`).
 > Zugehörig: `Documents/WORKFLOW.md` (Arbeitsanweisung), `Documents/TODO.md` (Fundstellen je Unterschritt, IDs wie `[4a-01]`), `Documents/DONE.md` (Protokoll).
 > Stand der Analyse: 11.12.2026, Basis `main` = `m2dev-client-src@1fa22c8` / `m2dev-client@565a4a0`.
-> Änderungen am Code werden hier nachgezogen (zuletzt: Discord-RPC entfernt, `m2dev-client-src@9cba0f6` auf `ki`). Details je Änderung: `Documents/DONE.md`.
+> Änderungen am Code werden hier nachgezogen (zuletzt: Schritt 1a, `m2dev-client-src@1dfcf81` auf `ki`; davor Discord-RPC entfernt, `@9cba0f6`). Details je Änderung: `Documents/DONE.md`.
 
 ---
 
@@ -114,7 +114,7 @@ m2dev-client-src/
 | `src/DumpProto/dump_proto.cpp` | `main()` – verarbeitet alle Proto-Dateien im Arbeitsverzeichnis |
 
 #### Feature-Schalter
-- Global (CMake): `USE_LOD`, `DUNGEON_WORK`, `BUILDING_GRANNY_STATIC`, `GRANNY_THREADED`, `Py_NO_ENABLE_SHARED`, `UNICODE`, `NOMINMAX`, `_DISTRIBUTE` (Release/RelWithDebInfo), `DEBUG` (Debug); Option `ENABLE_ASAN`.
+- Global (CMake): `BUILDING_GRANNY_STATIC`, `GRANNY_THREADED`, `Py_NO_ENABLE_SHARED`, `UNICODE`, `NOMINMAX`, `_DISTRIBUTE` (Release/RelWithDebInfo), `DEBUG` (Debug); Option `ENABLE_ASAN`.
 - Spiel (`src/UserInterface/Locale_inc.h`): `ENABLE_COSTUME_SYSTEM`, `ENABLE_ENERGY_SYSTEM`, `ENABLE_DRAGON_SOUL_SYSTEM`, `ENABLE_NEW_EQUIPMENT_SYSTEM`, `ENABLE_ATLAS_SCALE`. (`ENABLE_DISCORD_RPC` samt Modul `Discord` wurde entfernt.)
 - Version: `src/UserInterface/Version.h` → `1.0.28249.1`.
 
@@ -306,8 +306,8 @@ Anfrage (Modell, Textur, Sound …)
 | `PythonExceptionSender.*` | Klasse wird nirgends verwendet |
 | `EterPythonLib/PythonGraphicThingModule.cpp` | Modul `grpThing` existiert, `initgrpThing()` wird aber nie aufgerufen |
 | `vendor/DirectXMath` | Im Repo vorhanden, nicht im Build, nirgends inkludiert |
-| `__PERFORMANCE_CHECK__`, `__VTUNE__`, `NANOBEGIN/NANOEND` | Nie definierte bzw. leere Makros (Reste alter Profiler/Schutzmechanismen) |
-| `m_pyNetworkDatagram`, viele `//`-Blöcke | Auskommentierte Altlogik, z. B. ~310 Kommentarzeilen in `EterLib/JpegFile.cpp` |
+| ~~`__PERFORMANCE_CHECK__`, `__VTUNE__`, `NANOBEGIN/NANOEND` u. a.~~ | **Entfernt in Schritt 1a** (`src@1dfcf81`); bewusst behaltene Schalter siehe TODO `[1a-08]` |
+| `EterLib/JpegFile.cpp` | Fast vollständig auskommentiert, Header noch inkludiert → TODO `[1c-12]` |
 | `UserInterface/Version.py` | Erzeugt `Version.h` aus Perforce (`p4`) – im Git-Workflow nicht nutzbar |
 | `UserInterface/MovieMan.cpp` | DirectShow-`IMultiMediaStream` + DirectDraw (von Microsoft als veraltet markiert) |
 | `ScriptLib/PythonLauncher.cpp` | `Py_FrozenFlag` (in Python 3.12+ veraltet); `RunMemoryTextFile`/`RunCompiledFile` vermutlich ungenutzt (zu prüfen) |
