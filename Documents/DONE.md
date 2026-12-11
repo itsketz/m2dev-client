@@ -79,3 +79,19 @@
 - **Verifikation ausstehend (Windows):** `cmake -S . -B build` + Build `RelWithDebInfo` (erwartet: identisches Ergebnis, da token-identisch); Start/Login-Smoke-Test.
 - **Neue TODO-Einträge:** `[1a-08]` bewusst behaltene Schalter, `[1b-08]` Nanomite-Dummy-`if`s, `[1c-12]` `JpegFile.cpp`, `[2c-06]` WebView-Härtung `_LIVE` nie aktiv.
 - **Offene Punkte / Risiken:** Keine funktionale Änderung zu erwarten. Restrisiko nur, falls einer der Schalter außerhalb von Repo/CMake gesetzt würde (z. B. manuell in Visual-Studio-Projekteinstellungen) – im Repo nicht der Fall.
+
+## Schritt 1b — Ungenutzte Funktionen, Klassen, Variablen & Includes (Client)
+
+- **Durchgang / Zeit:** 4 · 11.12.2026, ca. 14:15–14:30 (Europe/Berlin)
+- **Modell:** **Claude Sonnet 5.5** (Agent, ausführend) + Claude Opus 5.5 (Auftrag, unabhängige Prüfung, Doku). Wunsch des Projektinhabers: Schritt 1b mit Sonnet 5.5.
+- **Branch-Prüfung:** vorher `ki` = `82d13c0` lokal und remote, keine lokalen Änderungen; `main` = `1fa22c8` unverändert.
+- **Commit:** `m2dev-client-src@7cda687` (Code), danach separater Doku-Commit.
+- **Betroffene Dateien (9):** `UserInterface/UserInterface.cpp`, `UserInterface/PythonApplication.cpp`, `UserInterface/InstanceBase.h`, `ScriptLib/PythonLauncher.cpp/.h`, `EterBase/Timer.cpp`, `EterGrnLib/LODController.cpp`, `EterLib/GrpDevice.cpp`, `EterPythonLib/PythonGraphic.cpp`. **+6 / −117 Zeilen** (die +6 sind die um eine Ebene ausgerückten Zeilen in `Timer.cpp`).
+- **Durchgeführte Änderungen:** `[1b-01]`–`[1b-05]` erledigt, `[1b-08]` teilweise (`if (this)` entfernt, `if (0 != dwServerTime)` bewusst belassen), `[1b-09]` sechs weitere nur definierte Symbole entfernt. `[1b-06]` bestätigt und nach `[1c-13]` verschoben.
+- **Verifikation (statisch):**
+  - Agent: `grep -rnw` je Symbol vorher/nachher, Klammer-Bilanz je Datei, vollständige Diff-Durchsicht.
+  - Opus-Gegenprüfung: alle 11 entfernten Symbole → 0 Treffer in `src/` und `extern/`; `ProcessScanner.h` stellt keine transitiv benötigten Deklarationen bereit; `Timer.cpp`-Änderung verhaltensgleich (Bedingung `this` in Konstruktor immer wahr); Diffs enthalten nur beabsichtigte Zeilen.
+  - **Verworfen:** Hinweis des Agenten, `Setup()` werde nie aufgerufen – falsch, Aufruf in `UserInterface.cpp` (`Main`, `if (!Setup(lpCmdLine))`). Nicht in TODO übernommen.
+- **Verifikation ausstehend (Windows):** Build `RelWithDebInfo` ohne neue Fehler/Warnungen; Start-Smoke-Test.
+- **Neue TODO-Einträge:** `[1b-10]` unsichere/bewusst belassene Kandidaten, `[1c-13]` Shader-Klassen-Dateien; `[1c-01]` präzisiert.
+- **Offene Punkte / Risiken:** Nicht-statische Memberfunktionen wurden bewusst nicht systematisch entfernt (ohne Compiler zu riskant) – nach Windows-Build mit Linker-Map nachziehen.

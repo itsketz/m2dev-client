@@ -3,7 +3,7 @@
 > Dieses Dokument liegt inhaltsgleich in **beiden** Repositories unter `Documents/STRUKTUR.md` (Branch `ki`).
 > Zugehörig: `Documents/WORKFLOW.md` (Arbeitsanweisung), `Documents/TODO.md` (Fundstellen je Unterschritt, IDs wie `[4a-01]`), `Documents/DONE.md` (Protokoll).
 > Stand der Analyse: 11.12.2026, Basis `main` = `m2dev-client-src@1fa22c8` / `m2dev-client@565a4a0`.
-> Änderungen am Code werden hier nachgezogen (zuletzt: Schritt 1a, `m2dev-client-src@1dfcf81` auf `ki`; davor Discord-RPC entfernt, `@9cba0f6`). Details je Änderung: `Documents/DONE.md`.
+> Änderungen am Code werden hier nachgezogen (zuletzt: Schritt 1b, `m2dev-client-src@7cda687`; davor Schritt 1a `@1dfcf81`, Discord-RPC entfernt `@9cba0f6`). Details je Änderung: `Documents/DONE.md`.
 
 ---
 
@@ -301,8 +301,7 @@ Anfrage (Modell, Textur, Sound …)
 
 | Bereich | Befund |
 |---|---|
-| `UserInterface.cpp` | `sc_apszPythonLibraryFilenames` (Python-2-`.pyc`-Liste) unbenutzt; `GrannyError()` definiert, aber Callback wird auf `nullptr` gesetzt; Label `Clean:` ohne `goto`; `ProcessScanner.h` eingebunden, aber nicht verwendet |
-| `ProcessScanner.*` | Wird nur inkludiert, keine Aufrufe |
+| `ProcessScanner.*` | Seit Schritt 1b nirgends mehr eingebunden → TODO `[1c-01]` |
 | `PythonExceptionSender.*` | Klasse wird nirgends verwendet |
 | `EterPythonLib/PythonGraphicThingModule.cpp` | Modul `grpThing` existiert, `initgrpThing()` wird aber nie aufgerufen |
 | `vendor/DirectXMath` | Im Repo vorhanden, nicht im Build, nirgends inkludiert |

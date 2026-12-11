@@ -37,18 +37,25 @@
 
 ### Schritt 1b
 *Ungenutzte Funktionen, Klassen, Variablen & Includes*
-- [ ] `[1b-01]` `sc_apszPythonLibraryFilenames` (Python-2-`.pyc`-Liste) unbenutzt – `src:src/UserInterface/UserInterface.cpp`.
-- [ ] `[1b-02]` `GrannyError()` definiert, aber nie registriert (Callback wird mit `nullptr` gesetzt) – `UserInterface.cpp`. Alternative: Callback stattdessen aktivieren (dann eher Schritt 2c).
-- [ ] `[1b-03]` Label `Clean:` ohne `goto` – `UserInterface.cpp` (`WinMain`).
-- [ ] `[1b-04]` `#include "ProcessScanner.h"` ohne Nutzung – `UserInterface.cpp`, `PythonApplication.cpp`.
-- [ ] `[1b-05]` `CPythonLauncher::RunMemoryTextFile` und `RunCompiledFile` werden außerhalb von `PythonLauncher.*` nicht aufgerufen – `src:src/ScriptLib/PythonLauncher.cpp/.h`.
-- [ ] `[1b-06]` `CVertexShader`/`CPixelShader` (Assemblieren von Shader-Dateien) werden außerhalb ihrer eigenen Dateien nicht verwendet – `src:src/EterLib/GrpVertexShader.*`, `GrpPixelShader.*` (zu prüfen, ob über Makros/Vererbung doch genutzt).
+- [x] `[1b-01]` `sc_apszPythonLibraryFilenames` entfernt – `src@7cda687`.
+- [x] `[1b-02]` `GrannyError()` entfernt (war nie registriert). Falls das Granny-Logging später aktiviert werden soll: Funktion neu anlegen (Vorlage in `src@82d13c0`, `UserInterface.cpp`) und in `Setup()` statt `nullptr` eintragen → Kandidat für Schritt 2c.
+- [x] `[1b-03]` Label `Clean:` entfernt – `src@7cda687`.
+- [x] `[1b-04]` `#include "ProcessScanner.h"` in `UserInterface.cpp` und `PythonApplication.cpp` entfernt – `src@7cda687`. `ProcessScanner.*` sind jetzt vollständig unreferenziert → `[1c-01]`.
+- [x] `[1b-05]` `CPythonLauncher::RunMemoryTextFile`, `RunCompiledFile` und die nur dort genutzte Hilfsfunktion `ReadCompiledFileHeader` entfernt – `src@7cda687`.
+- [x] `[1b-06]` Bestätigt: `CVertexShader`/`CPixelShader` werden außerhalb von `GrpVertexShader.*`/`GrpPixelShader.*` weder verwendet noch inkludiert → als ganze Dateien nach `[1c-13]` verschoben.
 - [x] `[1b-07]` `m_pyNetworkDatagram` – Kommentarreste mit `[1a-06]` entfernt.
-- [ ] `[1b-08]` Dummy-`if`s „für Nanomite“ in `src:src/EterBase/Timer.cpp` (`if (0 != dwServerTime)`, `if (this)`) – `if (this)` ist in C++ immer wahr bzw. undefiniertes Verhalten; Rest der entfernten Schutzsoftware `[1a-03]`.
-
+- [x] `[1b-08]` `if (this)` im `CTimer`-Konstruktor entfernt (Rumpf unverändert) – `src@7cda687`. **Nicht geändert:** `if (0 != dwServerTime)` in `ELTimer_SetServerMSec` – die Bedingung wirkt (bei 0 werden `gs_dwServerTime`/`gs_dwClientTime` nicht gesetzt); nur der Kommentar „für Nanomite“ ist veraltet.
+- [x] `[1b-09]` Zusätzlich entfernt (je 1 Vorkommen = nur Definition) – `src@7cda687`: `s_wBoxIndicies` (`EterPythonLib/PythonGraphic.cpp`), `s_lpStencil` (`EterLib/GrpDevice.cpp`), `c_fNearLodScale`, `c_fFarLodScale`, `LOD_APPLY_MAX` (`EterGrnLib/LODController.cpp`), Deklaration `CInstanceBase::ChangeEffectTexture` (nie definiert, `UserInterface/InstanceBase.h`).
+- [ ] `[1b-10]` **Bewusst nicht entfernt / unsicher:**
+  - Statische Objekte mit Konstruktor-Seiteneffekt, nur einmal erwähnt: `gs_kActorInstBG` (`UserInterface/InstanceBase.cpp`), `gameThreadPool` (`UserInterface/UserInterface.cpp`, muss vor `CPythonApplication` existieren), `gs_logfile` (`EterBase/Debug.cpp`) – werden gebraucht.
+  - `szArgv = CommandLineToArgv(...)` in `WinMain` wird nur angelegt und wieder freigegeben, nie gelesen – zusammen mit `nArgc` entfernbar, sobald sicher ist, dass keine Kommandozeilen-Auswertung geplant ist.
+  - `#include <utf8.h>` in `ScriptLib/PythonLauncher.cpp` – nach `[1b-05]` vermutlich unbenutzt (`Utf8ToWide` kommt dort nicht mehr vor).
+  - `SecureCipher::TAG_SIZE`, `HMAC_SIZE` (`EterBase/SecureCipher.h`) – unbenutzt, aber Teil der Protokoll-API.
+  - `_strtoul` (`EterLib/IME.cpp`), `g_achSimpleVertexProgram` (`SpeedTreeLib/VertexShaders.h`), `GetUnitBillboard` (`SpeedTreeLib/SpeedGrassRT.h`) – Drittcode-nah, nicht tiefer geprüft.
+  - Nicht systematisch untersucht: nicht-statische Memberfunktionen und freie Funktionen in Headern (hohes Fehlrisiko ohne Compiler). Empfehlung: nach einem Windows-Build mit Linker-Option `/OPT:REF` + Map-Datei oder einem Analyse-Tool gezielt nachziehen.
 ### Schritt 1c
 *Verwaiste Dateien & tote Module*
-- [ ] `[1c-01]` `ProcessScanner.cpp/.h` – nur inkludiert, keine Aufrufe – `src:src/UserInterface/`.
+- [ ] `[1c-01]` `ProcessScanner.cpp/.h` – seit `[1b-04]` nirgends mehr inkludiert oder aufgerufen (enthält eigenen Thread via `_beginthread`) – `src:src/UserInterface/`.
 - [ ] `[1c-02]` `PythonExceptionSender.cpp/.h` – Klasse wird nirgends verwendet – `src:src/UserInterface/`.
 - [ ] `[1c-03]` `vendor/DirectXMath` – nicht im Build, nirgends inkludiert – `src:vendor/DirectXMath`.
 - [x] `[1c-04]` Modul `src/Discord`, `UserInterface/Discord.h`, `extern/include/discord_rpc.h`, `discord_register.h` entfernt – `src@9cba0f6`.
@@ -60,6 +67,7 @@
 - [ ] `[1c-09]` Ungenutzte Kartenkopien: 27 Karten in `cl:assets/season1`, `season2`, `season3_eu` ohne aktive Server-Karte (18 ohne Atlas-Eintrag, 9 nur im Atlas) sowie 22 Atlas-Einträge ohne aktive Server-Karte in `cl:assets/root/atlasinfo.txt`. Vor dem Löschen prüfen, ob eine spätere Server-Erweiterung sie braucht (z. B. `siege_*`, `*_a`-Varianten). Liste: STRUKTUR Kap. 6.3.
 - [ ] `[1c-10]` Modelle ohne Server-Mob: `cl:assets/metin2_patch_pet2` (alle 5 Modelle: `leopard`, `turkey`, `leopard_young1`, `egg_pet`, `rabbit_pet`), einzelne Modelle in `Monster` (2), `NPC` (5), `metin2_patch_xmas` (2), `metin2_patch_w21_mobs(_m)` (je 2), `metin2_patch_flame_dungeon` (2) u. a. – Abgleich `m2dev-server/share/conf/mob_proto.txt` ↔ `root/npclist.txt`. Hinweis: Modelle können auch ohne `mob_proto` genutzt werden (z. B. Pferde, Vnum 0) – vor Löschen gezielt prüfen.
 - [ ] `[1c-12]` `src:src/EterLib/JpegFile.cpp` besteht zu 310 von 312 Zeilen aus Kommentaren; `JpegFile.h` wird noch von `EterPythonLib/PythonGraphic.cpp` inkludiert → prüfen, ob die deklarierten Funktionen irgendwo genutzt werden, dann Datei + Include entfernen.
+- [ ] `[1c-13]` `src:src/EterLib/GrpVertexShader.cpp/.h` und `GrpPixelShader.cpp/.h` – Klassen `CVertexShader`/`CPixelShader` nirgends verwendet oder inkludiert (Nachweis Schritt 1b).
 - [ ] `[1c-11]` `extern/include/rapidjson` wird seit Entfernen von Discord nirgends mehr verwendet – `src:extern/include/rapidjson`.
 
 ### Schritt 1d
