@@ -37,11 +37,18 @@
 - [-] [2c-01] Server-IP in `serverinfo.py` bewusst unverändert
 - [!] BLOCKIERT [2c-05b] Server-Karte 101 `resources_zon`: keine Client-Kartendaten vorhanden
 
-### Schritt 3a – Toolset & C++-Standard
-- [ ] wird bearbeitet …
+### Schritt 3a – Toolset & C++-Standard  ✅ (CI `48875418584`: 0 Fehler; Compiler-Warnungen 8 → 2, beide in Vendor-Code)
+- [x] [3a-04]+[3a-01] C++23 + C17 – `src@a3b54c2` – `CMakeLists.txt`
+- [x] [3a-05] zstd nur als Lib – `src@0b2fcb6` – `vendor/CMakeLists.txt`
+- [x] [3a-06] LNK4099 unterdrückt – `src@63fa0e4` – `CMakeLists.txt`
+- [x] [3a-07] C4311 MapManager – `src@684615d` – `src/GameLib/MapManager.cpp`
+- [x] [3a-08] C4834 sys_log – `src@b6ad667` – `src/UserInterface/MarkManager.cpp`, `MarkImage.cpp`
+- [x] [3a-03] CI auf `ki` (vor dem Nachtlauf) – `src@40e55a9`
+- [-] [3a-02] pauschale /wd-Schalter bewusst behalten
+- Toolset: CI nutzt bereits Visual Studio 2026 (v145, MSVC 19.52) – höchstes verfügbares Toolset.
 
 ### Schritt 3b – Hilfs- & Systembibliotheken
-- [ ] offen
+- [ ] wird bearbeitet …
 
 ### Schritt 3c – Python-Runtime & Bindings
 - [ ] offen

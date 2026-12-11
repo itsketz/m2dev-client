@@ -189,3 +189,11 @@
 - **Verifikation:** **Windows-CI `48874094257` (Commit `efd4ad6`): Erfolg, 0 Fehler, keine neue Warnung** – der bisher nie kompilierte WebView-Härtungsblock baut. Atlas-Zuordnung per Skript: Server-Karte 100 → `map_b_fielddungeon` (`outdoorfielddungeon1`).
 - **Blockiert:** Server-Karte 101 ohne Client-Daten.
 - **Ausstehend (Windows):** In-Game-Webseite öffnen (Release-Build: kein Rechtsklick-Menü/F12 mehr), Warp auf Kanal 99 / Feld-Dungeon.
+
+## Schritt 3a — Toolset & C++-Standard (Client) · Nachtlauf
+
+- **Zeit:** 11.12.2026, ca. 22:40–23:05 · **Modell:** Claude Opus 5.5
+- **Commits:** `src@684615d` [3a-07], `src@b6ad667` [3a-08], `src@0b2fcb6` [3a-05], `src@63fa0e4` [3a-06], `src@a3b54c2` [3a-04]+[3a-01]
+- **Ergebnis:** C++23 + C17; Toolset VS 2026 (v145) in CI; zstd ohne Programme/Tests; LNK4099 aus; letzte eigene Compiler-Warnungen beseitigt.
+- **Verifikation:** **Windows-CI `48875418584` (Commit `a3b54c2`): Erfolg, 0 Fehler.** Eindeutige Compiler-Warnungen 8 → 2 (nur noch Vendor: FreeType C4005, libsodium C4319), LNK4099 236 → 0, Build-Schritt ~8,2 → ~5,4 min. zstd-Konfiguration zusätzlich lokal mit CMake geprüft.
+- **Hinweis:** MSBuild-Log zeigt keine Compiler-Kommandozeile; C++23 ist durch `CMAKE_CXX_STANDARD_REQUIRED ON` erzwungen (CMake bricht sonst ab).

@@ -126,14 +126,14 @@
 
 ### Schritt 3a
 *Toolset & C++-Standard*
-- [ ] `[3a-01]` `CMAKE_C_STANDARD` nicht gesetzt (README fordert C17) – `src:CMakeLists.txt`.
-- [ ] `[3a-02]` Pauschal unterdrückte Warnungen `/wd4828 /wd4996 /wd5033` – `src:CMakeLists.txt`; 4828 betrifft koreanische CP949-Kommentare (Umkodierung nach UTF-8 prüfen).
+- [x] `[3a-01]` `CMAKE_C_STANDARD 17` (+ REQUIRED) gesetzt – `src@a3b54c2`.
+- [-] `[3a-02]` Pauschale `/wd4828 /wd4996 /wd5033` – **bewusst behalten**: 4828 betrifft hunderte CP949-Kommentare (Umkodierung aller Dateien wäre ein eigenes, großes Vorhaben), 4996 = veraltete CRT-Funktionen (`sprintf` usw.) projektweit, 5033 = `register` in Drittcode.
 - [x] `[3a-03]` CI-Workflow um Branch `ki` und `workflow_dispatch` erweitert – `src@40e55a9`. Hinweis: Pushes aus dieser Umgebung lösen den Lauf nicht automatisch aus; Start per API/„Run workflow“. Erster Lauf `48867633712`: **Erfolg**.
-- [ ] `[3a-07]` (aus `[2a-07]`) C4311 `GameLib/MapManager.cpp:257` – Licht-Version als `uintptr_t`/Zähler statt Zeiger-Cast.
-- [ ] `[3a-08]` (aus `[2a-10]`) C4834 `UserInterface/MarkManager.cpp` (Z. 102, 333, 340).
-- [ ] `[3a-05]` CI baut unnötig zstd-Tests und -Programme mit (`datagen`, `fullbench`, `fuzzer`, `paramgrill`, `zstd`, `zstreamtest`) – `src:vendor/CMakeLists.txt` (zstd-Optionen `ZSTD_BUILD_PROGRAMS`/`ZSTD_BUILD_TESTS` aus) → kürzere Build-Zeit.
-- [ ] `[3a-06]` 236 × `LNK4099` (PDB zu vorkompilierten Libs fehlt, u. a. Granny/Python) – kosmetisch, ggf. `/ignore:4099`.
-- [ ] `[3a-04]` Ausgangsbasis: C++20, MSVC v143/v145 – nächster Standard (C++23 `/std:c++latest`) prüfen.
+- [x] `[3a-07]` `MapManager.cpp`: Cast über `UINT_PTR` explizit (C4311 weg, Verhalten gleich) – `src@684615d`.
+- [x] `[3a-08]` `sys_log` in `MarkManager.cpp`/`MarkImage.cpp` als `((void)0)` (C4834 weg) – `src@b6ad667`.
+- [x] `[3a-05]` zstd nur als Bibliothek (`ZSTD_BUILD_PROGRAMS/TESTS OFF`) – `src@0b2fcb6`; Build-Schritt in CI ~8,2 → ~5,4 min.
+- [x] `[3a-06]` `/ignore:4099` für MSVC-Linker – `src@63fa0e4`; 236 → 0 Meldungen.
+- [x] `[3a-04]` **C++-Standard 20 → 23** (`CMAKE_CXX_STANDARD 23`, REQUIRED) – `src@a3b54c2`; Windows-CI ohne Fehler.
 
 ### Schritt 3b
 *Hilfs- & Systembibliotheken*
