@@ -1,6 +1,7 @@
 # STRUKTUR – Bestandsaufnahme `m2dev-client-src` + `m2dev-client`
 
-> Dieses Dokument liegt inhaltsgleich in **beiden** Repositories unter `Documentation/STRUKTUR.md` (Branch `ki`).
+> Dieses Dokument liegt inhaltsgleich in **beiden** Repositories unter `Documents/STRUKTUR.md` (Branch `ki`).
+> Zugehörig: `Documents/WORKFLOW.md` (Arbeitsanweisung), `Documents/TODO.md` (Fundstellen je Unterschritt, IDs wie `[4a-01]`), `Documents/DONE.md` (Protokoll).
 > Stand der Analyse: 11.12.2026, Basis `main` = `m2dev-client-src@1fa22c8` / `m2dev-client@565a4a0`.
 > Reine Bestandsaufnahme – es wurde **kein** Source-Code und **kein** Asset verändert.
 
@@ -63,6 +64,8 @@ Das Projekt besteht aus vier Repos (Reihenfolge laut README): `m2dev-server-src`
 m2dev-client-src/
 ├── CMakeLists.txt         Root-Build: C++20, MSVC-Flags, globale Defines, add_subdirectory(vendor|src|extern)
 ├── buildtool/Utils.cmake  GroupSourcesByFolder() – nur VS-Ordnerdarstellung
+│                          (keine eigene .sln/.vcxproj im Repo – Solution wird von CMake in build/ erzeugt;
+│                          alte .sln/.vcproj liegen nur in vendor/-Bibliotheken)
 ├── .github/workflows/     CI: Windows-Build (RelWithDebInfo) bei Push auf main, Upload der bin/-Artefakte
 ├── src/                   Eigener Code (16 statische Libs + 3 Executables)
 ├── extern/
@@ -178,7 +181,7 @@ m2dev-client/
 | Audio | **miniaudio 0.11.22** (Header-only) | `extern/include/miniaudio.h` |
 | Fonts | **FreeType 2.13.3** (ohne HarfBuzz/PNG/zlib/bzip2/Brotli), Windows-Systemschriften (arial, tahoma …) | `vendor/CMakeLists.txt`, `EterLib/FontManager.cpp` |
 | Kompression | **zstd 1.5.7** (Packs), **LZO 2.10** (Protos, Netzwerk-Altlasten) | `vendor/` |
-| Kryptografie | **libsodium**: XChaCha20 (Packs), X25519-KX + XChaCha20-Poly1305 (Netzwerk) | `PackLib/config.h`, `EterBase/SecureCipher.h` |
+| Kryptografie | **libsodium 1.0.20**: XChaCha20 (Packs), X25519-KX + XChaCha20-Poly1305 (Netzwerk) | `PackLib/config.h`, `EterBase/SecureCipher.h` |
 | Dateizugriff | **mio** (Memory-Mapped Files) | `vendor/mio` |
 | Bilder | stb_image / stb_image_write, DDSTextureLoader9 | `extern/include`, `EterImageLib` |
 | Web | **WebView2** (statischer Loader) + WIL | `PythonApplicationWebPage.cpp` |
@@ -259,6 +262,7 @@ Anfrage (Modell, Textur, Sound …)
 - Modelle: Granny `.gr2` → `CGrannyModel`/`CGrannyModelInstance` mit Mesh-Deformern (Skinning auf CPU, `GrannyDeformPositionNormal`).
 - Sichtbarkeit: `CCullingManager` mit SphereLib-Sphere-Tree; Terrain-Quadtree; dynamische Sichtweite nach Renderzeit.
 - Text: FreeType-Glyph-Texturen (`GrpFontTexture`), Arabisch-Shaping aus EterLocale.
+- **Shader:** Es gibt keine Shader-Dateien (`.fx`/`.hlsl`/`.vsh`/`.psh`) in beiden Repos. Einzige aktive Shader sind Inline-Assembler-Programme `vs.1.1` für SpeedTree-Blätter/-Stämme (`SpeedTreeLib/VertexShaders.h`, `D3DXAssembleShader`). Die generischen Klassen `CVertexShader`/`CPixelShader` (`EterLib/GrpVertexShader.*`, `GrpPixelShader.*`, laden Shader-Dateien per `D3DXAssembleShaderFromFileW`) werden nirgends verwendet → `[1b-06]`. Ansonsten Fixed-Function-Pipeline.
 
 ### 4.7 Audio
 
@@ -269,19 +273,19 @@ Anfrage (Modell, Textur, Sound …)
 
 ## 5. Bekanntes / Auffälliges bei der Bestandsaufnahme
 
-> Reine Beobachtungen zur späteren Bewertung. Nichts davon wurde geändert. Angaben mit „zu prüfen“ konnten ohne Windows-Build nicht bestätigt werden.
+> Reine Beobachtungen zur späteren Bewertung. Nichts davon wurde geändert. Jeder Punkt ist mit ID in `Documents/TODO.md` unter dem passenden Unterschritt eingetragen. Angaben mit „zu prüfen“ konnten ohne Windows-Build nicht bestätigt werden.
 
 ### 5.1 Ladezeit- und Speicher-Hotspots
 
 | # | Fundstelle | Beobachtung | Mögliche Auswirkung |
 |---|---|---|---|
-| L1 | `config/metin2.cfg` (`PRE_LOADING_DELAY_TIME 20`) ↔ `EterLib/ResourceManager.cpp` (Default 1 ms) ↔ `FileLoaderThread.cpp:87` | Im Code wurde die Pause auf 1 ms gesenkt, die mitgelieferte Konfiguration setzt sie aber wieder auf **20 ms**. Jeder Hintergrund-Ladeauftrag blockiert danach einen Pool-Worker 20 ms per `Sleep` – derselbe Pool lädt auch Karten-Areas. | Spürbar langsameres Nachladen bei Kartenwechsel/vielen Objekten |
-| L2 | `EterLib/ResourceManager.h:63` (`std::map<long, CResource*>`) + `ResourceManager.cpp` (`ProcessBackgroundLoading`) | Die Liste „Referenz nach 30 s freigeben“ ist nach **Zeitstempel** geschlüsselt. Alle in einem Frame fertig geladenen Ressourcen haben denselben Zeitstempel → `insert` übernimmt nur die erste; die zusätzliche Referenz der übrigen wird **nie freigegeben**. | Speicherleck: vorab geladene Ressourcen bleiben dauerhaft im RAM |
-| L3 | `UserInterface.cpp` `PackInitialize` | 89 Packs werden sequenziell gemappt und **jeder Index-Eintrag einzeln** entschlüsselt und in eine `unordered_map<string,…>` kopiert (jeder Eintrag enthält ein 261-Byte-Namensfeld). | Startzeit und RAM steigen mit der Gesamtzahl der Dateien (~54k) |
-| L4 | `CPack::GetFileWithPool` | Pro Datei neuer `std::vector` (Ergebnis) + bei verschlüsselten Dateien Kopie der komprimierten Daten. Der `BufferPool` wird für das Ergebnis nur im Festplatten-Fallback genutzt. | Viele Allokationen beim Laden |
-| L5 | `m2dev-client/assets` | **~15.300 redundante Dateikopien (~367 MB)** mit identischem Inhalt (MD5) in verschiedenen Ordnern, z. B. die fünf `indoor*dungeon*`-Ordner. | Größere Packs, längeres Packen, mehr Download-Volumen |
-| L6 | `PythonApplication::Process` | Ein Thread für Netzwerk, Update und Render; Frame-Begrenzung per `Sleep`; Skinning auf der CPU (Granny). | CPU-gebunden bei vielen Charakteren |
-| L7 | `ResourceManager` | Ressourcen werden über **CRC32 des Dateinamens** identifiziert. | Theoretische Kollisionen → falsche Ressource (selten) |
+| L1 `[5b-01]` | `config/metin2.cfg` (`PRE_LOADING_DELAY_TIME 20`) ↔ `EterLib/ResourceManager.cpp` (Default 1 ms) ↔ `FileLoaderThread.cpp:87` | Im Code wurde die Pause auf 1 ms gesenkt, die mitgelieferte Konfiguration setzt sie aber wieder auf **20 ms**. Jeder Hintergrund-Ladeauftrag blockiert danach einen Pool-Worker 20 ms per `Sleep` – derselbe Pool lädt auch Karten-Areas. | Spürbar langsameres Nachladen bei Kartenwechsel/vielen Objekten |
+| L2 `[4a-01]` | `EterLib/ResourceManager.h:63` (`std::map<long, CResource*>`) + `ResourceManager.cpp` (`ProcessBackgroundLoading`) | Die Liste „Referenz nach 30 s freigeben“ ist nach **Zeitstempel** geschlüsselt. Alle in einem Frame fertig geladenen Ressourcen haben denselben Zeitstempel → `insert` übernimmt nur die erste; die zusätzliche Referenz der übrigen wird **nie freigegeben**. | Speicherleck: vorab geladene Ressourcen bleiben dauerhaft im RAM |
+| L3 `[5b-02]` | `UserInterface.cpp` `PackInitialize` | 89 Packs werden sequenziell gemappt und **jeder Index-Eintrag einzeln** entschlüsselt und in eine `unordered_map<string,…>` kopiert (jeder Eintrag enthält ein 261-Byte-Namensfeld). | Startzeit und RAM steigen mit der Gesamtzahl der Dateien (~54k) |
+| L4 `[5b-03]` | `CPack::GetFileWithPool` | Pro Datei neuer `std::vector` (Ergebnis) + bei verschlüsselten Dateien Kopie der komprimierten Daten. Der `BufferPool` wird für das Ergebnis nur im Festplatten-Fallback genutzt. | Viele Allokationen beim Laden |
+| L5 `[5b-04]` | `m2dev-client/assets` | **~15.300 redundante Dateikopien (~367 MB)** mit identischem Inhalt (MD5) in verschiedenen Ordnern, z. B. die fünf `indoor*dungeon*`-Ordner. | Größere Packs, längeres Packen, mehr Download-Volumen |
+| L6 `[3d-03]` | `PythonApplication::Process` | Ein Thread für Netzwerk, Update und Render; Frame-Begrenzung per `Sleep`; Skinning auf der CPU (Granny). | CPU-gebunden bei vielen Charakteren |
+| L7 `[5c-01]` | `ResourceManager` | Ressourcen werden über **CRC32 des Dateinamens** identifiziert. | Theoretische Kollisionen → falsche Ressource (selten) |
 
 ### 5.2 Kopplungen und Reihenfolge-Abhängigkeiten
 
