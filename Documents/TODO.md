@@ -201,4 +201,4 @@
 - [x] `[U-03]` **WIL v1.0.250325.1 → v1.0.260126.7** (`src@89049bd`).
 - [-] `[U-04]` argparse: Kopie ist bereits neuer als das letzte Release v3.2 – nichts zu tun.
 - [ ] `[U-05]` Python 3.15 (seit 09.10.2026): Bytecode-Magic und C-API ändern sich – Ablauf: CI-Job mit `python_version=v3.15.x`, Lib-Namen `python315_*` in `extern/library/Python/CMakeLists.txt`, Stdlib mit 3.15-Interpreter neu erzeugen, Stubs `__main__`/`_tokenize` neu kompilieren, Py2-Shims prüfen, Starttest.
-
+- [x] `[U-06]` **C17 → C23** (`src@07006e6`): MSVC kennt für C keinen Schalter `/std:c23`; CMake 4.5 setzt `/std:clatest`, laut CI-Ausgabe in allen 15 C-Projekten `LanguageStandard_C=stdclatest` (C++: 51× `stdcpp23`). CI `48959796793` ohne Fehler, keine neue Warnung. Sobald MSVC `/std:c23` anbietet, wechselt CMake automatisch – nichts zu tun.

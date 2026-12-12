@@ -63,7 +63,7 @@ Das Projekt besteht aus vier Repos (Reihenfolge laut README): `m2dev-server-src`
 
 ```
 m2dev-client-src/
-├── CMakeLists.txt         Root-Build: C++23 / C17, MSVC-Flags, globale Defines, add_subdirectory(vendor|src|extern)
+├── CMakeLists.txt         Root-Build: C++23 / C23, MSVC-Flags, globale Defines, add_subdirectory(vendor|src|extern)
 ├── buildtool/Utils.cmake  GroupSourcesByFolder() – nur VS-Ordnerdarstellung
 │                          (keine eigene .sln/.vcxproj im Repo – Solution wird von CMake in build/ erzeugt;
 │                          alte .sln/.vcproj liegen nur in vendor/-Bibliotheken)
@@ -169,7 +169,7 @@ m2dev-client/
 | Plattform | **Nur Windows, x64** | Alle `.lib` und `Metin2.exe` sind PE x86-64 |
 | Build-System | CMake ≥ 3.19, Konfigurationen `Debug`, `RelWithDebInfo`, `Release` | `CMakeLists.txt` |
 | Compiler/Toolset | MSVC, Platform Toolset **v143** (VS 2022) oder **v145** (VS 2026); Windows-10-SDK empfohlen | README |
-| C++-Standard | **C++23** (`CMAKE_CXX_STANDARD 23`, seit `src@a3b54c2`; vorher C++20), C: **C17** | `CMakeLists.txt` |
+| C++-Standard | **C++23** (`CMAKE_CXX_STANDARD 23`, seit `src@a3b54c2`; vorher C++20), C: **C23** (`CMAKE_C_STANDARD 23` → MSVC `/std:clatest`, seit `src@07006e6`) | `CMakeLists.txt` |
 | C-Standard | README nennt C17 – in CMake **nicht** gesetzt (s. Kap. 5) | README / `CMakeLists.txt` |
 | Laufzeit | Statische CRT (`/MT`, `/MTd`), `/MP`, `/utf-8`, PDB auch im Release | `CMakeLists.txt` |
 | Rechte | Manifest `requireAdministrator` | `src/UserInterface/CMakeLists.txt` |

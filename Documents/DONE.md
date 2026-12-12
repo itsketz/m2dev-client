@@ -244,3 +244,10 @@
 - **Commits:** `src@89049bd` (WIL), `src@e6c3cb3` + `src@e0b2363` (CI-Job `python-static`), `src@fc4644a` (Lib + Header 3.14.11, von CI committet), `src@43856f2` (eingefrorene Stdlib + Generator)
 - **Ergebnis:** Python 3.14.11 statt 3.14.3 (8 Bugfix-Releases), reproduzierbarer Lib-Bau aus dem offiziellen CPython-Tag, Generator für die eingefrorene Stdlib; `utf-8-sig`-Fehler behoben; WIL aktuell; argparse war bereits aktuell.
 - **Verifikation:** Lib-Aufbau gegen das Original geprüft (237 pythoncore- + 45 zlib-ng-Objekte, kein `DllMain`); Generator gegen 3.14.3 validiert (330/331 inhaltlich identisch, `site.py`-Patch byte-genau rekonstruiert); eingebetteter 3.14.11-Testinterpreter unter Linux ohne `Lib/`: gleiche 179 importierbare Module wie vorher; Windows-CI RelWithDebInfo `48943585876` und Debug `48944167855` ohne Fehler.
+
+## Nachtrag — C-Standard C23 (Client)
+
+- **Zeit:** 12.12.2026, ca. 10:50–11:05 · **Modell:** Claude Opus 5.5
+- **Commit:** `src@07006e6` (`CMAKE_C_STANDARD 23` + CI-Ausgabe der Sprachstandards)
+- **Ergebnis:** C-Code (eingefrorene Python-Stdlib, FreeType, libsodium, LZO, zstd) wird im C23-Modus von MSVC übersetzt (`/std:clatest`; einen eigenen Schalter `/std:c23` gibt es bei MSVC nicht).
+- **Verifikation:** Windows-CI `48959796793`: CMake 4.5.0 setzt 15× `LanguageStandard_C=stdclatest` und 51× `LanguageStandard=stdcpp23`; Build erfolgreich, 0 Fehler, keine neue Warnung.
