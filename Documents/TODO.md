@@ -28,7 +28,7 @@
 - [x] `[1a-05]` `ENABLE_DISCORD_RPC` samt `#if`-Blöcken entfernt – **Entscheidung Projektinhaber 11.12.2026: entfernen**, umgesetzt in `src@9cba0f6` (siehe DONE „Einzelauftrag Discord“).
 - [x] `[1a-06]` Auskommentierte Altlogik entfernt: zweiter Frame-Skip-Block + Specular-Animation in `PythonApplication::Process()`, `m_pyNetworkDatagram`-Reste, `wndText`/`wndSlot`-Kommentarblock in `PythonWindowManagerModule.cpp` – `src@1dfcf81`. `EterLib/JpegFile.cpp` ist komplett auskommentiert → verschoben nach `[1c-12]`.
 - [x] `[1a-07]` Weitere nie definierte Debug-/Altschalter (bei 1a systematisch gefunden) entfernt – `src@1dfcf81`: `__PERFORMANCE_CHECKER__` (54×, `EterGrnLib`, `GameLib`), `__WINDOW_LEAK_CHECK__` (20×), `__MOVIE_MODE__`/`__MOVIE_MODE` (11×), `__HEIGHT_CACHE_TRACE__` (5×), `_TEST` (4×, `EterGrnLib`), `__RENDER_SLOT_AREA__`, `__DEBUG`, `__ATTACK_SPEED_CHECK__`, `__20040725_CAMERA_WORK__`, `ATTACK_TIME_LOG`, `CHECK_LOD`, `COUNT_SHOWING_SPHERE` (jeweils inkl. auskommentiertem `//#define`).
-- [ ] `[1a-08]` **Bewusst behalten** (nie definiert, aber Konfigurations-/Algorithmus-Alternativen eingebetteter Bibliotheken oder Feature-Gates mit Bedeutung):
+- [-] `[1a-08]` **Bewusst behalten** (nie definiert, aber Konfigurations-/Algorithmus-Alternativen eingebetteter Bibliotheken oder Feature-Gates mit Bedeutung):
   - SpeedTree-Wrapper `WRAPPER_USE_GPU_WIND`, `WRAPPER_USE_CPU_WIND`, `WRAPPER_USE_DYNAMIC_LIGHTING`, `WRAPPER_USE_CPU_LEAF_PLACEMENT`, `WRAPPER_NO_BILLBOARD_MODE`, `WRAPPER_RENDER_HORIZONTAL_BILLBOARD`, `WRAPPER_FOREST_FROM_STF`, `WRAPPER_UP_POS_Y`, `SPEEDTREE_LIGHTING_DYNAMIC` (`src/SpeedTreeLib/SpeedTreeConfig.h`) → bei Schritt 3d entscheiden (GPU-Wind/Lighting könnte relevant werden).
   - SphereLib `SPHERELIB_STRICT`, `__STATIC_RANGE__`; `EterLib/lineintersect_utils.cpp` `USE_CRAMERS_RULE`, `CHECK_ANSWERS` → Drittcode, beim Bereinigen der Libs mitbetrachten.
   - `_USE_CPP_RTL_FLIP` (`EterPythonLib/PythonWindow.cpp`) – alternative RTL-Ausrichtung, relevant für die arabische Locale (`ae`).
@@ -49,7 +49,7 @@
 - [x] `[1b-11]` Toter Python-Exception-Sender entfernt (`IPythonExceptionSender`, `g_pkExceptionSender`, `SetExceptionSender`, Binding `dbg.RegisterExceptionString`) – `src@01666ed`; Aufruf in `system.py` entfernt – `cl@3c23f90`.
 - [x] `[1b-12]` 40 ungenutzte C++-Funktionen entfernt (nur Deklaration + Definition, keine Aufrufe/Basisklassen/Funktionszeiger; `IsSelectedSlot` war schon weg) – `src@1477cf6`, nur Löschungen.
 - [x] `[1b-13]` `initscriptWindow()`-Deklaration entfernt – `src@97851a8`.
-- [ ] `[1b-10]` **Bewusst nicht entfernt / unsicher:**
+- [-] `[1b-10]` **Bewusst nicht entfernt / unsicher:**
   - Statische Objekte mit Konstruktor-Seiteneffekt, nur einmal erwähnt: `gs_kActorInstBG` (`UserInterface/InstanceBase.cpp`), `gameThreadPool` (`UserInterface/UserInterface.cpp`, muss vor `CPythonApplication` existieren), `gs_logfile` (`EterBase/Debug.cpp`) – werden gebraucht.
   - `szArgv = CommandLineToArgv(...)` in `WinMain` wird nur angelegt und wieder freigegeben, nie gelesen – zusammen mit `nArgc` entfernbar, sobald sicher ist, dass keine Kommandozeilen-Auswertung geplant ist.
   - `#include <utf8.h>` in `ScriptLib/PythonLauncher.cpp` – nach `[1b-05]` vermutlich unbenutzt (`Utf8ToWide` kommt dort nicht mehr vor).
@@ -90,7 +90,7 @@
 ### Schritt 2a
 *Crashs & Instabilitäten / Lebenszyklus*
 - [x] `[2a-01]` `CFileLoaderThread::m_bShutdowned` jetzt `std::atomic<bool>`; nach `Shutdown()` fertig gewordene Ladeaufträge werden freigegeben statt in die bereits geleerte Queue gelegt (Leck) – `src@2750905`.
-- [ ] `[2a-02]` `CPackManager::GetFileWithPool`/`IsExist` lesen `m_entries` ohne Lock, `AddPack` sperrt – **bewusst unverändert**: Packs werden nur beim Start (vor dem Thread-Pool) geladen. Relevant erst, falls Packs zur Laufzeit nachgeladen werden – `src:src/PackLib/PackManager.cpp`.
+- [-] `[2a-02]` `CPackManager::GetFileWithPool`/`IsExist` lesen `m_entries` ohne Lock, `AddPack` sperrt – **bewusst unverändert**: Packs werden nur beim Start (vor dem Thread-Pool) geladen. Relevant erst, falls Packs zur Laufzeit nachgeladen werden – `src:src/PackLib/PackManager.cpp`.
 - [x] `[2a-03]` **Use-after-free beim Beenden behoben:** `CGameThreadPool` wurde in `CPythonApplication::Destroy()` erst nach `m_pyBackground`, `m_RaceManager`, `m_kChrMgr` usw. beendet; laufende Datei-/Karten-Ladeaufträge konnten auf zerstörte Objekte zugreifen. Pool wird jetzt als Erstes beendet (`Destroy()` ist idempotent; spätere `Enqueue`-Aufrufe laufen synchron) – `src@2750905`.
 - [x] `[2a-06]` → **verschoben nach `[2b-06]`** (Logikfehler, kein Absturz).
 - [x] `[2a-07]` → **verschoben nach `[3a-07]`**: `(DWORD)mc_pcurEnvironmentData` dient nur als Änderungszähler (`m_kSTPD.m_dwLightVersion`), kein Absturz; Warnung C4311 bei der Toolset-Bereinigung beheben.
