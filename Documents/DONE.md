@@ -237,3 +237,10 @@
 - **Geprüft:** Alle seit `main` hinzugefügten C++-Zeilen (ohne Vendor) gegengelesen; alle Python-Aufrufe der 33 C++-Module in den Skripten gegen die registrierten `PyMethodDef`-Tabellen abgeglichen (keine Lücke durch Entfernungen aus 1b/2b-06/3b-03); geänderte Skripte per `ast` geparst; Reste entfernter Komponenten (Discord, MovieMan, JpegFile, TextureCache, CThread) gesucht – keine; Pack-Liste (87 + root) gegen die 88 Asset-Ordner – exakt deckungsgleich; Kanalreihenfolge der Screenshot-Kette (BGRX → RGB) korrekt.
 - **Nachgebessert:** `src@1c7128f` – Screenshot las bei 16-Bit-Formaten 4 statt 2 Byte je Pixel (Überlesen am Ende des Surfaces); `src@c2710d0` – README nannte C++20; `Documents/STRUKTUR.md` auf Versionen/Entfernungen aktualisiert.
 - **Verifikation:** Windows-CI `48891066119` (RelWithDebInfo) erfolgreich, 0 Fehler, einzige Compiler-Warnung in FreeType (Vendor).
+
+## Nachtrag — Updates: Python 3.14.11, WIL (Client)
+
+- **Zeit:** 12.12.2026, ca. 07:35–08:45 · **Modell:** Claude Opus 5.5
+- **Commits:** `src@89049bd` (WIL), `src@e6c3cb3` + `src@e0b2363` (CI-Job `python-static`), `src@fc4644a` (Lib + Header 3.14.11, von CI committet), `src@43856f2` (eingefrorene Stdlib + Generator)
+- **Ergebnis:** Python 3.14.11 statt 3.14.3 (8 Bugfix-Releases), reproduzierbarer Lib-Bau aus dem offiziellen CPython-Tag, Generator für die eingefrorene Stdlib; `utf-8-sig`-Fehler behoben; WIL aktuell; argparse war bereits aktuell.
+- **Verifikation:** Lib-Aufbau gegen das Original geprüft (237 pythoncore- + 45 zlib-ng-Objekte, kein `DllMain`); Generator gegen 3.14.3 validiert (330/331 inhaltlich identisch, `site.py`-Patch byte-genau rekonstruiert); eingebetteter 3.14.11-Testinterpreter unter Linux ohne `Lib/`: gleiche 179 importierbare Module wie vorher; Windows-CI RelWithDebInfo `48943585876` und Debug `48944167855` ohne Fehler.

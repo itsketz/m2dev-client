@@ -51,7 +51,7 @@ Das Projekt besteht aus vier Repos (Reihenfolge laut README): `m2dev-server-src`
 
 - **Binärteil** (`m2dev-client-src`): Engine, Rendering, Netzwerk, Sound, Pack-System und 33 C++-Erweiterungsmodule für Python.
 - **Spiellogik der Oberfläche** (`m2dev-client/assets/root`, `uiscript`, `locale/.../ui`): Python-3-Skripte, die die C++-Module (`app`, `net`, `player`, `wndMgr` …) importieren.
-- **Schnittstelle C++ ↔ Python:** Python 3.14.3 ist **statisch** eingebettet (`python314_static.lib`), die Standardbibliothek liegt als *frozen modules* im Binary (`src/PythonModules`). Spielskripte kommen **nicht** von der Festplatte, sondern über das C++-Modul `pack` aus den `.pck`-Archiven; `system.py` installiert dafür einen eigenen Import-Hook in `sys.meta_path`.
+- **Schnittstelle C++ ↔ Python:** Python 3.14.11 ist **statisch** eingebettet (`python314_static.lib`), die Standardbibliothek liegt als *frozen modules* im Binary (`src/PythonModules`). Spielskripte kommen **nicht** von der Festplatte, sondern über das C++-Modul `pack` aus den `.pck`-Archiven; `system.py` installiert dafür einen eigenen Import-Hook in `sys.meta_path`.
 - **Konfiguration:** `m2dev-client/config/` (`locale.cfg` = Sprache, `metin2.cfg` = Grafik/Sound, `mouse.cfg`, `channel.inf`) sowie `assets/root/serverinfo.py` (Server-IP, Ports, Kanäle – wird mit in `root.pck` gepackt).
 - **Server-Kopplung:** Paket-IDs und -Strukturen in `src/UserInterface/Packet.h` + `src/EterLib/ControlPackets.h` müssen zum Server (`m2dev-server-src`) passen; `item_proto`/`mob_proto` werden aus den Server-Textdateien erzeugt.
 
@@ -173,7 +173,7 @@ m2dev-client/
 | C-Standard | README nennt C17 – in CMake **nicht** gesetzt (s. Kap. 5) | README / `CMakeLists.txt` |
 | Laufzeit | Statische CRT (`/MT`, `/MTd`), `/MP`, `/utf-8`, PDB auch im Release | `CMakeLists.txt` |
 | Rechte | Manifest `requireAdministrator` | `src/UserInterface/CMakeLists.txt` |
-| Python | **3.14.3**, statisch gelinkt, Stdlib frozen | `extern/include/python/patchlevel.h`, `python314_static.lib` |
+| Python | **3.14.11**, statisch gelinkt (2 Teil-Libs wegen GitHub-Grenze 100 MiB, gebaut per CI-Job `target=python-static`), Stdlib frozen (Generator `tools/python/regen_frozen_stdlib.py`) | `extern/include/python/patchlevel.h`, `python314_static.lib` + `python314_static_2.lib` |
 | Grafik | **Direct3D 9 / 9Ex** (`Direct3DCreate9Ex`) + **D3DX9** (Legacy DirectX SDK) | `EterLib/GrpDevice.cpp`, `extern/library/DirectX` |
 | Eingabe | DirectInput 8 | `dinput8.lib` |
 | 3D/Animation | **Granny 2.11.8** (RAD Game Tools), statisch, `GRANNY_THREADED` | `extern/include/granny.h` |
@@ -184,7 +184,7 @@ m2dev-client/
 | Kryptografie | **libsodium 1.0.22**: XChaCha20 (Packs), X25519-KX + XChaCha20-Poly1305 (Netzwerk) | `PackLib/config.h`, `EterBase/SecureCipher.h` |
 | Dateizugriff | **mio** (Memory-Mapped Files) | `vendor/mio` |
 | Bilder | stb_image / stb_image_write, DDSTextureLoader9 | `extern/include`, `EterImageLib` |
-| Web | **WebView2** (statischer Loader) + WIL | `PythonApplicationWebPage.cpp` |
+| Web | **WebView2** (statischer Loader) + WIL v1.0.260126.7 | `PythonApplicationWebPage.cpp` |
 | Video | ~~DirectShow / DirectDraw (`MovieMan.cpp`)~~ – **entfernt in [3b-03]** (`src@b2742b0`, war ungenutzt) | – |
 | Sonstiges | utf8-cpp, argparse (PackMaker), PCG-Random | `extern/include` |
 | Systembibliotheken | `ws2_32`, `version`, `Dbghelp`, `pathcch`, `bcrypt` | `UserInterface/CMakeLists.txt`, `extern/library/Python` |

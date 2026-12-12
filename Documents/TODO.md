@@ -193,3 +193,12 @@
 *Caching & Vorab-/Bedarfsladen*
 - [x] `[5c-01]` Kollisionen werden jetzt gemeldet statt stillschweigend falsche Ressource; dabei Pufferüberlauf in `__GetFileCRC` (static char[MAX_PATH] ohne Längenprüfung) behoben – `src@8ab39e5`. Wechsel auf 64-Bit-Schlüssel [-]: CRC32 wird auch in Map-Daten (Objekt-CRCs) verwendet.
 - [-] `[5c-02]` 30-s-Fenster unverändert: nach Fix 4a-01 wirksam; Feinabstimmung erst mit lokalen Messwerten aus 5a sinnvoll.
+
+## Nachtrag — Updates (12.12.2026)
+
+- [x] `[U-01]` **Python 3.14.3 → 3.14.11**: Lib + Header per CI-Job `target=python-static` aus dem offiziellen Tag gebaut (`src@fc4644a`, Aufbau wie das Original: pythoncore statisch, /MT, LTCG, ohne `Py_ENABLE_SHARED`, mit zlib-ng; geteilt in 2 Libs < 100 MiB, `src@e0b2363`); eingefrorene Stdlib neu erzeugt (`src@43856f2`). CI RelWithDebInfo `48943585876` + Debug `48944167855` ohne Fehler. **Lokal testen:** Client-Start, Login, Python-Konsole.
+- [x] `[U-02]` Beim Neuerzeugen gefunden und behoben: `encodings.utf_8_sig` zeigte auf den `utf_8`-Code (BOM wurde beim Dekodieren nicht entfernt).
+- [x] `[U-03]` **WIL v1.0.250325.1 → v1.0.260126.7** (`src@89049bd`).
+- [-] `[U-04]` argparse: Kopie ist bereits neuer als das letzte Release v3.2 – nichts zu tun.
+- [ ] `[U-05]` Python 3.15 (seit 09.10.2026): Bytecode-Magic und C-API ändern sich – Ablauf: CI-Job mit `python_version=v3.15.x`, Lib-Namen `python315_*` in `extern/library/Python/CMakeLists.txt`, Stdlib mit 3.15-Interpreter neu erzeugen, Stubs `__main__`/`_tokenize` neu kompilieren, Py2-Shims prüfen, Starttest.
+
