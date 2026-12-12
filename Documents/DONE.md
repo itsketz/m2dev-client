@@ -251,3 +251,10 @@
 - **Commit:** `src@07006e6` (`CMAKE_C_STANDARD 23` + CI-Ausgabe der Sprachstandards)
 - **Ergebnis:** C-Code (eingefrorene Python-Stdlib, FreeType, libsodium, LZO, zstd) wird im C23-Modus von MSVC übersetzt (`/std:clatest`; einen eigenen Schalter `/std:c23` gibt es bei MSVC nicht).
 - **Verifikation:** Windows-CI `48959796793`: CMake 4.5.0 setzt 15× `LanguageStandard_C=stdclatest` und 51× `LanguageStandard=stdcpp23`; Build erfolgreich, 0 Fehler, keine neue Warnung.
+
+## Nachtrag — Aufräumrunde Schritt 1 (Client)
+
+- **Zeit:** 12.12.2026, ca. 11:25–12:35 · **Modell:** Claude Opus 5.5
+- **Commits:** `cl@97ca190` [1c-14], `src@97851a8` [1b-13], `src@01666ed` + `cl@3c23f90` [1b-11], `src@1477cf6` [1b-12], `src@1cc65fd` [1d-05], `src@f4471b3` [1d-06]
+- **Ergebnis:** 5 Py2-Skripte, toter Exception-Sender, 40 ungenutzte C++-Funktionen, 103 ungenutzte Python-Bindings, 221 ungenutzte Konstanten entfernt (rund 2.000 Zeilen, ausschließlich Löschungen). Alle offenen Punkte aus Schritt 1 erledigt.
+- **Verifikation:** Fundstellen je Name per Volltextsuche (Code und alle Skripte); dynamische Zugriffe (`getattr`, Aliase, `__import__`, `dir`/`vars`) ausgeschlossen; Rumpfgrenzen per Klammerzählung, Diffs nur mit Löschungen; Gegenprobe Skriptaufrufe ↔ Bindings; Windows-CI `48963120132` und `48964022069` ohne Fehler, keine neue Warnung.
