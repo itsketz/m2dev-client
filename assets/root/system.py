@@ -24,7 +24,6 @@ class TraceFile:
 class TraceErrorFile:
 	def write(self, msg):
 		dbg.TraceError(msg)
-		dbg.RegisterExceptionString(msg)
 
 	def flush(self):
 		pass
