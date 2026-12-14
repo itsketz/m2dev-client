@@ -208,3 +208,4 @@
 *Die Einträge `[F-01]` (HWID-Bann) und `[F-02]` (GM-Gruppen) stehen im Server-TODO.*
 
 - [ ] `[F-03]` **Duplicate-Bug-Fix (Item-Duplizierung)** – vom Projektinhaber am 14.12.2026 notiert, Hauptteil im Server-TODO (`srv:[F-03]`). Client-Anteil: prüfen, ob der Client Aktionen doppelt senden kann (Doppelklick/Drag&Drop bei Handel, Shop, Lager, Inventar-Verschieben, Teilen), ob Fenster nach Warp/Logout/Kanalwechsel offene Vorgänge zurücklassen, und clientseitige Sperren nur als Ergänzung – die eigentliche Absicherung muss im Server liegen.
+- [ ] `[F-04]` **Item- und Mob-Namen vollständig übersetzen** – vom Projektinhaber am 14.12.2026 notiert, Bestand und Zahlen im Server-TODO (`srv:[F-04]`). Client-Anteil: die im Client-Paket hinterlegten Item-/Mob-Namen und Beschreibungen je Sprache mit den Server-Dateien abgleichen, damit Anzeige und Server-Meldungen übereinstimmen.
