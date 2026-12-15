@@ -120,6 +120,9 @@
 - [x] `[2c-06]` WebView-Härtung (DevTools, Kontextmenü, Browser-Kürzel, Zoom aus) jetzt bei `_LIVE || _DISTRIBUTE` aktiv, d. h. in Release/RelWithDebInfo – `src@280db87`.
 - [x] `[2c-04]` README: Konfiguration `MinSizeRel` entfernt (existiert nicht) – `src@efd4ad6`; C17 wird mit `[3a-01]` in CMake gesetzt.
 
+### Schritt 2d (Gegenstücke zu Server-Einträgen)
+- [ ] `[2d-16]` **Gildenzeichen ohne Mindest-Gildenstufe** – Gegenstück zu `srv:[2d-16]` (Server erledigt 15.12.2026: Upload nur noch durch den Gildenleiter mit gültigem `handle`/`random_key`, **keine Mindeststufe mehr**). Der Client prüft selbst noch Stufe 3: `cl:assets/root/uiguild.py` Z. 1674 `if guild.GetGuildLevel() < int(localeInfo.GUILD_MARK_MIN_LEVEL)` mit `cl:assets/root/localeinfo.py` Z. 16 `GUILD_MARK_MIN_LEVEL = '3'` → auf `'0'` setzen oder die Prüfung (Z. 1674–1675) entfernen; der Text `GUILD_MARK_NOT_ENOUGH_LEVEL` (`locale/*/locale_game.txt`, fr nennt sogar Stufe 4) wird dann nicht mehr gebraucht. Sonst **keine** Client-Änderung nötig: Paketformat unverändert, `GuildMarkUploader` sendet `handle`/`random_key` bereits nach dem Schlüsseltausch (`src:src/UserInterface/GuildMarkUploader.cpp` `__LoginState_RecvKeyCompleteAndLogin`); die Knöpfe sieht nur der Gildenleiter (`uiguild.py` Z. 1437), das entspricht der Server-Regel. Hinweis: Lehnt der Server ab (kein Leiter, Schlüssel ungültig), trennt er nur die Zeichen-Verbindung – der Client zeigt dazu keine Meldung (optional, kein Fehler).
+
 ---
 
 ## Schritt 3 — Dependencies & C++ anheben
