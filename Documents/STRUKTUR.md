@@ -228,6 +228,7 @@ Bemerkenswert: Die **3D-Szene wird aus Python heraus angestoßen** (`game.py: On
 - **Verschlüsselung:** Schlüsseltausch per `KEY_CHALLENGE`/`KEY_RESPONSE`/`KEY_COMPLETE` (libsodium `crypto_kx`), danach XChaCha20-Poly1305 für den Datenstrom (`SecureCipher`).
 - **Framing:** einheitlich `[header:uint16][length:uint16][payload]`, Längenprüfung 4…65.000 Byte, unbekannter Header → Puffer leeren + Fehler-Log.
 - **Phasen** (`EPhases`): Offline → HandShake → Login → Select → Loading → Game. Jede Phase hat eine eigene Handler-Tabelle (`m_loginHandlers`, `m_gameHandlers` …); `DispatchPacket()` sucht den Header in der Tabelle der aktuellen Phase und ruft die Member-Funktion. In der Spielphase werden max. 32 Pakete pro Frame verarbeitet (außer der Puffer ist voll).
+- **Längenprüfung variabler Pakete** (`[2a-13]`): `UserInterface/PacketLengthGuard.h` (`PacketGuard::RecvHead`/`RecvString`/`RecvBounded`/`RecvCountedString`/`Skip`) – Chat, Flüstern, Messenger, Shop nutzen es; zu kurze Pakete werden ganz verworfen, zu langer Text auf den Puffer gekürzt, Meldungen über `CPythonNetworkStream::__ReportBadPacket` (max. 20 je Minute in `syserr.txt`).
 - **Paketdefinitionen:** `UserInterface/Packet.h` (Namespaces `CG` = Client→Server, `GC` = Server→Client, Sub-Header für Gilde/Shop/Handel/Messenger/Angeln/Dungeon), Steuerpakete in `EterLib/ControlPackets.h`.
 - **Python-Seite:** Modul `net` (`PythonNetworkStreamModule.cpp`, ~1.800 Zeilen) + Rückrufe in die Python-Phasenfenster (`networkmodule.py`, `intro*.py`, `game.py`).
 
