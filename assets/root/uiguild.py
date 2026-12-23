@@ -1671,9 +1671,8 @@ class GuildWindow(ui.ScriptWindow):
 		self.popupDialog.Show()
 
 	def __OnClickSelectGuildMarkButton(self):
-		if guild.GetGuildLevel() < int(localeInfo.GUILD_MARK_MIN_LEVEL):
-			self.__PopupMessage(localeInfo.GUILD_MARK_NOT_ENOUGH_LEVEL)
-		elif not guild.MainPlayerHasAuthority(guild.AUTH_NOTICE):
+		# [2d-16]: keine Mindest-Gildenstufe mehr (Server prueft Leiter-Recht seit srv:[2d-16])
+		if not guild.MainPlayerHasAuthority(guild.AUTH_NOTICE):
 			self.__PopupMessage(localeInfo.GUILD_NO_NOTICE_PERMISSION)
 		else:
 			self.markSelectDialog.Open()

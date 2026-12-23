@@ -207,7 +207,7 @@ class TargetBoard(ui.ThinBoard):
 		else:
 			self.HideAllButton()
 			self.__ShowButton(self.BTN_WHISPER)
-			self.__ShowButton(self.BTN_VOTE_BLOCK_CHAT)
+			# [2b-09]: Knopf "Chat sperren" nicht mehr anzeigen (Server-Befehl /vote_block_chat bewusst ohne Wirkung)
 			self.__ArrangeButtonPosition()
 			self.SetTargetName(name)
 			self.Show()
