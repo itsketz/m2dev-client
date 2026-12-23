@@ -266,3 +266,15 @@
 - **Ergebnis:** `Documents/audit_client_2026-12.md` (in beiden Client-Repos). Ampel GELB: Build grün (CI `48964022069`, 2 fremde Warnungen), 183/183 Paket-Header identisch mit dem Server, keine Inkompatibilität durch die Server-Schritte 1a–5c/F-12/`[2d-12]`/`[2d-16]`/`[2d-17]`; offen u. a. Laufzeittest des `ki`-Clients, drei kleine Python-Korrekturen, Längenprüfungen im Paketempfang, Server-Authentisierung im Schlüsseltausch, stb-Update.
 - **Neue TODO-Einträge (markiert „Audit 23.12.2026"):** `[1b-14]`, `[1b-15]`, `[2a-13]`, `[2b-10]`–`[2b-13]`, `[2c-07]`, `[2c-08]`, `[2d-c1]`–`[2d-c3]`, `[3a-09]`, `[3b-10]`, `[3b-11]`, `[A-01]`–`[A-04]`; Vermerke an `[2b-09]`, `[2d-16]`, `[3b-09]`, `[3c-04]`.
 - **Verifikation:** Header-Vergleich, Slash-Befehle gegen `cmd_info`/`CMD`, Locale-Schlüssel aller 17 Sprachen, Python-Kompilierung (170 Dateien, 0 Fehler/Warnungen), pyflakes, CI-Log ausgewertet, Upstream-Versionen per `git ls-remote`/Upstream-Datei. Werkzeuge nur in der Arbeitsumgebung (`/tmp/claudit`).
+
+## Einzelauftrag — Python-Korrekturen aus dem Client-Audit (Punkt 1)
+
+- **Zeit / Modell:** 23.12.2026, ca. 20:35–20:50 (Europe/Berlin) · Claude Opus 5.5 (Hauptsitzung)
+- **Auftrag (Projektinhaber):** „starte mit punkt 1“ (Empfehlung aus `audit_client_2026-12.md`).
+- **Branch-Prüfung:** `m2dev-client` auf `ki`; `main` unverändert (`565a4a0`). `m2dev-client-src` nur Doku.
+- **Commit:** `cl@ac64e81` (4 Dateien, +5/−7).
+- **Änderungen (`m2dev-client/assets/root`):**
+  - `[2d-16]` `uiguild.py` `__OnClickSelectGuildMarkButton`: Prüfung `guild.GetGuildLevel() < GUILD_MARK_MIN_LEVEL` entfernt (Recht `AUTH_NOTICE` bleibt; der Server lässt seit `srv:[2d-16]` nur den Gildenleiter hochladen); Konstante `GUILD_MARK_MIN_LEVEL` aus `localeinfo.py` entfernt (keine weitere Verwendung). Der Text `GUILD_MARK_NOT_ENOUGH_LEVEL` bleibt in den Sprachdateien (ungenutzt, harmlos).
+  - `[2b-09]` `uitarget.py` `Open()`: Knopf „Chat sperren (Abstimmung)“ wird nicht mehr angezeigt (Server-Befehl `/vote_block_chat` bewusst ohne Wirkung). Knopf-Objekt und Handler bleiben (werden nicht mehr erreicht).
+  - `[2b-11]` `introcreate.py` Z. 555/557: `MAN_PAGE`/`WOMAN_PAGE` → `MAN`/`WOMAN` (F1/F2 in der Charaktererstellung lösten `NameError` aus).
+- **Verifikation:** Syntaxprüfung (`ast`) der vier Dateien, pyflakes ohne „undefined name“, Zeilenenden unverändert, keine weiteren Verweise auf die entfernten Namen. **Nicht im Spiel getestet** – wirkt erst nach Neupacken der Python-Packs (`[A-01]`).
