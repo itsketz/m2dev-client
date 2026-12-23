@@ -305,3 +305,148 @@
     - **Nachher:** 37 Fälle (12 gültig inkl. Server-Maxima Chat 513, Flüstern 512, Namen 24/16/12, Shop 3 Reiter; 13 übergroß/Grenze inkl. Chat 1025/2000/64.000, Flüstern 513/600, Messenger-Namen 200/255, Shop 9 Reiter, Namen ohne Null; 11 zu klein bzw. Länge passt nicht zum Inhalt; 1 halb empfangenes Paket) → beide Compiler **0 Sanitizer-Meldungen, 0 Fehler**, Lesezeiger jeweils genau am Paketende, Kontrollpaket immer intakt; gültige Pakete liefern denselben Text wie vorher, ohne Meldung; halb empfangenes Paket verbraucht nichts.
   - Nicht möglich: Laufzeittest im echten Client (Windows, `[A-01]`).
 - **Offene Punkte / Folgeeinträge:** `[2b-10]` (Punkt 4) um die Liste der Schleifen-Handler mit möglichem Überlesen ergänzt; neu `[2a-14]` (feste Namensfelder ohne Abschluss in übrigen Handlern, NIEDRIG); neu `[2d-c4]` (Server `shopEx.cpp` Z. 80 liest beim Reiternamen über das String-Ende, **Server-Gegenstück nötig**).
+
+## Audit-Punkt 4 — `[2b-10]` Paketgrößenprüfung in `DispatchPacket`
+
+- **Zeit / Modell:** 23.12.2026, ca. 21:42–22:05 (Europe/Berlin) · Claude Opus 5.5 (Unteragent)
+- **Auftrag (Projektinhaber):** Abarbeitung der Audit-Liste der Reihe nach („Ja mach weiter mit punkt 3 … bis dahin erledigen wir die anderen dinge“) – Empfehlung 4 aus `audit_client_2026-12.md`. Nur `[2b-10]` samt nötiger `minSize`-Korrekturen; `[2a-14]`, `[2d-c4]`, stb (Punkt 5) nicht bearbeitet.
+- **Branch-Prüfung:** nur `m2dev-client-src` Branch `ki` geändert; `main` unverändert (cl-src `1fa22c8`, cl `565a4a0`, lokal und `origin`). Server-Repos nur gelesen.
+- **Commits:** Code `src@c545279` (7 Dateien, +353/−12); Doku separat (dieser Eintrag, TODO, STRUKTUR).
+- **Aufbau:**
+  - Neue `src/EterLib/PacketReadLimit.h` (ohne Windows-Abhängigkeit): `CPacketReadLimit` (Lesegrenze: `Begin`/`Allow`/`Consume`/`DiscardRest`/`Reset`), `PacketGuard::RunHandler` (prüft `length` ≥ `minSize`, setzt die Grenze, ruft den Handler, hebt die Grenze auf, verwirft den Rest) und `PacketGuard::RunFramed` (Rahmen lesen + auf das ganze Paket warten, für Verbindungen ohne `DispatchPacket`).
+  - `CNetworkStream` (`src/EterLib/NetStream.cpp`): `Peek(int)`/`Peek(int, char*)` (Z. 272–286) prüfen zuerst die Grenze – ein Zugriff über das Paketende liefert `false`, verbraucht nichts und wird vermerkt; `Recv` zählt die gelesenen Byte (Z. 523, 563); `BeginPacketLimit`/`EndPacketLimit` (Z. 288–306); `Clear()`/`ClearRecvBuffer()` heben die Grenze auf (Z. 192, 264) – trennt ein Handler die Verbindung oder baut eine neue auf (Warp, Anmeldung), wird nichts übersprungen; `DecryptPendingRecvData` (Z. 23–27) verwirft den ungelesenen Rest des laufenden Klartext-Pakets **vor** dem Entschlüsseln (sonst liefe bei einem zu langen `KEY_COMPLETE` der Schlüsselstrom aus dem Takt); `__ReportFramedPacket` (Z. 737 ff.) meldet für die Nebenverbindungen, max. 20/min. `NetStream.h`: Member `m_kPacketLimit`, Vorlage `__RunFramedPacket` (Z. 79 ff.).
+  - `CPythonNetworkStream::DispatchPacket` (`src/UserInterface/PythonNetworkStream.cpp` Z. 325 ff., neu Z. 373–398): nach „ganzes Paket da“ (unverändert) → `RunHandler` mit `minSize` der Phasen-Tabelle; Meldungen über `__ReportBadPacket` (aus Punkt 3, max. 20/min).
+  - Nebenverbindungen: `CAccountConnector::__AnalyzePacket` (`AccountConnector.cpp` Z. 195 ff.; Füllbyte-Header 0 unverändert), `CGuildMarkUploader::__AnalyzePacket` (`GuildMarkUploader.cpp` Z. 350 ff.), `CGuildMarkDownloader::__LoginState_Process` (`GuildMarkDownloader.cpp` Z. 171–192) nutzen `__RunFramedPacket`. **Ausnahme** `MARK_IDXLIST`/`MARK_BLOCK`: der Server setzt dort `length = sizeof(Kopf)` und gibt die Gesamtgröße in `bufSize` an (`srv-src:src/game/input_login.cpp` Z. 967–975, 1008–1019) – eine Grenze `length` würde gültige Gildenzeichen abweisen; diese beiden laufen wie bisher. `CServerStateChecker` (eigener Ablauf, nur `RESPOND_CHANNELSTATUS`) nicht geändert → `[2b-15]`.
+- **Verhalten:**
+  - *Paket unvollständig:* wie bisher – nichts verbraucht, Rückgabe `false`, Weiterverarbeitung beim nächsten Durchlauf.
+  - *`length` < `minSize`:* Handler wird nicht aufgerufen, genau `length` Byte verworfen, eine `syserr`-Zeile, Schleife läuft mit dem nächsten Paket weiter. (`length` < 4 bzw. > 65.000 wie bisher: Puffer leeren + Beenden.)
+  - *Handler liest zu viel:* der Zugriff über das Paketende schlägt fehl (vorher: Lesen in das nächste Paket bzw. Warten auf Daten, die nie kommen); die meisten Handler liefern dann `false` (`RecvDuelStartPacket` prüft `Recv` nicht und liefert `true`), in beiden Fällen wird der Rest verworfen, Meldung „wollte N Byte über das Paketende hinaus lesen“.
+  - *Handler liest zu wenig (auch bei `false`):* Rest bis `length` verworfen, Meldung „N Byte nicht gelesen“. Vorher blieb der Rest im Puffer und wurde als nächster Header gelesen („Unknown packet header“ → Puffer geleert) bzw. ein Handler mit `false` ohne Verbrauch blockierte die Verarbeitung dauerhaft.
+  - *Phasenwechsel im Handler:* die Tabellen werden nicht verändert, der Eintrag wird vor dem Aufruf kopiert; `exitPhase` wie bisher. *Schleifen-Handler* (Duell, SyncPosition, Gilde List/Name/WarList/WarEndList, Land, NPC-Liste, QuestInfo, Script) können nicht mehr über ihr Paket hinaus lesen; bei gültigen Paketen ändert sich nichts.
+  - Gültige Pakete: gleiche Byte, gleiche Handler-Aufrufe, keine Meldung, Wire-Format unverändert.
+- **Angepasste Handler / `minSize`:** keine Handler-Logik geändert. Einzige Größenkorrektur: `CAccountConnector` wartete bei `LOGIN_FAILURE` auf `sizeof(TPacketGCAuthSuccess)` (9) statt `sizeof(TPacketGCLoginFailure)` (13) → jetzt 13 (`AccountConnector.cpp` Z. 95; Server sendet 13).
+- **`minSize`-Abgleich** (Client `sizeof` mit den Client-Headern auf x86-64, Windows-Typbreiten nachgebildet: `DWORD` 4 Byte, `time_t` 8 Byte, `Packet.h` enthält kein `long`/`bool`; Server `sizeof` mit den Server-Headern `srv-src:src/game/packet_structs.h` auf Linux x86-64 übersetzt; Sendestellen per Skript aus `srv-src:src/game/*.cpp` – `header = GC::…` + Typ + `length`-Ausdruck – und alle 67 `BufferedPacket`/`LargePacket`-Stellen von Hand geprüft, ob `length` alle gesendeten Byte umfasst). Ergebnis: **keine falsche `minSize`**; jeder vom Server gesendete Header hat Länge ≥ `minSize`, feste Pakete sind auf beiden Seiten gleich groß. Nebenverbindungen: Phase 5/5, Ping 8/8, `KEY_CHALLENGE` 72/72, `KEY_COMPLETE` 76/76, `AUTH_SUCCESS` 9/9, `LOGIN_FAILURE` 13/13, `SYMBOL_DATA` ≥ 8/8, `MARK_IDXLIST` 10/10, `MARK_BLOCK` 13/13.
+
+| Header | minSize (Client-Struktur) | Server-Struktur → Länge | Ergebnis |
+|---|---|---|---|
+| `ADD_FLY_TARGETING` | 20 (`TPacketGCFlyTargeting`) | TPacketGCFlyTargeting = 20 → 20 | OK |
+| `AFFECT_ADD` | 25 (`TPacketGCAffectAdd`) | TPacketGCAffectAdd = 25 → 25 | OK |
+| `AFFECT_REMOVE` | 9 (`TPacketGCAffectRemove`) | TPacketGCAffectRemove = 9 → 9 | OK |
+| `CHANGE_NAME` | 73 (`TPacketGCChangeName`) | TPacketGCChangeName = 73 → 73 | OK |
+| `CHANGE_SKILL_GROUP` | 5 (`TPacketGCChangeSkillGroup`) | TPacketGCChangeSkillGroup = 5 → 5 | OK |
+| `CHANGE_SPEED` | 10 (`TPacketGCChangeSpeed`) | — (Server sendet den Header nicht) | OK (ungenutzt) |
+| `CHANNEL` | 5 (`TPacketGCChannel`) | TPacketGCChannel = 5 → 5 | OK |
+| `CHARACTER_ADD` | 38 (`TPacketGCCharacterAdd`) | TPacketGCCharacterAdd = 38 → 38 | OK |
+| `CHARACTER_ADD2` | 123 (`TPacketGCCharacterAdd2`) | — (Server sendet den Header nicht) | OK (ungenutzt) |
+| `CHARACTER_DEL` | 8 (`TPacketGCCharacterDelete`) | TPacketGCCharacterDelete = 8 → 8 | OK |
+| `CHARACTER_POSITION` | 9 (`TPacketGCPosition`) | packet_position = 9 → 9 | OK |
+| `CHARACTER_UPDATE` | 38 (`TPacketGCCharacterUpdate`) | TPacketGCCharacterUpdate = 38 → 38 | OK |
+| `CHARACTER_UPDATE2` | 38 (`TPacketGCCharacterUpdate2`) | — (Server sendet den Header nicht) | OK (ungenutzt) |
+| `CHAR_ADDITIONAL_INFO` | 97 (`TPacketGCCharacterAdditionalInfo`) | TPacketGCCharacterAdditionalInfo = 97 → 97 | OK |
+| `CHAT` | 10 (`TPacketGCChat`) | TPacketGCChat = 10, packet_chat = 10 → >= 10 (variabel) | OK |
+| `CREATE_FLY` | 13 (`TPacketGCCreateFly`) | TPacketGCCreateFly = 13 → 13 | OK |
+| `DAMAGE_INFO` | 13 (`TPacketGCDamageInfo`) | TPacketGCDamageInfo = 13 → 13 | OK |
+| `DEAD` | 8 (`TPacketGCDead`) | TPacketGCDead = 8 → 8 | OK |
+| `DUEL_START` | 4 (`TPacketGCDuelStart`) | TPacketGCDuelStart = 4 → >= 4 (variabel) | OK |
+| `DUNGEON` | 5 (`TPacketGCDungeon`) | TPacketGCDungeon = 5 → >= 5 (variabel) | OK |
+| `EMPIRE` | 5 (`TPacketGCEmpire`) | TPacketGCEmpire = 5 → 5 | OK |
+| `EXCHANGE` | 50 (`TPacketGCExchange`) | packet_exchange = 50 → 50 | OK |
+| `FISHING` | 10 (`TPacketGCFishing`) | TPacketGCFishing = 10 → 10 | OK |
+| `FLY_TARGETING` | 20 (`TPacketGCFlyTargeting`) | TPacketGCFlyTargeting = 20 → 20 | OK |
+| `GUILD` | 5 (`TPacketGCGuild`) | TPacketGCGuild = 5, TPacketGCGuildName = 21 → >= 5 (variabel) | OK |
+| `ITEM_DEL` | 7 (`TPacketGCItemDel`) | TPacketGCItemDel = 7 → 7 | OK |
+| `ITEM_GET` | 75 (`TPacketGCItemGet`) | TPacketGCItemGet = 75 → 75 | OK |
+| `ITEM_GROUND_ADD` | 24 (`TPacketGCItemGroundAdd`) | packet_item_ground_add = 24 → 24 | OK |
+| `ITEM_GROUND_DEL` | 8 (`TPacketGCItemGroundDel`) | packet_item_ground_del = 8 → 8 | OK |
+| `ITEM_OWNERSHIP` | 73 (`TPacketGCItemOwnership`) | TPacketGCItemOwnership = 73 → 73 | OK |
+| `ITEM_SET` | 54 (`TPacketGCItemSet`) | TPacketGCItemSet = 54 → 54 | OK |
+| `ITEM_UPDATE` | 41 (`TPacketGCItemUpdate`) | TPacketGCItemUpdate = 41 → 41 | OK |
+| `ITEM_USE` | 19 (`TPacketGCItemUse`) | — (Server sendet den Header nicht) | OK (ungenutzt) |
+| `KEY_CHALLENGE` | 72 (`TPacketGCKeyChallenge`) | TPacketGCKeyChallenge = 72 → 72 | OK |
+| `KEY_COMPLETE` | 76 (`TPacketGCKeyComplete`) | TPacketGCKeyComplete = 76 → 76 | OK |
+| `LAND_LIST` | 4 (`TPacketGCLandList`) | TPacketGCLandList = 4 → >= 4 (variabel) | OK |
+| `LOGIN_FAILURE` | 13 (`TPacketGCLoginFailure`) | TPacketGCLoginFailure = 13 → 13 | OK |
+| `LOGIN_KEY` | 8 (`TPacketGCLoginKey`) | — (Server sendet den Header nicht) | OK (ungenutzt) |
+| `LOGIN_SUCCESS3` | 372 (`TPacketGCLoginSuccess3`) | — (Server sendet den Header nicht) | OK (ungenutzt) |
+| `LOGIN_SUCCESS4` | 492 (`TPacketGCLoginSuccess4`) | TPacketGCLoginSuccess = 492 → 492 | OK |
+| `LOVER_INFO` | 70 (`TPacketGCLoverInfo`) | TPacketGCLoverInfo = 70 → 70 | OK |
+| `LOVE_POINT_UPDATE` | 5 (`TPacketGCLovePointUpdate`) | TPacketGCLovePointUpdate = 5 → 5 | OK |
+| `MAIN_CHARACTER` | 118 (`TPacketGCMainCharacter`) | TPacketGCMainCharacter = 118 → 118 | OK |
+| `MALL_DEL` | 7 (`TPacketGCItemDel`) | TPacketGCItemDel = 7 → 7 | OK |
+| `MALL_OPEN` | 5 (`TPacketGCMallOpen`) | TPacketCGSafeboxSize = 5 → 5 | OK |
+| `MALL_SET` | 54 (`TPacketGCItemSet`) | TPacketGCItemSet = 54 → 54 | OK |
+| `MARK_UPDATE` | 10 (`TPacketGCMarkUpdate`) | TPacketGCMarkUpdate = 10 → 10 | OK |
+| `MESSENGER` | 5 (`TPacketGCMessenger`) | TPacketGCMessenger = 5 → >= 5 (variabel) | OK |
+| `MOTION` | 14 (`TPacketGCMotion`) | packet_motion = 14 → 14 | OK |
+| `MOUNT` | 21 (`TPacketGCMount`) | — (Server sendet den Header nicht) | OK (ungenutzt) |
+| `MOVE` | 27 (`TPacketGCMove`) | TPacketGCMove = 27 → 27 | OK |
+| `NPC_POSITION` | 6 (`TPacketGCNPCPosition`) | TPacketGCNPCPosition = 6 → 6 | OK |
+| `OBSERVER_ADD` | 12 (`TPacketGCObserverAdd`) | — (Server sendet den Header nicht) | OK (ungenutzt) |
+| `OBSERVER_MOVE` | 12 (`TPacketGCObserverMove`) | — (Server sendet den Header nicht) | OK (ungenutzt) |
+| `OBSERVER_REMOVE` | 8 (`TPacketGCObserverRemove`) | — (Server sendet den Header nicht) | OK (ungenutzt) |
+| `OWNERSHIP` | 12 (`TPacketGCOwnership`) | TPacketGCOwnership = 12 → 12 | OK |
+| `PARTY_ADD` | 73 (`TPacketGCPartyAdd`) | TPacketGCPartyAdd = 73 → 73 | OK |
+| `PARTY_INVITE` | 8 (`TPacketGCPartyInvite`) | TPacketGCPartyInvite = 8 → 8 | OK |
+| `PARTY_LINK` | 12 (`TPacketGCPartyLink`) | TPacketGCPartyLink = 12 → 12 | OK |
+| `PARTY_PARAMETER` | 5 (`TPacketGCPartyParameter`) | TPacketGCPartyParameter = 5 → 5 | OK |
+| `PARTY_REMOVE` | 8 (`TPacketGCPartyRemove`) | TPacketGCPartyRemove = 8 → 8 | OK |
+| `PARTY_UNLINK` | 12 (`TPacketGCPartyUnlink`) | TPacketGCPartyLink = 12 → 12 | OK |
+| `PARTY_UPDATE` | 24 (`TPacketGCPartyUpdate`) | TPacketGCPartyUpdate = 24 → 24 | OK |
+| `PHASE` | 5 (`TPacketGCPhase`) | TPacketGCPhase = 5 → 5 | OK |
+| `PING` | 8 (`TPacketGCPing`) | TPacketGCPing = 8 → 8 | OK |
+| `PLAYER_CREATE_FAILURE` | 5 (`TPacketGCCreateFailure`) | TPacketGCCreateFailure = 5 → 5 | OK |
+| `PLAYER_CREATE_SUCCESS` | 108 (`TPacketGCPlayerCreateSuccess`) | TPacketGCPlayerCreateSuccess = 108 → 108 | OK |
+| `PLAYER_DELETE_SUCCESS` | 5 (`TPacketGCDestroyCharacterSuccess`) | TPacketGCDestroyCharacterSuccess = 5 → 5 | OK |
+| `PLAYER_DELETE_WRONG_SOCIAL_ID` | 4 (`TPacketGCBlank`) | TPacketGCBlank = 4 → 4 | OK |
+| `PLAYER_POINTS` | 1024 (`TPacketGCPoints`) | TPacketGCPoints = 1024 → 1024 | OK |
+| `PLAYER_POINT_CHANGE` | 17 (`TPacketGCPointChange`) | packet_point_change = 17 → 17 | OK |
+| `PVP` | 13 (`TPacketGCPVP`) | TPacketGCPVP = 13 → 13 | OK |
+| `QUEST_CONFIRM` | 77 (`TPacketGCQuestConfirm`) | TPacketGCQuestConfirm = 77 → 77 | OK |
+| `QUEST_INFO` | 7 (`TPacketGCQuestInfo`) | packet_quest_info = 7 → 7 | OK |
+| `QUICKSLOT_ADD` | 7 (`TPacketGCQuickSlotAdd`) | packet_quickslot_add = 7 → 7 | OK |
+| `QUICKSLOT_DEL` | 5 (`TPacketGCQuickSlotDel`) | packet_quickslot_del = 5 → 5 | OK |
+| `QUICKSLOT_SWAP` | 6 (`TPacketGCQuickSlotSwap`) | packet_quickslot_swap = 6 → 6 | OK |
+| `REFINE_INFORMATION` | 63 (`TPacketGCRefineInformation`) | — (Server sendet den Header nicht) | OK (ungenutzt) |
+| `REFINE_INFORMATION_NEW` | 63 (`TPacketGCRefineInformationNew`) | TPacketGCRefineInformation = 63 → 63 | OK |
+| `REQUEST_MAKE_GUILD` | 4 (`TPacketGCBlank`) | TPacketGCBlank = 4 → 4 | OK |
+| `SAFEBOX_DEL` | 7 (`TPacketGCItemDel`) | TPacketGCItemDel = 7 → 7 | OK |
+| `SAFEBOX_MONEY_CHANGE` | 8 (`TPacketGCSafeboxMoneyChange`) | — (Server sendet den Header nicht) | OK (ungenutzt) |
+| `SAFEBOX_SET` | 54 (`TPacketGCItemSet`) | TPacketGCItemSet = 54 → 54 | OK |
+| `SAFEBOX_SIZE` | 5 (`TPacketGCSafeboxSize`) | TPacketCGSafeboxSize = 5 → 5 | OK |
+| `SAFEBOX_WRONG_PASSWORD` | 4 (`TPacketGCSafeboxWrongPassword`) | TPacketCGSafeboxWrongPassword = 4 → 4 | OK |
+| `SCRIPT` | 7 (`TPacketGCScript`) | packet_script = 7 → >= 7 (variabel) | OK |
+| `SEPCIAL_EFFECT` | 9 (`TPacketGCSpecialEffect`) | TPacketGCSpecialEffect = 9 → 9 | OK |
+| `SHOP` | 5 (`TPacketGCShop`) | TPacketGCShop = 5 → >= 5 (variabel) | OK |
+| `SHOP_SIGN` | 41 (`TPacketGCShopSign`) | TPacketGCShopSign = 41 → 41 | OK |
+| `SKILL_COOLTIME_END` | 5 (`TPacketGCSkillCoolTimeEnd`) | — (Server sendet den Header nicht) | OK (ungenutzt) |
+| `SKILL_LEVEL` | 259 (`TPacketGCSkillLevel`) | — (Server sendet den Header nicht) | OK (ungenutzt) |
+| `SKILL_LEVEL_NEW` | 2554 (`TPacketGCSkillLevelNew`) | TPacketGCSkillLevel = 2554 → 2554 | OK |
+| `SPECIFIC_EFFECT` | 136 (`TPacketGCSpecificEffect`) | TPacketGCSpecificEffect = 136 → 136 | OK |
+| `STUN` | 8 (`TPacketGCStun`) | TPacketGCStun = 8 → 8 | OK |
+| `SYNC_POSITION` | 4 (`TPacketGCC2C`) | TPacketGCSyncPosition = 4 → >= 4 (variabel) | OK |
+| `TARGET` | 9 (`TPacketGCTarget`) | TPacketGCTarget = 9 → 9 | OK |
+| `TARGET_CREATE_NEW` | 46 (`TPacketGCTargetCreateNew`) | TPacketGCTargetCreate = 46 → 46 | OK |
+| `TARGET_DELETE` | 8 (`TPacketGCTargetDelete`) | TPacketGCTargetDelete = 8 → 8 | OK |
+| `TARGET_UPDATE` | 16 (`TPacketGCTargetUpdate`) | TPacketGCTargetUpdate = 16 → 16 | OK |
+| `TIME` | 12 (`TPacketGCTime`) | TPacketGCTime = 12 → 12 | OK |
+| `VIEW_EQUIP` | 426 (`TPacketGCViewEquip`) | TPacketViewEquip = 426 → 426 | OK |
+| `WALK_MODE` | 9 (`TPacketGCWalkMode`) | TPacketGCWalkMode = 9 → 9 | OK |
+| `WARP` | 18 (`TPacketGCWarp`) | TPacketGCWarp = 18 → 18 | OK |
+| `WHISPER` | 70 (`TPacketGCWhisper`) | TPacketGCWhisper = 70 → >= 70 (variabel) | OK |
+
+- **Verifikation:**
+  - **CI:** Lauf `51434922947` (`workflow_dispatch` auf `ki`, Commit `c545279`) **grün**, 2 Warnungen wie vorher, beide fremd (C4005 FreeType `ftsystem.c`, LNK4075); keine Warnung in eigenem Code.
+  - **Host-Testgerüst** (nur Arbeitsumgebung `/tmp/cl2b10/`, nicht im Repo): bindet die **echten** `PacketReadLimit.h`, `RingBuffer.h` und `PacketLengthGuard.h` ein; `Peek`/`Recv`/`Begin`/`EndPacketLimit`/`ClearRecvBuffer`/`DecryptPendingRecvData` und `DispatchPacket` alt/neu 1:1 aus dem Quelltext übernommen (ohne Socket/Python); Handler-Tabelle mit allen 104 registrierten Headern und den Größen aus der Tabelle oben; Schlüsselstrom als XOR nachgebildet. gcc 13 und clang 18, `-fsanitize=address,undefined`, `-Wall -Wextra` (neue Header auch mit `-Wconversion`) ohne Warnung. **Ergebnis beide Compiler: 321 Prüfungen bestanden, 0 Fehler, 0 Sanitizer-Meldungen.**
+    - gültige Pakete aller Header (Server-Größe, variable mit Nutzdaten) → neu und alt identische Handler-Aufrufe, Kontrollpaket intakt, 0 Meldungen;
+    - `length` = `minSize` − 1 (98 Header mit `minSize` ≥ 5) → neu 98/98 verworfen + 1 Meldung, Kontrollpaket intakt, Handler nicht aufgerufen; **alt** Kontrollpaket nur 1/98 intakt, Handler 90/98 mit fremden Daten aufgerufen; `length` 3 wie bisher Beenden;
+    - zu viel lesen (NPC-Liste `count` 5 bei 2 Elementen, 31 Folgepakete) → neu 31/31 Folgepakete verarbeitet, 1 Meldung; **alt** 0/31 (als NPC-Daten gelesen);
+    - zu wenig lesen (Gilde `WAR_SCORE` 21 Byte, Client liest 17; Duell `length` 10) → neu Rest verworfen, 1 Meldung, Kontrollpaket intakt; **alt** Kontrollpaket verloren;
+    - geteilte Ankunft (alle Header byteweise) → bis zum letzten Byte nichts verbraucht, dann genau 1 Aufruf; 103 Pakete + 103 Kontrollpakete direkt hintereinander → Reihenfolge korrekt, 0 Meldungen;
+    - Trennen im Handler → nichts übersprungen, Grenze aufgehoben, folgende Verbindung normal; `KEY_COMPLETE` mit 3 überzähligen Byte → neu Folgepaket nach Aktivierung korrekt entschlüsselt, **alt** unlesbar; `exitPhase` unverändert; `RunFramed` (geteilt/gültig/zu kurz/Rahmen < 4/zu lang).
+  - Nicht möglich: Laufzeittest im echten Client (Windows, `[A-01]`).
+- **Offene Punkte / Folgeeinträge:**
+  - neu `[2d-c5]` (Server sendet Gilden-`WAR_SCORE` mit `sizeof(long)` = 8 statt 4 Byte – bisher Gleichlauf zerstört, jetzt verworfen + gemeldet; **Server-Gegenstück nötig**);
+  - neu `[2b-15]` (`CServerStateChecker` liest die Kanalliste ohne Längen-/Vollständigkeitsprüfung, NIEDRIG);
+  - `MARK_IDXLIST`/`MARK_BLOCK` ohne Lesegrenze (Protokoll: `length` = Kopf); der Block-Inhalt ist über `compSize`/`lzo1x_decompress_safe` begrenzt (`GuildMarkDownloader.cpp` Z. 365 ff.) – Änderung nur zusammen mit dem Server sinnvoll, kein eigener Eintrag;
+  - `GC::MARK_DIFF_DATA` (Downloader) verbrauchte nichts und hätte die Verbindung blockiert; jetzt verworfen + gemeldet – der Server sendet den Header nicht (grep ohne Treffer);
+  - weiterhin offen aus Punkt 3: `[2a-14]`, `[2d-c4]`.
