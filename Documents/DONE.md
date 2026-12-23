@@ -258,3 +258,11 @@
 - **Commits:** `cl@97ca190` [1c-14], `src@97851a8` [1b-13], `src@01666ed` + `cl@3c23f90` [1b-11], `src@1477cf6` [1b-12], `src@1cc65fd` [1d-05], `src@f4471b3` [1d-06]
 - **Ergebnis:** 5 Py2-Skripte, toter Exception-Sender, 40 ungenutzte C++-Funktionen, 103 ungenutzte Python-Bindings, 221 ungenutzte Konstanten entfernt (rund 2.000 Zeilen, ausschließlich Löschungen). Alle offenen Punkte aus Schritt 1 erledigt.
 - **Verifikation:** Fundstellen je Name per Volltextsuche (Code und alle Skripte); dynamische Zugriffe (`getattr`, Aliase, `__import__`, `dir`/`vars`) ausgeschlossen; Rumpfgrenzen per Klammerzählung, Diffs nur mit Löschungen; Gegenprobe Skriptaufrufe ↔ Bindings; Windows-CI `48963120132` und `48964022069` ohne Fehler, keine neue Warnung.
+
+## Einzelauftrag — Audit Client (Quelltext + Daten), 23.12.2026
+
+- **Auftrag (Projektinhaber):** „prüfe nochmals den Client auf den aktuellen stand inkl seiner source. Welche dinge müssen ggf noch angepasst werden oder können verbessert werden?" – reiner Prüfbericht.
+- **Modell:** Claude Opus 5.5 · **Branch-Prüfung:** beide Client-Repos auf `ki`; `main` unverändert (cl-src `1fa22c8`, cl `565a4a0`, lokal und auf `origin`); Server-Repos nur gelesen. Kein Code, keine Assets, keine Konfiguration geändert.
+- **Ergebnis:** `Documents/audit_client_2026-12.md` (in beiden Client-Repos). Ampel GELB: Build grün (CI `48964022069`, 2 fremde Warnungen), 183/183 Paket-Header identisch mit dem Server, keine Inkompatibilität durch die Server-Schritte 1a–5c/F-12/`[2d-12]`/`[2d-16]`/`[2d-17]`; offen u. a. Laufzeittest des `ki`-Clients, drei kleine Python-Korrekturen, Längenprüfungen im Paketempfang, Server-Authentisierung im Schlüsseltausch, stb-Update.
+- **Neue TODO-Einträge (markiert „Audit 23.12.2026"):** `[1b-14]`, `[1b-15]`, `[2a-13]`, `[2b-10]`–`[2b-13]`, `[2c-07]`, `[2c-08]`, `[2d-c1]`–`[2d-c3]`, `[3a-09]`, `[3b-10]`, `[3b-11]`, `[A-01]`–`[A-04]`; Vermerke an `[2b-09]`, `[2d-16]`, `[3b-09]`, `[3c-04]`.
+- **Verifikation:** Header-Vergleich, Slash-Befehle gegen `cmd_info`/`CMD`, Locale-Schlüssel aller 17 Sprachen, Python-Kompilierung (170 Dateien, 0 Fehler/Warnungen), pyflakes, CI-Log ausgewertet, Upstream-Versionen per `git ls-remote`/Upstream-Datei. Werkzeuge nur in der Arbeitsumgebung (`/tmp/claudit`).
