@@ -679,3 +679,28 @@ Format nach den ersten Bytes (`Check` Z. 551), für alle **64 × 128**, **≤ 64
 ### Offene Punkte
 - ⚑ **Projektinhaber – Test unter Windows:** Pack `root` neu bauen (`uiuploadmark.py`); im Dialog „Gildenfahne anmelden“ erscheinen `upload/*.png`/`*.tga`; je ein transparentes PNG (RGBA) und TGA (32 Bit, auch RLE) mit 64 × 128 hochladen; Fahne (Gildengebäude „Gildensymbol“, Rasse 14200) bei einem zweiten Client prüfen: transparente Bereiche durchsichtig, Kante hart, kein schwarzes Rechteck; JPEG-Symbol einer anderen Gilde weiter normal; `syserr.txt` ohne „guild symbol is not a decodable …“. Falls trotz Alpha ein Rechteck erscheint: Rückmeldung (dann greift ein anderer Render-Pfad).
 - Neu `[2d-c7]` (NIEDRIG): Deflate-Ausgabe beim Laden von Symbol-PNGs nicht begrenzt (s. o.).
+
+## Feature `[2a-21]` — Grundbonus-/Event-Symbol (Client-Teil)
+
+- **Zeit / Modell:** 24.12.2026, ca. 15:40–17:30 (Europe/Berlin) · Claude Opus 5.5 (Unteragent)
+- **Auftrag (Projektinhaber, 24.12.2026):** „2a-21 Die Items soll es nicht im Shop geben, diese Werte sollen standardmäßig 50% erhöht sein und in der Taskbsr oben links angezeigt werden. Dafür soll es 1 Icon geben und beim hover über dieses Icon soll in Listenform aufgeführt sein, was betroffen ist (Yang, EXP, Drop)“; „Addieren, Events sollen gesondert angezeigt werden“. Hauptteil, Formeln und Messungen: `srv:Documents/DONE.md` „Feature `[2a-21]`“.
+- **Branch-Prüfung:** nur `ki`; `main` unverändert (cl-src `1fa22c8`, cl `565a4a0`, srv-src `ff37302`, srv `baece27`, lokal und `origin`).
+- **Commits:** `cl@7c43d255` (Python + Sprachdateien, 19 Dateien, +492); Server `srv-src@239b2a8`, `srv@706dda4`. **`m2dev-client-src`: kein Code** (Anzeige über den vorhandenen Server-Befehl-Weg).
+
+### Umsetzung
+- **Daten:** Server-Befehl `BonusInfo <exp> <gold> <drop> <events>` über das Chat-Paket (`CHAT_TYPE_COMMAND`), gesendet bei Entergame, priv-Änderung und Änderung der Raten-Event-Flags. Kein neues Paket, keine Änderung an `PacketReadLimit`/Längentabelle; Text ≤ 300 Zeichen (Chat-Puffer 1.024, Kürzung seit `[2a-13]`).
+- **`cl:assets/root/game.py`** Z. 1930 (Eintrag in `__ServerCommand_Build`), Z. 1941 `__BonusInfo`: Grundwerte als Zahl (sonst `TraceError`, nichts geändert), höchstens 16 Event-Einträge `rate:quelle:wert:restsekunden`, fehlerhafte/Wert 0 verworfen, Ende = `app.GetGlobalTimeStamp()` + Restsekunden.
+- **`cl:assets/root/uiaffectshower.py`** Z. 78–224 `BonusInfoImage` (Tooltip wie `LovePointImage`), Z. 1077 `AffectShower.SetBonusInfo`, Z. 1200–1216 Anordnung **ganz links** (vor Liebes-/Pferd-/Affekt-Symbolen; `AffectShower` bei (10, 10)), Z. 1232 sekündliche Restzeit beim Überfahren, Sprachwechsel über `RefreshLocale`.
+- **Symbole** (vorhandene Bilder, Maßstab 0,7 wie die übrigen Affekte): Grundbonus `d:/ymir work/ui/skill/common/affect/exp_bonus_p_on.sub` (goldene Flamme aus `SkillCommon.dds`, bisher nur PC-Bang-EXP), Events `…/affect/critical.sub` (rot-goldener Stern; sonst nur der nicht verkaufte Mall-Krit-Punkt). Kein neues Bild.
+- **Tooltip:** Grundbonus „Server-Bonus (dauerhaft)“ + „Yang +50 %“, „EXP +50 %“, „Drop +50 %“. Event-Symbol nur bei laufendem Event: je Event „Quelle: Rate ±n %“ (Quellen Event (alle Reiche) / Reichsbonus / Gildenbonus / Persönlicher Bonus / Server-Event; Raten zusätzlich Yang-Menge, Yang-Explosion), bei bekanntem Ende „noch …“, darunter „Gesamt mit Server-Bonus“ (Summe wie auf dem Server; Event-Flag 0 → −100 %). Der Reichsbonus (`/priv_empire`) ist ein Event.
+- **Texte:** 15 Schlüssel `BONUS_*` am Ende aller 17 `cl:assets/locale/locale/<xx>/locale_game.txt` (de deutsch, übrige englisch); fehlt ein Schlüssel (alte Sprachdatei), englischer Ersatztext im Code.
+
+### Verifikation
+- `py_compile` beider Dateien; `pyflakes`: keine neue Meldung (`uiaffectshower.py` 3 → 0, `game.py` 13 → 13, keine undefinierten Namen).
+- Host-Testgerüst `/tmp/r21/harness_py.py` (nicht im Repo): echtes `uiaffectshower.py` und `__BonusInfo` aus `game.py` mit Ersatzmodulen für `ui`/`app`/`uiToolTip`/`chr`/`player`, echte `locale_game.txt` en und de: Symbole/Positionen (Grundbonus x = 0, Event x = 25), Tooltip-Zeilen, Restzeit nach 30 min, Summen (+100 % bei Grundbonus + Reichsbonus), Abschaltung (Flag 0), Ausblenden ohne Event bzw. ohne Grundbonus, fehlerhafte Einträge verworfen.
+- Gegenprobe mit dem echten Server (`srv`-DONE): empfangene `BonusInfo`-Zeilen bei Login, `/priv_empire`, `/eventflag mob_*`.
+- **Client-CI `51621079688`** (Stand `ki@2538491`, ohne Code-Änderung in `cl-src`) **grün**; nur die 2 Fremdwarnungen (`C4005 WIN32_LEAN_AND_MEAN` FreeType, `LNK4075`), 0 Fehler. Python-Dateien werden im CI nicht geprüft (Packs baut der Projektinhaber).
+- Nicht möglich: Sichttest im echten Client (Windows, `[A-01]`).
+
+### Offene Punkte
+- ⚑ **Projektinhaber – Test unter Windows:** Packs `root` und `locale` neu bauen (`python pack.py --all`), Server mit `[2a-21]`; Prüfschritte (Flamme oben links, Tooltip, `/priv_empire 0 4 50 1` → Stern mit Restzeit, `/eventflag mob_exp 150`, Entfernen → Stern weg, Kartenwechsel, Sprachwechsel, `syserr.txt` ohne `BonusInfo`): `srv:Documents/DONE.md` „Feature `[2a-21]`“ → Offene Punkte.

@@ -3,6 +3,7 @@
 > Dieses Dokument liegt inhaltsgleich in **beiden** Repositories unter `Documents/STRUKTUR.md` (Branch `ki`).
 > Zugehörig: `Documents/WORKFLOW.md` (Arbeitsanweisung), `Documents/TODO.md` (Fundstellen je Unterschritt, IDs wie `[4a-01]`), `Documents/DONE.md` (Protokoll).
 > Stand der Analyse: 11.12.2026, Basis `main` = `m2dev-client-src@1fa22c8` / `m2dev-client@565a4a0`.
+> Ergänzt 24.12.2026 (`[2a-21]`): Server-Befehle und Bonus-Anzeige → Kap. 4.4.
 > Änderungen am Code werden hier nachgezogen (zuletzt: Schritt 2a, `m2dev-client-src@2750905`; davor Schritt 1d `@113672c`/`@669ebfb`; davor 1c-Nachtrag `@f278c59`/`@d16d0d6`; davor Schritt 1b `@7cda687`; davor Schritt 1a `@1dfcf81`, Discord-RPC entfernt `@9cba0f6`). Details je Änderung: `Documents/DONE.md`.
 
 ---
@@ -240,6 +241,7 @@ Bemerkenswert: Die **3D-Szene wird aus Python heraus angestoßen** (`game.py: On
 - Fenster-Hierarchie lebt in C++ (`EterPythonLib/PythonWindow*`), Logik und Layout in Python (`ui.py` kapselt `wndMgr`, Layouts in `uiscript/*.py` und `locale/<xx>/ui/`).
 - Skript-Lookup: Dateinamen werden beim Packen **klein geschrieben**, `CPackManager::NormalizePath` macht Lookups ebenfalls klein → `import localeInfo` findet `localeinfo.py`.
 - `.py`-Dateien liegen im Pack verschlüsselt; `system.py` dekodiert Text (Encoding-Erkennung via `coding:`-Kommentar) und führt ihn mit `exec(compile(...))` aus.
+- **Server-Befehle** (`CHAT_TYPE_COMMAND`): `CPythonNetworkStream::ServerCommand` (`src/UserInterface/PythonNetworkStreamCommand.cpp`) gibt die Zeile an `game.py` `BINARY_ServerCommand_Run` → `stringCommander.Analyzer` (Tabelle `__ServerCommand_Build`); unbekannte Befehle landen als `Unknown Server Command` in `syserr.txt`. Seit `[2a-21]`: `BonusInfo <exp> <gold> <drop> <events>` → `uiaffectshower.AffectShower.SetBonusInfo` (Grundbonus- und Event-Symbol ganz links in der Affekt-Leiste, Format in `srv:Documents/STRUKTUR.md` Kap. 4.10).
 
 ### 4.5 Asset-/Resource-Laden
 
