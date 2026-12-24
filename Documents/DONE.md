@@ -608,3 +608,26 @@ Stand 24.12.2026, Nachtlauf. Commits: `cl@8bda1e5` (Python), `src@474f78e` (`[2b
 - **Client-CI `51492645765`** (Commit `06a164a`, alle C++-Änderungen) **grün**; Warnungen wie vorher nur die 2 fremden (`C4005 WIN32_LEAN_AND_MEAN` FreeType `ftsystem.c` Z. 29, `LNK4075`), **keine in eigenem Code**, 0 Fehler.
 - `main` unverändert: `m2dev-client-src` `1fa22c8`, `m2dev-client` `565a4a0`; Server-Repos nur gelesen.
 - Nicht möglich: Laufzeittest (Windows). **Beim ersten Start prüfen (`[A-01]`):** Pack-Archive `root` und `uiscript` neu bauen (Python-Änderungen); Flüsterfenster öffnen (mit Ziel, ohne Ziel/Namenseingabe, an GM) – keine `BindObject`-Fehler, Knöpfe Senden/Minimieren/Schließen/OK an gewohnter Stelle; Spiel betreten/verlassen (Interface ohne `dlgPointReset`); Login mit falschem Passwort → Meldung erscheint, Passwortfeld fokussiert, zweiter Versuch mit richtigem Passwort klappt; serverseitig verschwindet die Auth-Verbindung sofort (nicht erst nach 60 s); Gildenflaggen/-zeichen werden weiter angezeigt (Textur-Ladekette unverändert). Konsole (nur Debug-Build): `ReloadDevel` ohne `NameError`.
+
+## Audit `[A-02]`–`[A-04]` — Versionierung, CI/Packen, STRUKTUR
+
+### `[A-02]` Versionierung (`src@3764138`)
+- `src/UserInterface/CMakeLists.txt` + neu `BuildInfo.h.in`: Build-Nummer (`-DM2_CLIENT_BUILD`, sonst `GITHUB_RUN_NUMBER`, sonst 0) und Kurz-Commit (`git rev-parse`, sonst `local`) werden bei der CMake-Konfiguration festgehalten. `Version.h` nutzt sie für `FILEVERSION` (4. Feld = Build mod 65536) und `FileVersion` (`1.0.28249.<Build> (<Commit>)`).
+- `CG::CLIENT_VERSION` (`PythonNetworkStreamPhaseGame.cpp`): Text `1215955205-<Build>-<Commit>`; Paketstruktur unverändert (`char timestamp[33]`, `static_assert`).
+- **Abweichung vom Vorschlag `ki-<Lauf>-<sha>`:** Der Server vergleicht `atoi(Text)` mit `1215955205` (`g_bCheckClientVersion = true`; `input_login.cpp` Z. 574 ff., `input_main.cpp` Z. 3247 ff., `config.cpp` `CheckClientVersion`) und trennt bei Abweichung. Ein Text ohne die führende Zahl hätte jeden Client ausgesperrt. `atoi` liest nur die führenden Ziffern.
+- Lokal gilt der Stand der letzten CMake-Konfiguration (nach neuen Commits `cmake ..` erneut ausführen).
+- Keine Mindestversion im Server (Entscheidung Projektinhaber).
+
+### `[A-03]` CI und Packen (`src@17fdc7b`, `cl@2119ade`)
+- **Fund:** Die CI hat bisher **kein Artefakt** hochgeladen (`cp build/bin/* _output` kopierte nicht die Dateien aus `build/bin/<Konfiguration>/`; Lauf `51492645765`: „No artifacts will be uploaded“, 0 Artefakte). Jetzt wird der Konfigurationsordner kopiert; fehlt das Client-Programm oder das Artefakt, schlägt der Lauf fehl.
+- Artefakt enthält zusätzlich `VERSION.txt` und `SHA256SUMS.txt`.
+- `cl:assets/pack.py`: Rückgabecode 1 bei fehlendem Ordner, PackMaker-Fehler, fehlender `PackMaker.exe` oder Aufruf ohne Argument; `--all` wertet jetzt alle Ergebnisse aus (vorher wurden Ausnahmen im Thread-Pool verschluckt) und nennt die fehlgeschlagenen Ordner.
+- Nicht umgesetzt: Push-Läufe, Releases, pyflakes-/ASan-Job (Optionen im TODO).
+
+### `[A-04]` STRUKTUR
+- `utf8.h` als eigener Projekt-Header, DirectShow aus der Modultabelle, C-Standard (C23), CI-Auslöser, Version, `.py`-Anzahl (169 unter `assets/`).
+
+### Verifikation
+- Client-CI `51494583719` (`17fdc7b`) grün, nur die 2 fremden Warnungen (`C4005` FreeType, `LNK4075`). Log: `Client-Version: 1.0.28249.34 (17fdc7b)`, `CLIENT_VERSION=1215955205-34-17fdc7b`, `FileVersion` der EXE `1.0.28249.34 (17fdc7b)`; `output_win` hochgeladen (48.422.368 Bytes), `SHA256SUMS.txt` mit 7 Dateien im Log. Der Download des Artefakts ist in der Arbeitsumgebung gesperrt (Proxy) – Inhalt nicht lokal nachgeprüft.
+- `pack.py` in einer Kopie unter Linux mit Ersatz-`PackMaker.exe`: Erfolg (einzeln, `--all`) 0; fehlender Ordner, PackMaker-Fehler, `--all` mit Fehler, ohne Argument, ohne PackMaker 1. Nicht unter Windows ausgeführt.
+- `main` unverändert (`1fa22c8` / `565a4a0`), Server-Repos nur gelesen. Laufzeittest (Windows) offen (`[A-01]`): beim Login im Server-Log `VERSION: … 1215955205-<Build>-<Commit>` prüfen, keine Trennung nach 10 s.

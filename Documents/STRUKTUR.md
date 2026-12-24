@@ -67,11 +67,11 @@ m2dev-client-src/
 ├── buildtool/Utils.cmake  GroupSourcesByFolder() – nur VS-Ordnerdarstellung
 │                          (keine eigene .sln/.vcxproj im Repo – Solution wird von CMake in build/ erzeugt;
 │                          alte .sln/.vcproj liegen nur in vendor/-Bibliotheken)
-├── .github/workflows/     CI: Windows-Build (RelWithDebInfo) bei Push auf main, Upload der bin/-Artefakte
+├── .github/workflows/     CI: Windows-Build (Standard RelWithDebInfo), Artefakt output_win mit VERSION.txt + SHA256SUMS.txt
 ├── src/                   Eigener Code (15 statische Libs + 3 Executables)
 ├── extern/
 │   ├── include/           Header für DirectX 9/D3DX9, DirectInput, Granny, SpeedTree, Python 3.14,
-│   │                      WebView2, WIL, stb_image(+write), miniaudio, utf8, argparse, pcg
+│   │                      WebView2, WIL, stb_image(+write), miniaudio, argparse, pcg; utf8.h = eigener Projekt-Header
 │   └── library/           Vorkompilierte Binär-Libs (CMake IMPORTED/INTERFACE-Targets):
 │                          DirectX (d3d9, d3dx9, dinput8, dxguid), Granny (granny2_static),
 │                          Python (python314_static, ~105 MB), SpeedTree (static + static-debug),
@@ -100,7 +100,7 @@ m2dev-client-src/
 | **ScriptLib** | lib | 1k | Python-Einbettung: `CPythonLauncher` (Init, `RunFile` aus Pack, Traceback-Formatierung, Debug-Trace), `PythonUtils.h` mit Py2→Py3-Kompatibilitäts-Shims (`Py_InitModule`, `PyString_AsString` …) |
 | **EterPythonLib** | lib | 12k | UI-Fenstersystem für Python: `CWindowManager`, Fensterklassen, Slot-/Grid-Fenster, Module `grp`, `grpImage`, `grpText`, `wndMgr` |
 | **PythonModules** | lib | 616k (generiert) | Python-Standardbibliothek als *frozen* Bytecode (`M_*.c`, erzeugt mit `Tools/freeze/generate_legacy_frozen.py`) |
-| **UserInterface** | **exe** | 61k | Hauptprogramm `Metin2_<Config>.exe`: `WinMain`, `CPythonApplication` (Hauptschleife), `CPythonNetworkStream` (alle Spielphasen + Paketverarbeitung), Instanzen/Charaktere, Spieler, Items, Skills, Chat, Gilde, Shop, Minimap, Quest, Gildenlogos (Mark-Up/-Download), Webseite (WebView2), Videos (DirectShow) und alle übrigen Python-Module |
+| **UserInterface** | **exe** | 61k | Hauptprogramm `Metin2_<Config>.exe`: `WinMain`, `CPythonApplication` (Hauptschleife), `CPythonNetworkStream` (alle Spielphasen + Paketverarbeitung), Instanzen/Charaktere, Spieler, Items, Skills, Chat, Gilde, Shop, Minimap, Quest, Gildenlogos (Mark-Up/-Download), Webseite (WebView2) und alle übrigen Python-Module |
 | **PackMaker** | **exe** | 0,1k | Erstellt aus einem Ordner eine `.pck` (zstd Level 17, `.py`-Dateien zusätzlich verschlüsselt) |
 | **DumpProto** | **exe** | 3k | Wandelt `item_proto.txt`/`mob_proto.txt` (+ `*_names_XX.txt`) in binäre, LZO-komprimierte Protos je Locale |
 
@@ -116,7 +116,7 @@ m2dev-client-src/
 #### Feature-Schalter
 - Global (CMake): `BUILDING_GRANNY_STATIC`, `GRANNY_THREADED`, `Py_NO_ENABLE_SHARED`, `UNICODE`, `NOMINMAX`, `_DISTRIBUTE` (Release/RelWithDebInfo), `DEBUG` (Debug); Option `ENABLE_ASAN`.
 - Spiel (`src/UserInterface/Locale_inc.h`): `ENABLE_COSTUME_SYSTEM`, `ENABLE_ENERGY_SYSTEM`, `ENABLE_DRAGON_SOUL_SYSTEM`, `ENABLE_NEW_EQUIPMENT_SYSTEM`, `ENABLE_ATLAS_SCALE`. (`ENABLE_DISCORD_RPC` samt Modul `Discord` wurde entfernt.)
-- Version: `src/UserInterface/Version.h` → `1.0.28249.1`.
+- Version: `src/UserInterface/Version.h` + erzeugte `BuildInfo.h` (`[A-02]`) → `1.0.28249.<Build> (<Commit>)`; Build = CI-Laufnummer, lokal 0 bzw. `-DM2_CLIENT_BUILD=<n>`, Stand der letzten CMake-Konfiguration. `CG::CLIENT_VERSION` sendet `1215955205-<Build>-<Commit>`; die führende Zahl prüft der Server (`srv-src:src/game/input_login.cpp`, `input_main.cpp`, `config.cpp`).
 
 ### 2.2 `m2dev-client`
 
@@ -158,7 +158,7 @@ m2dev-client/
 | `serverinfo.py` | Server-Namen, IP, Ports (11000 Auth, 11011–11041 Kanäle) |
 | `localeinfo.py`, `uiscriptlocale.py` | Laden der Sprachtexte aus `locale/<xx>/locale_*.txt` |
 
-**Asset-Formate (Anzahl Dateien):** `.gr2` Granny-Modell/-Animation (9.166) · `.dds`/`.tga`/`.jpg` Texturen (≈12.100) · `.msa` Motion-Daten (6.393) · `.msm` Motion-Sets (2.884) · `.mss` Sound-Skripte (3.637) · `.mse`/`.msf` Effekte · `.raw`/`.atr`/`.wtr`/`.mdatr` Karten-Daten · `.spt` SpeedTree · `.prb`/`.prd`/`.prt`/`.pre` Property-Objekte · `.wav` (1.601) · `.py` (177).
+**Asset-Formate (Anzahl Dateien):** `.gr2` Granny-Modell/-Animation (9.166) · `.dds`/`.tga`/`.jpg` Texturen (≈12.100) · `.msa` Motion-Daten (6.393) · `.msm` Motion-Sets (2.884) · `.mss` Sound-Skripte (3.637) · `.mse`/`.msf` Effekte · `.raw`/`.atr`/`.wtr`/`.mdatr` Karten-Daten · `.spt` SpeedTree · `.prb`/`.prd`/`.prt`/`.pre` Property-Objekte · `.wav` (1.601) · `.py` (169 unter `assets/`, Stand 24.12.2026).
 
 ---
 
@@ -169,8 +169,7 @@ m2dev-client/
 | Plattform | **Nur Windows, x64** | Alle `.lib` und `Metin2.exe` sind PE x86-64 |
 | Build-System | CMake ≥ 3.19, Konfigurationen `Debug`, `RelWithDebInfo`, `Release` | `CMakeLists.txt` |
 | Compiler/Toolset | MSVC, Platform Toolset **v143** (VS 2022) oder **v145** (VS 2026); Windows-10-SDK empfohlen | README |
-| C++-Standard | **C++23** (`CMAKE_CXX_STANDARD 23`, seit `src@a3b54c2`; vorher C++20), C: **C23** (`CMAKE_C_STANDARD 23` → MSVC `/std:clatest`, seit `src@07006e6`) | `CMakeLists.txt` |
-| C-Standard | README nennt C17 – in CMake **nicht** gesetzt (s. Kap. 5) | README / `CMakeLists.txt` |
+| C++-Standard | **C++23** (`CMAKE_CXX_STANDARD 23`, seit `src@a3b54c2`; vorher C++20), C: **C23** (`CMAKE_C_STANDARD 23` → MSVC `/std:clatest`, seit `src@07006e6`; das README nennt noch C17) | `CMakeLists.txt` |
 | Laufzeit | Statische CRT (`/MT`, `/MTd`), `/MP`, `/utf-8`, PDB auch im Release | `CMakeLists.txt` |
 | Rechte | Manifest `requireAdministrator` | `src/UserInterface/CMakeLists.txt` |
 | Python | **3.14.11**, statisch gelinkt (2 Teil-Libs wegen GitHub-Grenze 100 MiB, gebaut per CI-Job `target=python-static`), Stdlib frozen (Generator `tools/python/regen_frozen_stdlib.py`) | `extern/include/python/patchlevel.h`, `python314_static.lib` + `python314_static_2.lib` |
@@ -186,7 +185,7 @@ m2dev-client/
 | Bilder | stb_image **2.34** / stb_image_write **1.19** (seit Audit-Punkt 5, `[3b-09]`, `nothings/stb` `21866938dc82`, gleich im Server), DDSTextureLoader9 | `extern/include`, `EterImageLib` |
 | Web | **WebView2** (statischer Loader) + WIL v1.0.260126.7 | `PythonApplicationWebPage.cpp` |
 | Video | ~~DirectShow / DirectDraw (`MovieMan.cpp`)~~ – **entfernt in [3b-03]** (`src@b2742b0`, war ungenutzt) | – |
-| Sonstiges | utf8-cpp, argparse (PackMaker), PCG-Random | `extern/include` |
+| Sonstiges | eigener UTF-8/BiDi-Header `utf8.h` (keine utf8-cpp-Kopie), argparse (PackMaker), PCG-Random | `extern/include` |
 | Systembibliotheken | `ws2_32`, `version`, `Dbghelp`, `pathcch`, `bcrypt` | `UserInterface/CMakeLists.txt`, `extern/library/Python` |
 | Werkzeuge Client-Repo | Python 3 auf dem Build-Rechner für `pack.py` | `assets/pack.py` |
 
@@ -313,11 +312,11 @@ Anfrage (Modell, Textur, Sound …)
 
 ### 5.4 Build-/Doku-Unstimmigkeiten
 
-- README nennt **C17** als C-Standard „wie in CMakeLists definiert“ – `CMAKE_C_STANDARD` ist nicht gesetzt.
+- README nennt **C17** als C-Standard „wie in CMakeLists definiert“ – tatsächlich steht dort `CMAKE_C_STANDARD 23`.
 - README erwähnt die Konfiguration **MinSizeRel**, `CMAKE_CONFIGURATION_TYPES` enthält sie nicht.
 - Für **Python** und **Granny** gibt es nur eine (Release-)Lib, während der Debug-Build `/MTd` nutzt – mögliche CRT-Mismatch-Warnungen/-Fehler im Debug-Build (zu prüfen).
 - `python314_static.lib` (~105 MB) und weitere Binär-Libs liegen direkt in Git (kein LFS, `.gitattributes` leer).
-- CI (`.github/workflows/main.yml`) baut nur bei Push auf `main` – Änderungen auf `ki` werden nicht automatisch gebaut.
+- CI (`.github/workflows/main.yml`): Auslöser `push` (`main`, `ki`) und `workflow_dispatch` sind eingetragen, die Actions-API verzeichnet aber keinen einzigen `push`-Lauf (Stand 24.12.2026, Ursache nicht geklärt) – gebaut wird per manuellem Start.
 - Viele koreanische Kommentare (CP949/EUC-KR) erscheinen in UTF-8-Editoren als Zeichensalat; `/utf-8` ist gesetzt, `/wd4828` unterdrückt die Warnung dazu.
 
 ### 5.5 Kennzahlen
