@@ -827,3 +827,18 @@ USE_ITEM_FAILURE_PRIVATE_SHOP	Du kannst keine Gegenstände verwenden, solange du
 ITEM_GET	Erhalten: %s	SA
 ITEM_GET_FROM_PARTY	Erhalten: %s von %s	SAA
 ITEM_DELIVER_TO_PARTY	Geliefert: %s an %s	SAA
+BONUS_PCT	%+d %%	SA
+BONUS_BASE_TITLE	Server-Bonus (dauerhaft)
+BONUS_EVENT_TITLE	Laufende Events
+BONUS_TOTAL_TITLE	Gesamt mit Server-Bonus
+BONUS_RATE_EXP	EXP %s	SA
+BONUS_RATE_GOLD	Yang %s	SA
+BONUS_RATE_DROP	Drop %s	SA
+BONUS_RATE_GOLDAMT	Yang-Menge %s	SA
+BONUS_RATE_GOLD10	Yang-Explosion %s	SA
+BONUS_SRC_ALL	Event (alle Reiche)
+BONUS_SRC_EMPIRE	Reichsbonus
+BONUS_SRC_GUILD	Gildenbonus
+BONUS_SRC_CHAR	Persönlicher Bonus
+BONUS_SRC_FLAG	Server-Event
+BONUS_REMAIN	noch %s	SA

@@ -75,6 +75,155 @@ class LovePointImage(ui.ExpandedImageBox):
 # END_OF_WEDDING
 
 
+# [2a-21] Grundbonus (Yang/EXP/Drop) und laufende Events: je ein Symbol oben links mit Tooltip-Liste.
+# Daten vom Server per Befehl "BonusInfo <exp> <gold> <drop> <events>" (siehe game.py).
+def _BonusText(name, default, arg):
+	f = getattr(localeInfo, name, None)
+	try:
+		if callable(f):
+			return f(arg)
+		if f:
+			return f % arg
+	except (TypeError, ValueError):
+		pass
+	return default % arg
+
+def _BonusName(name, default):
+	f = getattr(localeInfo, name, None)
+	if f and not callable(f):
+		return f
+	return default
+
+def _BonusPct(value):
+	return _BonusText("BONUS_PCT", "%+d%%", int(value))
+
+# Reihenfolge und Texte der Raten (Schluessel aus dem Server-Befehl)
+BONUS_RATE_LIST = (
+	("exp", "BONUS_RATE_EXP", "EXP %s"),
+	("gold", "BONUS_RATE_GOLD", "Yang %s"),
+	("drop", "BONUS_RATE_DROP", "Drop %s"),
+	("goldamt", "BONUS_RATE_GOLDAMT", "Yang amount %s"),
+	("gold10", "BONUS_RATE_GOLD10", "Yang explosion %s"),
+)
+BONUS_RATE_DICT = dict((key, (attr, default)) for key, attr, default in BONUS_RATE_LIST)
+
+BONUS_SOURCE_DICT = {
+	"all" : ("BONUS_SRC_ALL", "Event (all empires)"),
+	"empire" : ("BONUS_SRC_EMPIRE", "Empire bonus"),
+	"guild" : ("BONUS_SRC_GUILD", "Guild bonus"),
+	"char" : ("BONUS_SRC_CHAR", "Personal bonus"),
+	"flag" : ("BONUS_SRC_FLAG", "Server event"),
+}
+
+def _BonusRateLine(rate, value):
+	attr, default = BONUS_RATE_DICT.get(rate, ("", rate + " %s"))
+	return _BonusText(attr, default, _BonusPct(value))
+
+class BonusInfoImage(ui.ExpandedImageBox):
+
+	BASE_IMAGE = "d:/ymir work/ui/skill/common/affect/exp_bonus_p_on.sub"
+	EVENT_IMAGE = "d:/ymir work/ui/skill/common/affect/critical.sub"
+
+	def __init__(self, isEvent):
+		ui.ExpandedImageBox.__init__(self)
+
+		self.isEvent = isEvent
+		self.baseValues = (0, 0, 0)
+		self.events = []
+		self.isHover = False
+		self.lastToolTipUpdate = 0
+
+		self.toolTip = uiToolTip.ToolTip(200)
+		self.toolTip.HideToolTip()
+
+		try:
+			self.LoadImage(self.EVENT_IMAGE if isEvent else self.BASE_IMAGE)
+		except:
+			dbg.TraceError("BonusInfoImage - LoadError")
+
+		self.SetScale(0.7, 0.7)
+
+	def __del__(self):
+		ui.ExpandedImageBox.__del__(self)
+
+	def SetBonusInfo(self, baseValues, events):
+		self.baseValues = baseValues
+		self.events = events
+		self.RefreshToolTip()
+
+	def RefreshToolTip(self):
+		self.toolTip.ClearToolTip()
+
+		if self.isEvent:
+			self.__BuildEventToolTip()
+		else:
+			self.__BuildBaseToolTip()
+
+		self.toolTip.ResizeToolTip()
+
+	def __BuildBaseToolTip(self):
+		self.toolTip.SetTitle(_BonusName("BONUS_BASE_TITLE", "Server bonus (permanent)"))
+		for (rate, value) in zip(("gold", "exp", "drop"), (self.baseValues[1], self.baseValues[0], self.baseValues[2])):
+			if value:
+				self.toolTip.AppendTextLine(_BonusRateLine(rate, value), self.toolTip.POSITIVE_COLOR)
+
+	def __BuildEventToolTip(self):
+		self.toolTip.SetTitle(_BonusName("BONUS_EVENT_TITLE", "Active events"))
+		now = app.GetGlobalTimeStamp()
+
+		for (rate, source, value, endTime) in self.events:
+			attr, default = BONUS_SOURCE_DICT.get(source, ("", source))
+			text = "%s: %s" % (_BonusName(attr, default), _BonusRateLine(rate, value))
+			color = self.toolTip.POSITIVE_COLOR if value > 0 else self.toolTip.NEGATIVE_COLOR
+			self.toolTip.AppendTextLine(text, color)
+			if endTime > 0:
+				remain = max(0, endTime - now)
+				self.toolTip.AppendTextLine(_BonusText("BONUS_REMAIN", "remaining: %s", localeInfo.SecondToDHM(remain)))
+
+		# Summe je Rate: Grundbonus + Events (addiert, wie auf dem Server)
+		totals = {"exp" : self.baseValues[0], "gold" : self.baseValues[1], "drop" : self.baseValues[2]}
+		hasEvent = {}
+		disabled = {}
+		for (rate, source, value, endTime) in self.events:
+			if rate in totals:
+				totals[rate] += value
+				hasEvent[rate] = True
+				# Event-Flag 0 (-100 %) schaltet die Rate auf dem Server ganz ab
+				if source == "flag" and value <= -100:
+					disabled[rate] = True
+		for rate in disabled:
+			totals[rate] = -100
+		for rate in totals:
+			totals[rate] = max(-100, totals[rate])
+
+		if hasEvent:
+			self.toolTip.AppendSpace(5)
+			self.toolTip.AppendTextLine(_BonusName("BONUS_TOTAL_TITLE", "Total incl. server bonus"), self.toolTip.TITLE_COLOR)
+			for rate in ("gold", "exp", "drop"):
+				if rate in hasEvent:
+					self.toolTip.AppendTextLine(_BonusRateLine(rate, totals[rate]))
+
+	def OnMouseOverIn(self):
+		self.isHover = True
+		self.RefreshToolTip()
+		self.toolTip.ShowToolTip()
+
+	def OnMouseOverOut(self):
+		self.isHover = False
+		self.toolTip.HideToolTip()
+
+	def UpdateBonusToolTip(self):
+		# Restzeit im offenen Tooltip einmal je Sekunde aktualisieren (aus AffectShower.OnUpdate)
+		if not self.isHover or not self.isEvent:
+			return
+		now = app.GetGlobalTimeStamp()
+		if now != self.lastToolTipUpdate:
+			self.lastToolTipUpdate = now
+			self.RefreshToolTip()
+			self.toolTip.ShowToolTip()
+# END_OF_2a-21
+
+
 class HorseImage(ui.ExpandedImageBox):
 
 	FILE_PATH = "d:/ymir work/ui/pattern/HorseState/"
@@ -689,6 +838,7 @@ class AffectShower(ui.Window):
 			inst.RefreshLocale()
 
 	def RefreshLocale(self):
+		self.__RefreshBonusLocale()	# [2a-21]
 		for affect, image in list(self.affectImageDict.items()):
 			if affect not in self.AFFECT_DATA_DICT:
 				continue
@@ -715,6 +865,9 @@ class AffectShower(ui.Window):
 		self.lovePointImage = None
 		self.autoPotionImageHP = AutoPotionImage()
 		self.autoPotionImageSP = AutoPotionImage()
+		# [2a-21] Grundbonus- und Event-Symbol (oben links, vor allen anderen)
+		self.baseBonusImage = None
+		self.eventBonusImage = None
 		# MR-16: Classic affect duration countdown
 		self.pendingClassicDurations = {}
 		# MR-16: -- END OF -- Classic affect duration countdown
@@ -919,6 +1072,44 @@ class AffectShower(ui.Window):
 		self.__ArrangeImageList()
 		# MR-17: -- END OF -- Fix icons not re-arranging after horse state changes
 
+	# [2a-21] Server-Befehl "BonusInfo": Grundbonus in Prozent und Liste der Events
+	# (rate, quelle, wert, endTime) mit endTime = 0 ohne bekanntes Ende.
+	def SetBonusInfo(self, baseValues, events):
+		if any(baseValues):
+			if not self.baseBonusImage:
+				image = BonusInfoImage(False)
+				image.SetParent(self)
+				image.Show()
+				self.baseBonusImage = image
+			self.baseBonusImage.SetBonusInfo(baseValues, events)
+		else:
+			self.__HideBonusImage(self.baseBonusImage)
+			self.baseBonusImage = None
+
+		if events:
+			if not self.eventBonusImage:
+				image = BonusInfoImage(True)
+				image.SetParent(self)
+				image.Show()
+				self.eventBonusImage = image
+			self.eventBonusImage.SetBonusInfo(baseValues, events)
+		else:
+			self.__HideBonusImage(self.eventBonusImage)
+			self.eventBonusImage = None
+
+		self.__ArrangeImageList()
+
+	def __HideBonusImage(self, image):
+		if image:
+			image.OnMouseOverOut()
+			image.Hide()
+
+	def __RefreshBonusLocale(self):
+		for image in (self.baseBonusImage, self.eventBonusImage):
+			if image:
+				image.RefreshToolTip()
+	# END_OF_2a-21
+
 	def SetPlayTime(self, playTime):
 		self.serverPlayTime = playTime
 		self.clientPlayTime = app.GetTime()
@@ -1006,10 +1197,21 @@ class AffectShower(ui.Window):
 			width+=self.IMAGE_STEP
 		if self.horseImage:
 			width+=self.IMAGE_STEP
+		# [2a-21]
+		if self.baseBonusImage:
+			width+=self.IMAGE_STEP
+		if self.eventBonusImage:
+			width+=self.IMAGE_STEP
 
 		self.SetSize(width, 26)
 
 		xPos = 0
+
+		# [2a-21] Grundbonus und Events ganz links
+		for image in (self.baseBonusImage, self.eventBonusImage):
+			if image:
+				image.SetPosition(xPos, 0)
+				xPos += self.IMAGE_STEP
 
 		if self.lovePointImage:
 			if self.lovePointImage.IsShow():
@@ -1027,6 +1229,10 @@ class AffectShower(ui.Window):
 	# MR-12: Fix realtime countdown auto-start
 	def OnUpdate(self):
 		try:
+			# [2a-21]
+			if self.eventBonusImage:
+				self.eventBonusImage.UpdateBonusToolTip()
+
 			for image in list(self.affectImageDict.values()):
 				if image.GetAffect() == chr.NEW_AFFECT_AUTO_HP_RECOVERY or image.GetAffect() == chr.NEW_AFFECT_AUTO_SP_RECOVERY:
 					image.UpdateAutoPotionDescription()

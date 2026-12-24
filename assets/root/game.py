@@ -1925,6 +1925,9 @@ class GameWindow(ui.ScriptWindow):
 			# PRIVATE_SHOP_PRICE_LIST
 			"MyShopPriceList"		: self.__PrivateShop_PriceList,
 			# END_OF_PRIVATE_SHOP_PRICE_LIST
+
+			# [2a-21] Grundbonus und Events (Symbole oben links)
+			"BonusInfo"				: self.__BonusInfo,
 		}
 
 		self.serverCommander=stringCommander.Analyzer()
@@ -1932,6 +1935,34 @@ class GameWindow(ui.ScriptWindow):
 			self.serverCommander.SAFE_RegisterCallBack(
 				serverCommandItem[0], serverCommandItem[1]
 			)
+
+	# [2a-21] "BonusInfo <exp> <gold> <drop> <events>", events = "-" oder
+	# "<rate>:<quelle>:<wert>:<restsekunden>,..." (siehe Server base_bonus.h)
+	def __BonusInfo(self, expPct, goldPct, dropPct, events):
+		try:
+			baseValues = (max(0, int(expPct)), max(0, int(goldPct)), max(0, int(dropPct)))
+		except ValueError:
+			dbg.TraceError("BonusInfo: invalid base values")
+			return
+
+		now = app.GetGlobalTimeStamp()
+		eventList = []
+		if events != "-":
+			for entry in events.split(",")[:16]:
+				fields = entry.split(":")
+				if len(fields) != 4:
+					continue
+				try:
+					value = int(fields[2])
+					remain = max(0, int(fields[3]))
+				except ValueError:
+					continue
+				if value == 0:
+					continue
+				eventList.append((fields[0], fields[1], value, now + remain if remain > 0 else 0))
+
+		if self.affectShower:
+			self.affectShower.SetBonusInfo(baseValues, eventList)
 
 	def BINARY_ServerCommand_Run(self, line):
 		#dbg.TraceError(line)

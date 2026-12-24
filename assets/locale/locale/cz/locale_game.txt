@@ -829,3 +829,18 @@ USE_ITEM_FAILURE_PRIVATE_SHOP	Pokud jsi otevřel soukromý stánek, nemůžeš p
 ITEM_GET	Získáno: %s	SA
 ITEM_GET_FROM_PARTY	Získáno: %s od %s	SAA
 ITEM_DELIVER_TO_PARTY	Doručeno: %s pro %s	SAA
+BONUS_PCT	%+d%%	SA
+BONUS_BASE_TITLE	Server bonus (permanent)
+BONUS_EVENT_TITLE	Active events
+BONUS_TOTAL_TITLE	Total incl. server bonus
+BONUS_RATE_EXP	EXP %s	SA
+BONUS_RATE_GOLD	Yang %s	SA
+BONUS_RATE_DROP	Drop %s	SA
+BONUS_RATE_GOLDAMT	Yang amount %s	SA
+BONUS_RATE_GOLD10	Yang explosion %s	SA
+BONUS_SRC_ALL	Event (all empires)
+BONUS_SRC_EMPIRE	Empire bonus
+BONUS_SRC_GUILD	Guild bonus
+BONUS_SRC_CHAR	Personal bonus
+BONUS_SRC_FLAG	Server event
+BONUS_REMAIN	remaining: %s	SA
