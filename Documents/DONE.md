@@ -483,3 +483,43 @@
 - neu `[2d-c6]` (NIEDRIG): D3DX-Rückfall in `CreateFromMemoryFile` für `mark/` abschalten; tote `ImageDecoder.*` und Client-`CGuildMarkManager::LoadSymbol/SaveSymbol/UploadSymbol` → Dead-Code-Schritt.
 - Verhaltensänderung für Spieler: Symbole, die keine echten JPEGs sind (z. B. umbenannte PNG), werden jetzt beim Hochladen abgewiesen (`ERROR_LOAD`, bisher angenommen) und vorhandene beim Serverstart verworfen (`syserr` „stored symbol dropped“) – betroffene Gilden müssen neu hochladen (⚑ im Server-TODO).
 - Weiterhin offen: `[2a-14]`, `[2d-c4]`, `[2d-c5]`, `[2b-15]`, Punkt 6/7 der Audit-Liste.
+
+---
+
+## Audit-Punkt 6 — libsodium 1.0.23, FreeType 2.15.0, `NATIVE_LITTLE_ENDIAN`
+
+**Auftrag (Projektinhaber):** Client-Audit-Liste der Reihe nach, Punkt 6 (`[3b-10]` + `[3b-11]`), libsodium gemeinsam mit dem Server.
+
+| Bibliothek | vorher | nachher | Commit |
+|---|---|---|---|
+| libsodium (`vendor/libsodium`) | 1.0.22 | **1.0.23** | `src@22683ed` (Server `srv-src@809be3f`) |
+| FreeType | 2.14.3 (`vendor/freetype-2.14.3`) | **2.15.0** (`vendor/freetype-2.15.0`) | `src@a1c4542` |
+
+### Quellen und Echtheitsprüfung
+- **libsodium 1.0.23:** `github.com/jedisct1/libsodium`, Tag `1.0.23-RELEASE` (Commit `b31e16007ab367999aa20228e6e47bb069dd0693`). Release-Tarball `libsodium-1.0.23.tar.gz` (SHA-256 `7a43b975…7adf4`): Minisign-Signatur gültig (Schlüssel `RWQf6LRCGA9i53mlYecO4IzT51TGPpvWucNSCh1CBM0QTaLn73Y7GFO3`; dieser Schlüssel stammt aus dem Wissensstand des Bearbeiters, nicht aus einem heute abgerufenen Dokument – die Upstream-Seite nennt inzwischen einen Post-Quantum-Schlüssel, dessen Signaturdatei auf dem gesperrten `download.libsodium.org` liegt), `src/` des Tarballs deckt sich mit dem Tag (nur ggf. zusätzliche `Makefile.in`). GPG-Signaturen (Tag, `.sig`) nicht prüfbar (öffentlicher Schlüssel nicht beschaffbar).
+- **FreeType 2.15.0:** offizielles GitLab (`gitlab.freedesktop.org`) und Savannah/SourceForge sind hier gesperrt; bezogen vom GitHub-Spiegel `github.com/freetype/freetype`, Tag `VER-2-15-0` (Commit `37515cf56ba3349656049edbed89ffc6f6466f2d`). Gegenprobe mit unabhängigem Weg: Ubuntu-Quellpaket `freetype_2.15.0+dfsg.orig.tar.xz` (SHA-256 `b4c815e7…14573`, SHA-512 aus `Sources.gz`, dessen Prüfsumme in der mit dem Ubuntu-Archivschlüssel gültig signierten `InRelease` steht) – alle gemeinsamen Dateien **byteweise gleich** mit dem Tag (Unterschiede nur Git-/Autotools-Dateien, Doku und `dlg`). Die GPG-Signatur des Tags selbst war nicht prüfbar (Schlüssel fehlt).
+### Änderungen 1.0.22 → 1.0.23 (ChangeLog und Quell-Diff gelesen)
+- Enthält 1.0.22-stable: AVX-512 für ChaCha20/Salsa20, schnellere Curve25519-/Ed25519-Inversion und `sodium_memcmp`, zusätzliche Schutzmaßnahmen gegen vom Compiler erzeugte bedingte Sprünge, `sodium_misuse()` ruft den Handler nicht mehr unter der Sperre. 1.0.23: ML-DSA-44 und SLH-DSA (neues Verzeichnis `crypto_pqsign`), SHA-256 mit SHA-NI/ARM-SHA. Keine Sicherheitsmeldung genannt.
+- **API/ABI:** nur Ergänzungen (Bibliotheksversion 26.4 → 26.5, statisch gelinkt). `crypto_kx`, `crypto_auth`, `crypto_generichash`, XChaCha20(-Poly1305) unverändert – **keine Wire- und keine Pack-Formatänderung**.
+- Lokale Patches: **keine** (alter Baum = Tag `1.0.22-RELEASE` plus erzeugtes `version.h`), `src/` in beiden Repos unverändert aus dem Tag, Client = Server byteweise.
+
+### `[3b-10]` (`src@f5e6ae3`)
+- `vendor/libsodium/CMakeLists.txt`: `NATIVE_LITTLE_ENDIAN` im Windows-Zweig, wie Upstream-`libsodium.props` und der Server. Nur Leistung, gleiche Ergebnisse.
+
+### libsodium (`src@22683ed`)
+- `src/` neu aus dem Tag; `CMakeLists.txt`: Version 1.0.23 / 26.5, `crypto_pqsign` in der Quellliste. Die SIMD-/SHA-NI-Makros setzt `private/common.h` unter MSVC selbst.
+
+### FreeType (`src@a1c4542`)
+- Baum unverändert aus dem Tag, dazu wie bisher `src/dlg/dlg.c` und `include/dlg/` (aus dem Release-Tarball; unverändert gegenüber dem alten Stand). Lokale Patches: **keine**. `tests/data/` (Testschriften, per `.gitignore` ausgeschlossen) nicht übernommen.
+- Pfade: `CMakeLists.txt` Z. 75, `vendor/CMakeLists.txt` Z. 18.
+- **Änderungen:** CVE-2026-95512 und weitere Fehlerkorrekturen; ISO-Open-Font-Format 5 (`VARC`, > 65536 Glyphen), neuer HVF-Treiber (nur Apple, hier wirkungslos, `hvf.c` wird leer übersetzt), Rasterizer mit Heap für große Glyphen, **ClearType-Verbesserungen im TrueType-Interpreter v40** (Hinting z. B. bei Segoe UI, Calibri, SimSun). **API/ABI:** nur Ergänzungen (cmap-Format 15, Optionen `VARC`/HVF); statisch gelinkt.
+
+### Verifikation
+- **Client-CI `51478024713`** (Commit `a1c4542`) **grün**, 2 Fremdwarnungen wie vorher: `C4005 WIN32_LEAN_AND_MEAN` (`freetype-2.15.0/builds/windows/ftsystem.c` Z. 29 – **bleibt**, Upstream-Datei definiert das Makro weiterhin) und `LNK4075`.
+- Linux (clang 18): neue libsodium über den Client-Wrapper gebaut (Nicht-Windows-Zweig), `EterBase/SecureCipher.cpp` (mit Ersatz für `StdAfx.h`/`Debug.h`) übersetzt; Known-Answer-Ausgaben = Server 1.0.23 = 1.0.22.
+- Server: Laufzeittests und CI `51479527102` grün (Server-DONE).
+- Nicht möglich: Start/Sichtprüfung des Windows-Clients (`[A-01]`).
+
+### Offene Punkte
+- Beim Client-Bau prüfen: Login (Schlüsseltausch), Packs laden, **Schriftbild** (FreeType-Hinting, `GrpFontTexture.cpp` Z. 280 `FT_LOAD_TARGET_LCD`).
+- Weiterhin offen: `[2a-14]`, `[2d-c4]`–`[2d-c6]`, `[2b-15]`, Punkt 7/8 der Audit-Liste.

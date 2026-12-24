@@ -77,7 +77,7 @@ m2dev-client-src/
 │                          Python (python314_static, ~105 MB), SpeedTree (static + static-debug),
 │                          WebView (WebView2LoaderStatic)
 └── vendor/                Im Quelltext mitgebaute Fremd-Libs:
-                           lzo-2.10, zstd-1.6.0, libsodium 1.0.22, freetype-2.14.3, mio (Memory-Mapped-IO),
+                           lzo-2.10, zstd-1.6.0, libsodium 1.0.23, freetype-2.15.0, mio (Memory-Mapped-IO),
                            (DirectXMath in Schritt 1c entfernt)
 ```
 
@@ -179,9 +179,9 @@ m2dev-client/
 | 3D/Animation | **Granny 2.11.8** (RAD Game Tools), statisch, `GRANNY_THREADED` | `extern/include/granny.h` |
 | Vegetation | **SpeedTreeRT 1.6.0** (IDV, 2003) – x64-Neubau der Lib | `extern/include/SpeedTreeRT.h` |
 | Audio | **miniaudio 0.11.26** (Header-only) | `extern/include/miniaudio.h` |
-| Fonts | **FreeType 2.14.3** (ohne HarfBuzz/PNG/zlib/bzip2/Brotli), Windows-Systemschriften (arial, tahoma …) | `vendor/CMakeLists.txt`, `EterLib/FontManager.cpp` |
+| Fonts | **FreeType 2.15.0** (ohne HarfBuzz/PNG/zlib/bzip2/Brotli), Windows-Systemschriften (arial, tahoma …) | `vendor/CMakeLists.txt`, `EterLib/FontManager.cpp` |
 | Kompression | **zstd 1.6.0** (Packs), **LZO 2.10** (Protos, Netzwerk-Altlasten) | `vendor/` |
-| Kryptografie | **libsodium 1.0.22**: XChaCha20 (Packs), X25519-KX + XChaCha20-Poly1305 (Netzwerk) | `PackLib/config.h`, `EterBase/SecureCipher.h` |
+| Kryptografie | **libsodium 1.0.23**: XChaCha20 (Packs), X25519-KX + XChaCha20-Poly1305 (Netzwerk) | `PackLib/config.h`, `EterBase/SecureCipher.h` |
 | Dateizugriff | **mio** (Memory-Mapped Files) | `vendor/mio` |
 | Bilder | stb_image **2.34** / stb_image_write **1.19** (seit Audit-Punkt 5, `[3b-09]`, `nothings/stb` `21866938dc82`, gleich im Server), DDSTextureLoader9 | `extern/include`, `EterImageLib` |
 | Web | **WebView2** (statischer Loader) + WIL v1.0.260126.7 | `PythonApplicationWebPage.cpp` |
