@@ -378,7 +378,9 @@ class SymbolSelectDialog(ui.ScriptWindow):
 
 	def __RefreshFileList(self):
 		self.__ClearFileList()
-		self.__AppendFileList("jpg")
+		# Gildensymbol: JPEG, PNG oder TGA (PNG/32-Bit-TGA auch mit Transparenz), 64 x 128
+		for ext in ("jpg", "png", "tga"):
+			self.__AppendFileList(ext)
 
 	def __ClearFileList(self):
 		self.symbolListBox.RemoveAllItems()
