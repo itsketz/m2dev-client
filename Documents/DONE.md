@@ -523,3 +523,62 @@
 ### Offene Punkte
 - Beim Client-Bau prüfen: Login (Schlüsseltausch), Packs laden, **Schriftbild** (FreeType-Hinting, `GrpFontTexture.cpp` Z. 280 `FT_LOAD_TARGET_LCD`).
 - Weiterhin offen: `[2a-14]`, `[2d-c4]`–`[2d-c6]`, `[2b-15]`, Punkt 7/8 der Audit-Liste.
+
+## Nachtrag Client-Audit — `[2a-14]`, `[2b-15]`, `[2d-c6]`
+
+- **Zeit / Modell:** 24.12.2026, ca. 02:00–03:30 (Europe/Berlin) · Claude Opus 5.5 (Unteragent, Nachtlauf)
+- **Auftrag (Projektinhaber, 24.12.2026 01:46):** „Ich geh schlafen du hast volle Berechtigungen, prüfe und passe alles an was notwendig ist an Client und Server. Websites sind erlaubt. Notiere alles in einer Datei in Documents/ als .md wir sehen uns morgen“ – davon hier nur die drei kleinen Client-Härtungen `[2a-14]`, `[2b-15]`, `[2d-c6]`. **Nicht** bearbeitet: `[2d-c1]`, `[2b-12]`/`[2b-13]`/`[1b-14]`/`[1b-15]`, `[A-0x]`, `[2c-07]`, `[2c-08]`, `[3a-09]`.
+- **Branch-Prüfung:** nur `m2dev-client-src` Branch `ki` geändert; `main` unverändert (cl-src `1fa22c8`, cl `565a4a0`, lokal und `origin`). Server-Repos und `m2dev-client` nur gelesen.
+- **Commits (je Punkt einer, Code und Doku getrennt):** `src@16484cc` (`[2a-14]`, 7 Dateien, +77), `src@ae6c15e` (`[2b-15]`, 2 Dateien, +139/−33), `src@2983b52` (`[2d-c6]`, 6 Dateien, +77/−185).
+
+### `[2a-14]` Abschluss-Null in festen Textfeldern (`src@16484cc`)
+- **Hilfe:** `PacketGuard::TerminateField` in `src/UserInterface/PacketLengthGuard.h` Z. 21–39 (Feld `char[N]` → letztes Byte `'\0'`; Überladung für Feldreihen `char[M][N]`). Gültige Pakete (Server schließt ab) bleiben unverändert, ein Feld ohne Null wird auf N − 1 Zeichen gekürzt. Wire-Format unverändert.
+- **Durchsuchung:** alle `char`-Felder der `GC`-Strukturen in `Packet.h` (43 Zeilen) gegen alle Empfangsstellen (`PythonNetworkStream*.cpp`, `AccountConnector.cpp`, `GuildMark*.cpp`, `ServerStateChecker.cpp`) abgeglichen.
+- **Angefasst – 19 Felder in 16 Handlern** (Zeile = `TerminateField`-Aufruf, Stand `src@16484cc`):
+
+| Handler | Feld(er) | Weitergabe vorher | Stelle |
+|---|---|---|---|
+| `__RecvLoginSuccessPacket3` | `TPacketGCLoginSuccess3::guild_name[3][..]`, `akSimplePlayerInformation[].szName` | `std::string`, später Python | `PythonNetworkStreamPhaseLogin.cpp` Z. 76/78 |
+| `__RecvLoginSuccessPacket4` | `TPacketGCLoginSuccess4::guild_name[4][..]`, `akSimplePlayerInformation[].szName` | wie oben | Z. 109/111 |
+| `__RecvChangeName` | `TPacketGCChangeName::name` | `Py_BuildValue("s")` | `PythonNetworkStreamPhaseSelect.cpp` Z. 191 |
+| `RecvMainCharacter` | `TPacketGCMainCharacter::szName`, `szBGMName` | `SetName`, Musikdatei | `PythonNetworkStreamPhaseLoading.cpp` Z. 117/118 |
+| `RecvCharacterAdditionalInfo` | `TPacketGCCharacterAdditionalInfo::name` | `std::string`, `TraceError("%s")` | `PythonNetworkStreamPhaseGameActor.cpp` Z. 156 |
+| `RecvCharacterAppendPacketNew` | `TPacketGCCharacterAdd2::name` (Server sendet den Header nicht, Handler registriert) | `std::string` | Z. 204 |
+| `RecvItemGetPacket` | `TPacketGCItemGet::szFromName` | `Py_BuildValue("s")` | `PythonNetworkStreamPhaseGameItem.cpp` Z. 269 |
+| `RecvItemOwnership` | `TPacketGCItemOwnership::szName` | `SetOwnership` | Z. 355 |
+| `RecvSpecificEffect` | `TPacketGCSpecificEffect::effect_file` | `RegisterEffect` (Dateiname) | Z. 952 |
+| `RecvQuestConfirmPacket` | `TPacketGCQuestConfirm::msg` | `Py_BuildValue("s")` | `PythonNetworkStreamPhaseGame.cpp` Z. 1799 |
+| `RecvPartyAdd` | `TPacketGCPartyAdd::name` | `AppendPartyMember`, Python | Z. 2777 |
+| `RecvShopSignPacket` | `TPacketGCShopSign::szSign` | `strlen`, Python | Z. 3861 |
+| `RecvNPCList` | `TNPCPosition::name` | `RegisterAtlasMark` | Z. 4054 |
+| `RecvTargetCreatePacket` | `TPacketGCTargetCreate::szTargetName` | `CreateTarget` | Z. 4220 |
+| `RecvTargetCreatePacketNew` | `TPacketGCTargetCreateNew::szTargetName` | `CreateTarget` | Z. 4243 |
+| `RecvLoverInfoPacket` | `TPacketGCLoverInfo::szName` | `Py_BuildValue("s")` | Z. 4316 |
+
+- **Nicht angefasst (bereits sicher):** aus `[2a-13]` Flüstern, Shop-Reiter, Gilde List/Grade/GradeName/Comments, `LOGIN_FAILURE`; schon vorher abgeschlossen: `RecvGuildSub_Info` (`strncpy` + Null), `_Invite`, `_Name`, QuestInfo (Titel/Uhr/Zähler/Icon), Script (`str[size-1]`). Ohne Empfänger: `TPacketGCAutobanQuiz::szQuiz` (kein Handler). `GuildMarkDownloader`/`AccountConnector`/`ServerStateChecker`: keine weiteren Textfelder.
+- **Hinweis:** In der Commit-Nachricht steht „16 Felder in 15 Handlern“ – richtig sind **19 Felder in 16 Handlern** (Tabelle oben); Commit war schon gepusht, daher nicht geändert.
+
+### `[2b-15]` `CServerStateChecker` (`src@ae6c15e`)
+- **Server-Aufbau (nur gelesen):** `srv-src:src/game/input_db.cpp` Z. 2295–2313 `CInputDB::RespondChannelStatus`: `[header:2][length:2][nSize:int32][TChannelStatus × nSize][bSuccess:1]`, `length = 9 + 3·nSize`; `TChannelStatus` = `int16 nPort` + `uint8 bStatus` (3 Byte, gepackt; `srv-src:src/common/tables.h` Z. 1052–1056 = Client `Packet.h` Z. 2623–2627).
+- **Vorher:** Kopf wurde bei `header == RESPOND_CHANNELSTATUS` sofort verbraucht; kam der Rest getrennt an, schlug `Recv(nSize)` fehl und beim nächsten `Update` wurden `nSize`/Einträge als neuer Kopf gelesen (Kanalstatus nie angezeigt). `nSize` ungeprüft (Schleife über Paketende in Folgedaten, kein Speicherfehler). Fremdpaket mit `length` < 4 → `Update` hing dauerhaft.
+- **Jetzt:** neue `src/UserInterface/ServerStateCheckerPacket.h` (ohne Windows-Abhängigkeit): fremde Pakete erst verwerfen, wenn sie vollständig da sind; Antwort erst lesen, wenn das ganze Paket im Puffer liegt, über `PacketGuard::RunFramed` (Lesegrenze aus `[2b-10]`, Rest-Byte `bSuccess` wird verworfen); **`0 ≤ nSize ≤ (length − 8) / sizeof(TChannelStatus)`** vor der ersten Meldung, sonst keine einzige Kanalmeldung. `CServerStateChecker::Update` (`ServerStateChecker.cpp` Z. 74–111): bei ungültiger Antwort bzw. kaputtem Rahmen eine `syserr`-Zeile und Verbindung trennen (`Initialize`), sonst wie bisher. `__RunFramedPacket` ist in `CNetworkStream` `protected` und `m_kStream` ein Member, daher direkt `PacketGuard::RunFramed`.
+- Gültige Antworten: gleiche Meldungen wie vorher, Wire-Format unverändert.
+
+### `[2d-c6]` Textur-Ladekette für Gildensymbole + toter Code (`src@2983b52`)
+- **Weg der Datei:** `CInstanceBase` (Rasse 14200, `InstanceBase.cpp` Z. 815–822) → `GetGuildSymbolFileName` = `mark/<pfad>/<id>.jpg` (`GameType.cpp` Z. 87) → `CActorInstance::ChangeMaterial` → `CResourceManager::GetResourcePointer` (Name klein, `'/'` → `'\'`, `ResourceManager.cpp` `__GetFileCRC`) → `CGraphicImage::OnLoad` → `SetFileName` → `CGraphicImageTexture::CreateFromMemoryFile` (auch beim Neuaufbau über `CreateDeviceObjects`).
+- **Änderung:** `src/EterLib/GuildSymbolImagePath.h` (neu): `IsGuildSymbolFile` (beginnt mit `mark/`, endet auf `.jpg`; `/` und `\`, Groß-/Kleinschreibung gleich) und `HasJpegStart` (FF D8 FF). `GrpImageTexture.cpp` Z. 179–190: für solche Dateien **nur** `CreateFromSTB` nach JPEG-Startmarker – **kein DDS-Lader, kein D3DX-Rückfall**; Fehlschlag → `TraceError`, Textur leer (Symbol wird nicht angezeigt). Gildenzeichen-Bilder `mark/<prefix>_<n>.tga` und `mark/<prefix>_index` fallen nicht darunter; alle anderen Texturen unverändert DDS → stb → D3DX.
+- **Warum nur JPEG:** In `stbi__load_main` (`extern/include/stb_image.h` Z. 1212–1246) passen bei FF D8 die Kennungen von PNG/BMP/GIF/PSD/PIC/PNM/HDR nicht, der TGA-Test verlangt im 2. Byte 0/1 (Z. 5827 f.) – es läuft nur der JPEG-Decoder (im Test bestätigt, s. u.).
+- **Entfernt nach Referenzprüfung** (grep in `src/`, CMake – `GLOB_RECURSE` ohne Einzelliste –, `m2dev-client:assets/root`, Python-Modultabellen; keine `.def`/eigenen `.vcxproj`): `src/EterLib/ImageDecoder.h/.cpp` (`CImageDecoder`, kein `#include`/Aufruf) und `CGuildMarkManager::LoadSymbol/SaveSymbol/UploadSymbol` (`MarkManager.cpp`/`.h`, kein Aufruf; `uiguild.py` ruft `net.UploadSymbol` = `CPythonNetworkStream::UploadSymbol`, bleibt). `DecodedImageData.h` bleibt (genutzt von `GrpImage`/`GrpImageTexture`/`ResourceManager`).
+
+### Verifikation
+- **Client-CI:** `51489209386` (Commit `ae6c15e`, `[2a-14]` + `[2b-15]`) **grün**; `51490333328` (Commit `2983b52`, alle drei) **grün**. Je 2 Warnungen wie vorher, beide fremd (`C4005 WIN32_LEAN_AND_MEAN` FreeType `ftsystem.c` Z. 29, `LNK4075`); **keine Warnung in eigenem Code**, 0 Fehler.
+- **Host-Testgerüste** (nur Arbeitsumgebung `/tmp/n2/`, nicht im Repo; gcc 13 und clang, `-fsanitize=address,undefined`):
+  - `[2a-14]` (`/tmp/n2/a14`): echte `Packet.h` (Shim aus `/tmp/cl2b10`) + echte `PacketLengthGuard.h`; jede der 16 Strukturen komplett mit `'A'` gefüllt. **Nachher:** 31 Prüfungen ok (jede Länge = Feldgröße − 1, gültiger und maximal langer Name unverändert). **Vorher:** `strlen` lief über die Felder (z. B. `guild_name` 21/34/47/60, `effect_file` 128, `msg` 73) bis zum **heap-buffer-overflow** (ASan).
+  - `[2b-15]` (`/tmp/n2/b15`): echte `ServerStateCheckerPacket.h`, `PacketReadLimit.h`, `RingBuffer.h`, Strom-Attrappe mit `CNetworkStream`-Semantik. 21 Fälle, beide Compiler **0 Fehler, 0 Sanitizer-Meldungen**: gültig n = 0/3/40, byteweise / 6-Byte- / 7-Byte-Teile, Fremdpaket davor (byteweise und 76 Byte), ohne `bSuccess`, `length` + 20, Folgepaket bleibt unberührt → DONE mit richtigen Meldungen; `nSize` 100/4 (Platz für 3), −1, `INT_MAX`, `INT_MIN`, `length` 6 und 4 → BAD_PACKET ohne Meldung; `length` 2 bzw. Fremdpaket `length` 0 → BAD_FRAME; abgeschnittenes Paket → nichts verbraucht. **Alte Logik** im selben Gerüst: bei geteilter Ankunft (4 Fälle) **nie fertig, 0 Meldungen**; `nSize` 100 → 3 Meldungen aus dem Paket plus Lesen in Folgedaten.
+  - `[2d-c6]` (`/tmp/n2/c6`): echte `GuildSymbolImagePath.h`: 15 Pfadfälle (`mark\10\001.jpg`, `MARK/10/12345.JPG` → ja; `mark\10_0.tga`, `mark\10_index`, `upload\…jpg`, `d:\ymir work\…\guild_symbol.dds`, `xmark/…`, `….jpeg` → nein) + 6 Startmarker-Fälle ok. stb (`extern/include/stb_image.h`) voll gegen `STBI_ONLY_JPEG`: 4 Saat-JPEGs 64×128 (Grau/Farbe/progressiv) + 19.996 Mutationen mit FF D8 FF → **20.000/20.000 Ergebnisse gleich** (2.423 dekodiert), 0 Sanitizer-Meldungen.
+- Nicht möglich: Laufzeittest im echten Client (Windows, `[A-01]`).
+
+### Offene Punkte / Befunde (nicht bearbeitet)
+- **Weiterer toter Code** (Dead-Code-Schritt): `CGuildMarkManager::GetGuildSymbol`, `TGuildSymbol`, `m_mapSymbol` (nach dem Entfernen nie befüllt, keine Aufrufer), `#include "crc32.h"` in `MarkManager.cpp` jetzt ohne Nutzer; `CGraphicImage::OnLoadFromDecodedData` / `CGraphicImageTexture::CreateFromDecodedData` (keine Aufrufer).
+- **`CServerStateChecker`:** `TChannelStatus::nPort` ist `int16_t` (Client und Server) und wird mit `UINT uPort` verglichen – Ports ≥ 32768 bekommen nie einen Status. Nur Befund (Wire-Format), unverändert.
+- Beim Client-Bau prüfen: Kanalstatus in der Serverauswahl, Gildensymbole auf Gildenflaggen (Rasse 14200), Gruppen-/Händler-/Partner-Namen.
