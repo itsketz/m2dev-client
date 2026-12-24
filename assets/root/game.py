@@ -935,10 +935,6 @@ class GameWindow(ui.ScriptWindow):
 	def	OnCannotShotError(self, vid, type):
 		textTail.RegisterInfoTail(vid, localeInfo.SHOT_ERROR_TAIL_DICT.get(type, localeInfo.SHOT_ERROR_UNKNOWN % (type)))
 
-	## PointReset
-	def StartPointReset(self):
-		self.interface.OpenPointResetDialog()
-
 	## Shop
 	def StartShop(self, vid):
 		self.interface.OpenShopDialog(vid)

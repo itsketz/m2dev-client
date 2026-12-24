@@ -1130,7 +1130,3 @@ class LoginWindow(ui.ScriptWindow):
 			return
 
 		self.Connect(id, pwd)
-	
-	def SameLogin_OpenUI(self):
-		self.stream.popupWindow.Close()
-		self.stream.popupWindow.Open(localeInfo.LOGIN_FAILURE_SAMELOGIN, 0, localeInfo.UI_OK)

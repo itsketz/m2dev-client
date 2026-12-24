@@ -82,8 +82,6 @@ class WhisperDialog(ui.ScriptWindow):
 			self.scrollBar = GetObject("scrollbar")
 			self.chatLine = GetObject("chatline")
 			self.minimizeButton = GetObject("minimizebutton")
-			self.ignoreButton = GetObject("ignorebutton")
-			self.reportViolentWhisperButton = GetObject("reportviolentwhisperbutton")
 			self.acceptButton = GetObject("acceptbutton")
 			self.sendButton = GetObject("sendbutton")
 			self.board = GetObject("board")
@@ -106,9 +104,6 @@ class WhisperDialog(ui.ScriptWindow):
 		self.sendButton.SetEvent(ui.__mem_func__(self.SendWhisper))
 		self.titleNameEdit.SetReturnEvent(ui.__mem_func__(self.AcceptTarget))
 		self.titleNameEdit.SetEscapeEvent(ui.__mem_func__(self.Close))
-		self.ignoreButton.SetToggleDownEvent(ui.__mem_func__(self.IgnoreTarget))
-		self.ignoreButton.SetToggleUpEvent(ui.__mem_func__(self.IgnoreTarget))
-		self.reportViolentWhisperButton.SetEvent(ui.__mem_func__(self.ReportViolentWhisper))
 		self.acceptButton.SetEvent(ui.__mem_func__(self.AcceptTarget))
 
 		self.textRenderer = self.TextRenderer()
@@ -140,8 +135,6 @@ class WhisperDialog(ui.ScriptWindow):
 		self.scrollBar = None
 		self.chatLine = None
 		self.sendButton = None
-		self.ignoreButton = None
-		self.reportViolentWhisperButton = None
 		self.acceptButton = None
 		self.minimizeButton = None
 		self.textRenderer = None
@@ -216,8 +209,6 @@ class WhisperDialog(ui.ScriptWindow):
 		self.targetName = targetName
 		self.textRenderer.SetTargetName(targetName)
 		self.titleNameEdit.Hide()
-		self.ignoreButton.Hide()
-		self.reportViolentWhisperButton.Hide()
 		self.acceptButton.Hide()
 		self.gamemasterMark.Hide()
 		self.minimizeButton.Show()
@@ -229,15 +220,12 @@ class WhisperDialog(ui.ScriptWindow):
 		self.titleNameEdit.SetFocus()
 		self.targetName = 0
 		self.titleNameEdit.Show()
-		self.ignoreButton.Hide()
-		self.reportViolentWhisperButton.Hide()
 		self.acceptButton.Show()
 		self.minimizeButton.Hide()
 		self.gamemasterMark.Hide()
 
 	def SetGameMasterLook(self):
 		self.gamemasterMark.Show()
-		self.reportViolentWhisperButton.Hide()
 
 	def Minimize(self):
 		self.titleNameEdit.KillFocus()
@@ -255,12 +243,6 @@ class WhisperDialog(ui.ScriptWindow):
 
 		if None != self.eventClose:
 			self.eventClose(self.targetName)
-
-	def ReportViolentWhisper(self):
-		net.SendChatPacket("/reportviolentwhisper " + self.targetName)
-
-	def IgnoreTarget(self):
-		net.SendChatPacket("/ignore " + self.targetName)
 
 	def AcceptTarget(self):
 		name = self.titleNameEdit.GetText()

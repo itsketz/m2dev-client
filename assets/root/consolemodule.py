@@ -63,12 +63,13 @@ class Console(object):
 
 	def ReloadDevel(self):
 		"ReloadDevel"
+		import importlib
 		import consoleModule
 		import uiGuild
 		import uiInventory
-		reload(uiGuild)
+		importlib.reload(uiGuild)
 		self.Print("ReloadGuild")
-		reload(uiInventory)
+		importlib.reload(uiInventory)
 		self.Print("ReloadInventory")
 
 	def ShowPerformanceInfo(self):
@@ -90,7 +91,7 @@ class Console(object):
 	def SetCharacterEmoticon(self, EmoticonNum):
 		"Show emoticon (number)"
 		chrmgr.SetEmoticon(-1, int(EmoticonNum))
-		self.Print("Emoticon %d: %d" % (int(EmoticonNum), int(isVisible)))
+		self.Print("Emoticon %d" % int(EmoticonNum))
 
 	def ShowPickedCharacterInfo(self):
 		"Show information of picked character"
@@ -265,7 +266,7 @@ class Console(object):
 		else:
 			effectFileName = arg
 
-		effectFullPathFileName=self.GetFullPathName(EffectFileName)
+		effectFullPathFileName=self.GetFullPathName(effectFileName)
 		chrmgr.RegisterEffect(chrmgr.EFFECT_HIT, "", effectFullPathFileName)
 
 		self.Print("Hit effect: "+effectFullPathFileName)

@@ -18,7 +18,6 @@ import guild
 import ui
 import uiHelp
 import uiWhisper
-import uiPointReset
 import uiShop
 import uiExchange
 import uiSystem
@@ -209,10 +208,6 @@ class Interface(object):
 		self.dlgExchange.SetCenterPosition()
 		self.dlgExchange.Hide()
 
-		self.dlgPointReset = uiPointReset.PointResetDialog()
-		self.dlgPointReset.LoadDialog()
-		self.dlgPointReset.Hide()
-
 		self.dlgShop = uiShop.ShopDialog()
 		self.dlgShop.LoadDialog()
 		self.dlgShop.Hide()
@@ -391,9 +386,6 @@ class Interface(object):
 		if self.dlgExchange:
 			self.dlgExchange.Destroy()
 
-		if self.dlgPointReset:
-			self.dlgPointReset.Destroy()
-
 		if self.dlgShop:
 			self.dlgShop.Destroy()
 
@@ -490,7 +482,6 @@ class Interface(object):
 		if self.wndDragonSoulRefine:
 			del self.wndDragonSoulRefine
 		del self.dlgExchange
-		del self.dlgPointReset
 		del self.dlgShop
 		del self.dlgRestart
 		del self.dlgSystem
@@ -624,14 +615,6 @@ class Interface(object):
 		self.dlgSystem.OnBlockMode(mode)
 
 	## Calling Functions
-	# PointReset
-	def OpenPointResetDialog(self):
-		self.dlgPointReset.Show()
-		self.dlgPointReset.SetTop()
-
-	def ClosePointResetDialog(self):
-		self.dlgPointReset.Close()
-
 	# Shop
 	def OpenShopDialog(self, vid):
 		self.wndInventory.Show()

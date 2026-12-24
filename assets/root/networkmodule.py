@@ -190,13 +190,6 @@ class MainStream(object):
 		import introLogin
 		self.SetPhaseWindow(introLogin.LoginWindow(self))
 
-	def SameLogin_SetLoginPhase(self):
-		net.Disconnect()
-        
-		import introLogin
-		introInst = introLogin.LoginWindow(self)
-		self.SetPhaseWindow(introInst)
-		introInst.SameLogin_OpenUI()
 		
 	def SetSelectEmpirePhase(self):
 		try:

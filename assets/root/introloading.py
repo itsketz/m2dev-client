@@ -27,7 +27,6 @@ import uiChat
 import uiMessenger
 import uiHelp
 import uiWhisper
-import uiPointReset
 import uiShop
 import uiExchange
 import uiSystem
