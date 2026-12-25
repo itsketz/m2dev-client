@@ -727,3 +727,27 @@ Format nach den ersten Bytes (`Check` Z. 551), für alle **64 × 128**, **≤ 64
 
 ### Offene Punkte
 - ⚑ **Projektinhaber – Test unter Windows:** Packs `root` und `locale` neu bauen (`python pack.py --all`), Server mit `[F-08]` (neue `game`-Programme, `game.txt`, `CMD`, `locale_string.txt`). Als GM `/weekend start fieldboss 10` → Notice „Weekend event: Double drop from field bosses until hh:mm!“, Stern oben links, Tooltip „Wochenend-Event: Doppelter Drop - Feldbosse / noch 9m“; `/weekend start dungeonboss 10`, `/weekend start metin 10` → Zeile wechselt; `/weekend stop` → Notice „… ended …“, Stern verschwindet (wenn kein anderes Event läuft); `/weekend auto` → Zeitplan. Am Freitag 18:00 ohne GM-Eingriff prüfen.
+
+## `cl:[F-07b]` — EXP über 2³¹ und Maximalstufe 120 (Client-Teil: geprüft, keine Änderung)
+
+- **Zeit / Modell:** 25.12.2026, ca. 10:30–12:30 (Europe/Berlin) · Claude Opus 5.5 (Unteragent) · Hauptteil Server: `srv`-DONE „`[F-07b]` — EXP über 2³¹ und Maximalstufe 120“.
+- **Auftrag (Projektinhaber, 25.12.2026 10:29):** „F-09 das maximal Level soll 120 sein“ – Voraussetzung `[F-07b]`: EXP-Tabelle ab Stufe 100 > 2.147.483.647, Punkte gehen als `int32_t` an den Client.
+- **Branch-Prüfung:** nur `ki`; `main` unverändert (cl-src `1fa22c8`, cl `565a4a0`, srv-src `ff37302`, srv `baece27`, lokal und `origin`).
+- **Commits:** nur Doku. **`m2dev-client-src` und `m2dev-client`: kein Code.**
+
+### Befund Client (gelesen)
+- Pakete (`src/UserInterface/Packet.h`): `TPacketGCPoints` = `int32_t points[POINT_MAX_NUM]` (1.024 Byte), `TPacketGCPointChange` = `amount`/`value` `int32_t` (17 Byte) – gleich wie der Server, **unverändert**.
+- Speicher: `CPythonPlayer::SetStatus(DWORD, long)` → `m_playerStatus.m_alPoint[]` (`long`, unter Windows 32 Bit); `GetStatus` → `int`; `playerGetStatus` → `Py_BuildValue("i", …)`, `playerGetEXP` → `Py_BuildValue("l", DWORD)` (`src/UserInterface/PythonPlayerModule.cpp` Z. 505–529). EXP ab 2.147.483.648 kommt damit als negative Python-Zahl an.
+- Python liest EXP/NEXT_EXP **schon vorzeichenlos**: `unsigned32(n) = n & 0xFFFFFFFF` in `cl:assets/root/uitaskbar.py` Z. 43/664–665 (EXP-Leiste, Tooltip-Prozent), `uicharacter.py` Z. 33/499–500 (EXP, Rest-EXP), `uiguild.py` Z. 44/1706 (Gilden-EXP-Spende). Sonst nutzt kein Client-Code EXP-Werte (grep `POINT_EXP`/`NEXT_EXP`/`GetEXP` in C++ und Python).
+- Stufe: `byLevel`/Textanzeige `BYTE`/`int` – 120 problemlos; keine Stufengrenze 99 im Client (grep).
+- **Ergebnis:** Da der Server EXP als uint32 führt (Tabellenmaximum 2.500.000.000 < 2³²) und das Bitmuster überträgt, zeigen alte und neue Clients EXP und Leiste für Stufe 100–120 richtig. **Kein Protokollwechsel, kein Client-Update nötig.**
+
+### Verifikation
+- `/tmp/f07b/ut/ut_client.py` (nicht im Repo): echter Code `unsigned32` und `SetExperience` aus `uitaskbar.py` (per `ast` geladen), Werte der echten EXP-Tabelle Stufe 99–120 als `int32` wie von `playerGetStatus` geliefert, je Stufe EXP 0, ¼, ½, NEXT−1: Leistenviertel, Tooltip-Prozent und Rest-EXP (`uicharacter.py`-Formel) stimmen – 88/88 OK.
+- `/tmp/f07b/ut/ut_pkt.cpp` (Server-Header, clang + ASan/UBSan): Paketgrößen 1.024/17, Feldpositionen `amount` 9 / `value` 13; Rückwandlung uint32 → `int32` → `long` → `int` → `& 0xFFFFFFFF` für alle 22 Tabellenwerte verlustfrei.
+- Laufzeit gegen den echten Server (Test-Client): `PLAYER_POINTS`/`PLAYER_POINT_CHANGE` mit EXP 2.149.000.000 (roh −2.145.967.296) und NEXT_EXP 2.150.000.000…2.500.000.000 → vorzeichenlos gelesen = erwartete Werte (srv-DONE).
+- **Client-CI `51769065724`** (Stand `ki@446f63b`, ohne Code-Änderung) **grün**; nur die 2 Fremdwarnungen (`C4005 WIN32_LEAN_AND_MEAN` FreeType, `LNK4075`), 0 Fehler.
+- Nicht möglich: Sichttest im echten Client (Windows, `[A-01]`).
+
+### Offene Punkte
+- ⚑ **Projektinhaber – Sichttest unter Windows** (mit Server `[F-07b]`): als GM `/level 100`, dann `/set <name> exp 2149000000` → EXP-Leiste fast voll (3 Viertel voll, das vierte fast voll), Tooltip „EXP : 99.95%“, Charakterfenster EXP 2149000000 / Rest 1000000; `/level 120` → Stufe 120 im Charakterfenster und über dem Kopf.
