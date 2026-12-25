@@ -936,3 +936,9 @@ BONUS_SRC_GUILD	Guild bonus
 BONUS_SRC_CHAR	Personal bonus
 BONUS_SRC_FLAG	Server event
 BONUS_REMAIN	remaining: %s	SA
+BONUS_WEEKEND_LINE	Weekend event: %s - %s	SAA
+BONUS_WEEKEND_DOUBLE	Double drop
+BONUS_WEEKEND_MULTI	Drop x%d	SA
+BONUS_WEEKEND_FIELDBOSS	field bosses
+BONUS_WEEKEND_DUNGEONBOSS	dungeon end bosses
+BONUS_WEEKEND_METIN	metin stones (farm maps)

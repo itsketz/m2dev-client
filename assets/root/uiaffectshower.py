@@ -119,6 +119,23 @@ def _BonusRateLine(rate, value):
 	attr, default = BONUS_RATE_DICT.get(rate, ("", rate + " %s"))
 	return _BonusText(attr, default, _BonusPct(value))
 
+# [F-08] Wochenend-Event "wkdrop:<ziel>:<prozent>:<rest>": mehrfacher Drop-Wurf fuer ein Ziel,
+# Wert = zusaetzliche Wuerfe in Prozent (100 = doppelter Drop). Keine EXP-/Yang-Rate, daher
+# nicht in der Summe.
+BONUS_WEEKEND_TARGET_DICT = {
+	"fieldboss" : ("BONUS_WEEKEND_FIELDBOSS", "field bosses"),
+	"dungeonboss" : ("BONUS_WEEKEND_DUNGEONBOSS", "dungeon end bosses"),
+	"metin" : ("BONUS_WEEKEND_METIN", "metin stones (farm maps)"),
+}
+
+def _BonusWeekendLine(target, value):
+	attr, default = BONUS_WEEKEND_TARGET_DICT.get(target, ("", target))
+	if value == 100:
+		drop = _BonusName("BONUS_WEEKEND_DOUBLE", "Double drop")
+	else:
+		drop = _BonusText("BONUS_WEEKEND_MULTI", "Drop x%d", value // 100 + 1)
+	return _BonusText("BONUS_WEEKEND_LINE", "Weekend event: %s - %s", (drop, _BonusName(attr, default)))
+
 class BonusInfoImage(ui.ExpandedImageBox):
 
 	BASE_IMAGE = "d:/ymir work/ui/skill/common/affect/exp_bonus_p_on.sub"
@@ -172,8 +189,11 @@ class BonusInfoImage(ui.ExpandedImageBox):
 		now = app.GetGlobalTimeStamp()
 
 		for (rate, source, value, endTime) in self.events:
-			attr, default = BONUS_SOURCE_DICT.get(source, ("", source))
-			text = "%s: %s" % (_BonusName(attr, default), _BonusRateLine(rate, value))
+			if rate == "wkdrop":
+				text = _BonusWeekendLine(source, value)
+			else:
+				attr, default = BONUS_SOURCE_DICT.get(source, ("", source))
+				text = "%s: %s" % (_BonusName(attr, default), _BonusRateLine(rate, value))
 			color = self.toolTip.POSITIVE_COLOR if value > 0 else self.toolTip.NEGATIVE_COLOR
 			self.toolTip.AppendTextLine(text, color)
 			if endTime > 0:
