@@ -226,6 +226,9 @@ JOB_WARRIOR1	Macht von Arahan
 JOB_WARRIOR2	Macht der Partisanen
 LEFT_TIME	Verbl. Zeit
 LOCALE_CHANGE_CONFIRM	Sprache auf %s ändern und Spiel neu laden?
+LOCALE_CHANGE_CONFIRM_RESTART	Sprache auf %s ändern? Der Client wird neu gestartet.
+LOCALE_CHANGE_RESTART_FAILED	Die Sprache wurde gespeichert. Bitte starte den Client neu.
+LOCALE_CHANGE_SAVE_FAILED	Die Sprache konnte nicht gespeichert werden (config/locale.cfg).
 LOGIN_CONNECT_FAILURE	Fehler beim Verbinden mit dem Server.
 LOGIN_CONNECT_SUCCESS	Verbindung zum Server hergestellt.
 LOGIN_CONNETING	Du wirst mit dem Server verbunden...

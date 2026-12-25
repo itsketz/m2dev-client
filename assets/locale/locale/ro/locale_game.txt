@@ -227,6 +227,9 @@ JOB_WARRIOR1	Puterea Arahan
 JOB_WARRIOR2	Puterea partizanilor
 LEFT_TIME	Timp rămas
 LOCALE_CHANGE_CONFIRM	Schimbați limba în %s și reîncărcați jocul?
+LOCALE_CHANGE_CONFIRM_RESTART	Change language to %s? The client will restart.
+LOCALE_CHANGE_RESTART_FAILED	The language has been saved. Please start the client again.
+LOCALE_CHANGE_SAVE_FAILED	The language could not be saved (config/locale.cfg).
 LOGIN_CONNECT_FAILURE	Eroare la conectarea la server.
 LOGIN_CONNECT_SUCCESS	Ai fost conectat la server.
 LOGIN_CONNETING	Vei fi conectat la server...

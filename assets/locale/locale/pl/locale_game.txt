@@ -227,6 +227,9 @@ JOB_WARRIOR1	Moc Arahana
 JOB_WARRIOR2	Moc Partyzany
 LEFT_TIME	Pozostały Czas
 LOCALE_CHANGE_CONFIRM	Zmienić język na %s i ponownie załadować grę?
+LOCALE_CHANGE_CONFIRM_RESTART	Change language to %s? The client will restart.
+LOCALE_CHANGE_RESTART_FAILED	The language has been saved. Please start the client again.
+LOCALE_CHANGE_SAVE_FAILED	The language could not be saved (config/locale.cfg).
 LOGIN_CONNECT_FAILURE	Błąd podczas łączenia się z serwerem.
 LOGIN_CONNECT_SUCCESS	Zostałeś połączony z serwerem.
 LOGIN_CONNETING	Zostaniesz połączony z serwerem...

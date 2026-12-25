@@ -226,6 +226,9 @@ JOB_WARRIOR1	Power of Arahan
 JOB_WARRIOR2	Power of Partisans	
 LEFT_TIME	Time Remaining	
 LOCALE_CHANGE_CONFIRM	Change language to %s and reload the game?
+LOCALE_CHANGE_CONFIRM_RESTART	Change language to %s? The client will restart.
+LOCALE_CHANGE_RESTART_FAILED	The language has been saved. Please start the client again.
+LOCALE_CHANGE_SAVE_FAILED	The language could not be saved (config/locale.cfg).
 LOGIN_CONNECT_FAILURE	Error while connecting to the server.	
 LOGIN_CONNECT_SUCCESS	You have been connected to the server.
 LOGIN_CONNETING	You will be connected to the server...

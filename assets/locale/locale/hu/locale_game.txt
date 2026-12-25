@@ -226,6 +226,9 @@ JOB_WARRIOR1	Arahan hatalma
 JOB_WARRIOR2	Partizánok hatalma
 LEFT_TIME	Maradék idő
 LOCALE_CHANGE_CONFIRM	Válts nyelvet erre: %s és töltsd újra a játékot?
+LOCALE_CHANGE_CONFIRM_RESTART	Change language to %s? The client will restart.
+LOCALE_CHANGE_RESTART_FAILED	The language has been saved. Please start the client again.
+LOCALE_CHANGE_SAVE_FAILED	The language could not be saved (config/locale.cfg).
 LOGIN_CONNECT_FAILURE	Hiba a szerver kapcsolatban.
 LOGIN_CONNECT_SUCCESS	A szerver kapcsolat létrejött.
 LOGIN_CONNETING	Kapcsolódás a szerverhez...

@@ -227,6 +227,9 @@ JOB_WARRIOR1	Ισχύς του Arahan
 JOB_WARRIOR2	Δύναμη των Βετεράνων
 LEFT_TIME	Χρόνος που Απομένει
 LOCALE_CHANGE_CONFIRM	Αλλαγή γλώσσας σε %s και επαναφόρτωση του παιχνιδιού;
+LOCALE_CHANGE_CONFIRM_RESTART	Change language to %s? The client will restart.
+LOCALE_CHANGE_RESTART_FAILED	The language has been saved. Please start the client again.
+LOCALE_CHANGE_SAVE_FAILED	The language could not be saved (config/locale.cfg).
 LOGIN_CONNECT_FAILURE	Σφάλμα κατά τη σύνδεση.
 LOGIN_CONNECT_SUCCESS	Συνδέθηκες με τον σέρβερ.
 LOGIN_CONNETING	Σύνδεση με σέρβερ...

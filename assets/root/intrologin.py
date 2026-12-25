@@ -18,7 +18,7 @@ import ime
 import uiScriptLocale
 import debugInfo
 
-# Multi-language hot-reload system
+# Language selection in the login window ([F-04a]: change = client restart)
 from uilocaleselector import LocaleSelector
 
 LOGIN_DELAY_SEC = 0.0
@@ -56,10 +56,10 @@ def GetLoginDelay():
 app.SetGuildMarkPath("test")
 
 ###############################################################################
-# Multi-Language Hot-Reload System
-# All locale selector and hot-reload logic moved to:
-# - uilocaleselector.py (UI component)
-# - uilocalechange.py (hot-reload manager)
+# Language selection ([F-04a])
+# - uilocaleselector.py (UI component: flag buttons + confirmation)
+# - LoginWindow.__OnLocaleChanged: writes config/locale.cfg and restarts the
+#   client (app.RestartClient); the language is sent to the server at login
 ###############################################################################
 
 class ConnectingDialog(ui.ScriptWindow):
@@ -151,7 +151,7 @@ class LoginWindow(ui.ScriptWindow):
 		self.virtualKeyboardIsUpper = False
 		self.timeOutMsg = False #Fix
 
-		# Multi-language hot-reload system
+		# Language selector ([F-04a])
 		self.localeSelector = None
 
 	def __del__(self):
@@ -587,13 +587,17 @@ class LoginWindow(ui.ScriptWindow):
 		self.stream.SetPhaseWindow(0)
 
 	def __OnLocaleChanged(self, newLocaleCode):
-		"""Handle locale change - save config, reload, and refresh UI"""
+		"""[F-04a] Sprache wechseln: config/locale.cfg schreiben und den Client neu starten.
+
+		Die Sprache gilt ab dem naechsten Start fuer alle Client-Texte und wird beim Login
+		an den Server gesendet (Server-Texte in dieser Sprache)."""
 		import dbg
 
-		# Remember old RTL state to detect direction change
-		wasRTL = app.IsRTL()
+		# gleiche Sprache: nichts zu tun
+		if app.GetLocalePath().replace("\\", "/").split("/")[-1] == newLocaleCode:
+			return
 
-		# 1) Save locale code to config/locale.cfg
+		# 1) Sprache in config/locale.cfg speichern (liest der Client beim Start)
 		try:
 			import os
 			if not os.path.exists("config"):
@@ -603,111 +607,17 @@ class LoginWindow(ui.ScriptWindow):
 			dbg.TraceError("Saved new locale to config: %s" % newLocaleCode)
 		except Exception as e:
 			dbg.TraceError("Failed to save locale.cfg: %s" % str(e))
+			self.stream.popupWindow.Close()
+			self.stream.popupWindow.Open(localeInfo.LOCALE_CHANGE_SAVE_FAILED, 0, localeInfo.UI_OK)
 			return
 
-		# 2) Call C++ to reload locale data (C++ data + Python modules)
-		if not app.ReloadLocale():
-			dbg.TraceError("app.ReloadLocale() failed")
-			return
-
-		dbg.TraceError("Locale changed successfully, refreshing UI...")
-
-		# 3) If RTL/LTR direction changed, reload UI script in-place
-		#    (different UI scripts, element positioning, text alignment)
-		if wasRTL != app.IsRTL():
-			dbg.TraceError("RTL/LTR direction changed, reloading UI script...")
-
-			# Save current state before Close() destroys references
-			wasOnLoginBoard = self.connectBoard and self.connectBoard.IsShow()
-			savedId = self.idEditLine.GetText() if self.idEditLine else ""
-			savedPwd = self.pwdEditLine.GetText() if self.pwdEditLine else ""
-
-			# Rebuild popup dialog for new direction
-			self.stream.popupWindow.Destroy()
-			self.stream.CreatePopupDialog()
-
-			# Close and reopen with correct RTL/LTR script
-			self.Close()
-			self.Open()
-
-			# Restore the board the user was on
-			if wasOnLoginBoard:
-				self.__OpenLoginBoard()
-				if savedId:
-					self.idEditLine.SetText(savedId)
-				if savedPwd:
-					self.pwdEditLine.SetText(savedPwd)
-			else:
-				self.__RefreshServerList()
-				self.__OpenServerBoard()
-			return
-
-		# 4) Same direction - just refresh text elements
-		self.__RefreshLocaleUI()
-
-	def __RefreshLocaleUI(self):
-		"""
-		Refresh all UI text elements after locale change
-
-		Uses the generic uiLocaleRefresh module to update all visible text elements
-		without needing to reload the entire UI.
-		"""
-		import uiScriptLocale
-		import uiLocaleRefresh
-
-		try:
-			# Refresh button and text elements using element mapping
-			elementMapping = {
-				self.serverInfo: "LOGIN_DEFAULT_SERVERADDR",
-				self.selectConnectButton: "LOGIN_SELECT_BUTTON",
-				self.loginButton: "LOGIN_CONNECT",
-				self.loginExitButton: "LOGIN_EXIT",
-				self.serverSelectButton: "OK",
-				self.serverExitButton: "LOGIN_SELECT_EXIT",
-				self.idText: "LOGIN_ID",
-				self.pwdText: "LOGIN_PASSWORD",
-			}
-			uiLocaleRefresh.RefreshByMapping(elementMapping)
-
-			# Refresh ServerBoard Title (special case - accessed via GetChild)
-			try:
-				serverBoardTitle = self.GetChild("Title")
-				serverBoardTitle.SetText(uiScriptLocale.LOGIN_SELECT_TITLE)
-			except:
-				pass
-
-			# Rebuild login error message dictionary with new locale strings
-			loginFailureTemplate = {
-				"ALREADY"	: "LOGIN_FAILURE_ALREAY",
-				"NOID"		: "LOGIN_FAILURE_NOT_EXIST_ID",
-				"WRONGPWD"	: "LOGIN_FAILURE_WRONG_PASSWORD",
-				"FULL"		: "LOGIN_FAILURE_TOO_MANY_USER",
-				"SHUTDOWN"	: "LOGIN_FAILURE_SHUTDOWN",
-				"REPAIR"	: "LOGIN_FAILURE_REPAIR_ID",
-				"BLOCK"		: "LOGIN_FAILURE_BLOCK_ID",
-				"BESAMEKEY"	: "LOGIN_FAILURE_BE_SAME_KEY",
-				"NOTAVAIL"	: "LOGIN_FAILURE_NOT_AVAIL",
-				"NOBILL"	: "LOGIN_FAILURE_NOBILL",
-				"BLKLOGIN"	: "LOGIN_FAILURE_BLOCK_LOGIN",
-				"WEBBLK"	: "LOGIN_FAILURE_WEB_BLOCK",
-				"BADSCLID"	: "LOGIN_FAILURE_WRONG_SOCIALID",
-				"AGELIMIT"	: "LOGIN_FAILURE_SHUTDOWN_TIME",
-			}
-			self.loginFailureMsgDict = uiLocaleRefresh.RebuildDictionary(loginFailureTemplate, "localeInfo")
-
-			# Recreate locale selector to ensure it's on top with updated text
-			if self.localeSelector:
-				self.localeSelector.Destroy()
-				self.localeSelector = None
-
-			self.localeSelector = LocaleSelector()
-			self.localeSelector.Create(self)
-			self.localeSelector.SetLocaleChangedEvent(ui.__mem_func__(self.__OnLocaleChanged))
-			self.localeSelector.Show()
-			self.localeSelector.SetTop()
-
-		except Exception as e:
-			dbg.TraceError("LoginWindow.__RefreshLocaleUI failed: %s" % str(e))
+		# 2) Client neu starten (app.RestartClient, ab diesem Client-Build); aeltere Programmdatei:
+		#    Hinweis und Beenden, der Spieler startet selbst neu
+		if hasattr(app, "RestartClient"):
+			app.RestartClient(localeInfo.LOCALE_CHANGE_RESTART_FAILED)
+		else:
+			self.stream.popupWindow.Close()
+			self.stream.popupWindow.Open(localeInfo.LOCALE_CHANGE_RESTART_FAILED, app.Exit, localeInfo.UI_OK)
 
 	def __SetServerInfo(self, name):
 		net.SetServerInfo(name.strip())

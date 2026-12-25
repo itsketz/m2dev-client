@@ -159,7 +159,8 @@ class LocaleSelector(ui.Window):
 		if not self.confirmDialog:
 			self.confirmDialog = uiCommon.QuestionDialog()
 
-		self.confirmDialog.SetText(localeInfo.LOCALE_CHANGE_CONFIRM % localeName)
+		# [F-04a] Wechsel = Neustart des Clients (Text nennt das)
+		self.confirmDialog.SetText(localeInfo.LOCALE_CHANGE_CONFIRM_RESTART % localeName)
 		self.confirmDialog.SetAcceptEvent(ui.__mem_func__(self._OnConfirmLocaleChange))
 		self.confirmDialog.SetCancelEvent(ui.__mem_func__(self._OnCancelLocaleChange))
 		self.confirmDialog.Open()

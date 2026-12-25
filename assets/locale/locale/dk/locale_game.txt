@@ -227,6 +227,9 @@ JOB_WARRIOR1	Arahans magt
 JOB_WARRIOR2	Partisanernes magt
 LEFT_TIME	Resterende tid	
 LOCALE_CHANGE_CONFIRM	Ændr sprog til %s og genindlæs spillet?
+LOCALE_CHANGE_CONFIRM_RESTART	Change language to %s? The client will restart.
+LOCALE_CHANGE_RESTART_FAILED	The language has been saved. Please start the client again.
+LOCALE_CHANGE_SAVE_FAILED	The language could not be saved (config/locale.cfg).
 LOGIN_CONNECT_FAILURE	En fejl opstod ved forbindelsen til serveren.	
 LOGIN_CONNECT_SUCCESS	Du er forbundet til serveren.
 LOGIN_CONNETING	Forbinder til Serveren...

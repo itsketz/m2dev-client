@@ -313,6 +313,9 @@ JOB_WOLFMAN1	غريزة
 JOB_WOLFMAN2	غير متاح
 LEFT_TIME	الوقت المتبقي
 LOCALE_CHANGE_CONFIRM	غيّر اللغة إلى %s وأعد تحميل اللعبة
+LOCALE_CHANGE_CONFIRM_RESTART	Change language to %s? The client will restart.
+LOCALE_CHANGE_RESTART_FAILED	The language has been saved. Please start the client again.
+LOCALE_CHANGE_SAVE_FAILED	The language could not be saved (config/locale.cfg).
 LOGIN_CONNECT_FAILURE	حصل خطأ عند الاتصال بالخادم.
 LOGIN_CONNECT_SUCCESS	تم ربط الاتصال بالخادم.
 LOGIN_CONNETING	انتظر من فضلك. سيتم ربط الاتصال بالخادم.

@@ -227,6 +227,9 @@ JOB_WARRIOR1	Kracht van Arahan
 JOB_WARRIOR2	Kracht van Partizaan	
 LEFT_TIME	Overgebleven Tijd	
 LOCALE_CHANGE_CONFIRM	Taal wijzigen naar %s en het spel opnieuw laden?
+LOCALE_CHANGE_CONFIRM_RESTART	Change language to %s? The client will restart.
+LOCALE_CHANGE_RESTART_FAILED	The language has been saved. Please start the client again.
+LOCALE_CHANGE_SAVE_FAILED	The language could not be saved (config/locale.cfg).
 LOGIN_CONNECT_FAILURE	Fout bij de server verbinding.	
 LOGIN_CONNECT_SUCCESS	Je  bent verbonden met de server
 LOGIN_CONNETING	Je wordt verbonden met de server...

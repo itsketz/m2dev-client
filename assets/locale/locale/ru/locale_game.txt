@@ -227,6 +227,9 @@ JOB_WARRIOR1	Могущество Арахана
 JOB_WARRIOR2	Могущество Партизанов
 LEFT_TIME	Остав.время
 LOCALE_CHANGE_CONFIRM	Изменить язык на %s и перезагрузить игру?
+LOCALE_CHANGE_CONFIRM_RESTART	Change language to %s? The client will restart.
+LOCALE_CHANGE_RESTART_FAILED	The language has been saved. Please start the client again.
+LOCALE_CHANGE_SAVE_FAILED	The language could not be saved (config/locale.cfg).
 LOGIN_CONNECT_FAILURE	Ошибка при соединении с сервером.
 LOGIN_CONNECT_SUCCESS	Вы соединены с сервером.
 LOGIN_CONNETING	Происходит соединение с сервером...

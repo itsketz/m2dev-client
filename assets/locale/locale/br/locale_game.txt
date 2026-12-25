@@ -227,6 +227,9 @@ JOB_WARRIOR1	Força Arahan
 JOB_WARRIOR2	Força Partizan	
 LEFT_TIME	Tempo restante	
 LOCALE_CHANGE_CONFIRM	Alterar o idioma para %s e recarregar o jogo?
+LOCALE_CHANGE_CONFIRM_RESTART	Change language to %s? The client will restart.
+LOCALE_CHANGE_RESTART_FAILED	The language has been saved. Please start the client again.
+LOCALE_CHANGE_SAVE_FAILED	The language could not be saved (config/locale.cfg).
 LOGIN_CONNECT_FAILURE	Falha de conexão com o servidor.	
 LOGIN_CONNECT_SUCCESS	Conexão com o servidor estabelecida.
 LOGIN_CONNETING	Conectando...	

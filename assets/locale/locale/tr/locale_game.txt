@@ -227,6 +227,9 @@ JOB_WARRIOR1	Bedensel Güç
 JOB_WARRIOR2	Zihinsel Güç
 LEFT_TIME	Kalan Süre
 LOCALE_CHANGE_CONFIRM	Dili %s olarak değiştirip oyunu yeniden yükleyeyim mi?
+LOCALE_CHANGE_CONFIRM_RESTART	Change language to %s? The client will restart.
+LOCALE_CHANGE_RESTART_FAILED	The language has been saved. Please start the client again.
+LOCALE_CHANGE_SAVE_FAILED	The language could not be saved (config/locale.cfg).
 LOGIN_CONNECT_FAILURE	Sunucuya bağlanırken hata
 LOGIN_CONNECT_SUCCESS	Sunucuya bağlandın.
 LOGIN_CONNETING	Sunucuya bağlanıyorsun...

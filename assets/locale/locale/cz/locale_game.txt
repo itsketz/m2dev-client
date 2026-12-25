@@ -227,6 +227,9 @@ JOB_WARRIOR1	Moc Arahanu
 JOB_WARRIOR2	Moc halapartny
 LEFT_TIME	Zbývající čas
 LOCALE_CHANGE_CONFIRM	Změňte jazyk na %s a restartujte hru?
+LOCALE_CHANGE_CONFIRM_RESTART	Change language to %s? The client will restart.
+LOCALE_CHANGE_RESTART_FAILED	The language has been saved. Please start the client again.
+LOCALE_CHANGE_SAVE_FAILED	The language could not be saved (config/locale.cfg).
 LOGIN_CONNECT_FAILURE	Chyba při spojení se serverem.
 LOGIN_CONNECT_SUCCESS	Byl jsi připojen na server.
 LOGIN_CONNETING	Budeš připojen na server...
