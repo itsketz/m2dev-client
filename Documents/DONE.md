@@ -751,3 +751,32 @@ Format nach den ersten Bytes (`Check` Z. 551), für alle **64 × 128**, **≤ 64
 
 ### Offene Punkte
 - ⚑ **Projektinhaber – Sichttest unter Windows** (mit Server `[F-07b]`): als GM `/level 100`, dann `/set <name> exp 2149000000` → EXP-Leiste fast voll (3 Viertel voll, das vierte fast voll), Tooltip „EXP : 99.95%“, Charakterfenster EXP 2149000000 / Rest 1000000; `/level 120` → Stufe 120 im Charakterfenster und über dem Kopf.
+
+## `cl:[F-04a]` — Sprachwahl im Login mit Neustart, Sprache im Login-Paket
+
+- **Zeit / Modell:** 25.12.2026 (Europe/Berlin) · Claude Opus 5.5 (Unteragent) · Hauptteil Server: `srv`-DONE „`[F-04a]` — Mehrsprachigkeit je Spieler (Grundlage)“, Bestandsaufnahme/Entwurf `srv:Documents/uebersetzung/f04a_mehrsprachigkeit.md`.
+- **Auftrag (Projektinhaber, 25.12.2026):** „F-04 der Server soll auf mehreren sprechen verfügbar sein, wobei deutsch und Englisch primär genutzt werden“ und „Clientsprache in Login Interface wählbar (bei Änderung Client Neustart)“. Client-Änderungen ausdrücklich erlaubt.
+- **Branch-Prüfung:** nur `ki`; `main` unverändert (cl-src `1fa22c8`, cl `565a4a0`, srv-src `ff37302`, srv `baece27`).
+- **Commits:** `src@2991960` (C++, 6 Dateien, +105/−6), `cl@dc8ddc74` (Python + 17 Sprachdateien, 19 Dateien, +76/−114).
+
+### Bestand vorher
+- Sprache aus `cl:config/locale.cfg` (`en`), `LoadConfig` in `WinMain`; 17 Sätze `ae br cz de dk en es fr gr hu it nl pl pt ro ru tr`.
+- Sprachwahl im Login-Fenster gab es schon (Ausgangsstand `main`): Flaggen-Leiste `cl:assets/root/uilocaleselector.py`, Live-Wechsel ohne Neustart über `app.ReloadLocale` + `intrologin.py` `__RefreshLocaleUI`. Kein `app`-Befehl für einen Neustart.
+- `CG::LOGIN2` (39 Byte: `name[31]`, `login_key`) ohne Sprachangabe.
+
+### Umsetzung
+- **Login-Paket:** `src/UserInterface/Packet.h` Z. 619 ff. `TPacketCGLogin2Language` (`language[8]`) und `TPacketCGLogin2WithLanguage`; `PythonNetworkStreamPhaseLogin.cpp` Z. 158 sendet 47 Byte mit `GetLocaleName()` (bei jeder Kernverbindung). Server ab `[F-04a]` liest den Anhang, ältere Server ignorieren ihn (registrierte Mindestlänge 39). Kein `GC`-Paket geändert → `PacketReadLimit.h`/`PacketLengthGuard.h` unberührt.
+- **Neustart:** `app.RestartClient([failMessage])` (`PythonApplicationModule.cpp` Z. 875/1086): merkt die Anfrage (`Locale.cpp` Z. 125 ff. `RequestClientRestart`) und beendet wie `app.Exit`; nach dem vollständigen Beenden startet `WinMain` (`UserInterface.cpp` Z. 301) über `RestartClientIfRequested` dieselbe Programmdatei (`GetModuleFileNameW`) mit derselben Befehlszeile und demselben Arbeitsordner (`CreateProcessW`); bei Fehler Hinweisfenster mit `failMessage`.
+- **Login-Fenster:** `intrologin.py` `__OnLocaleChanged` (Z. 589 ff.): gleiche Sprache → nichts; sonst `config/locale.cfg` schreiben (Fehler → `LOCALE_CHANGE_SAVE_FAILED`) und `app.RestartClient(localeInfo.LOCALE_CHANGE_RESTART_FAILED)`; ohne `app.RestartClient` (alte Programmdatei mit neuen Packs) Hinweis und `app.Exit`. Live-Wechsel und `__RefreshLocaleUI` im Login entfernt (`app.ReloadLocale`, Konsole `reload_locale` bleiben). `uilocaleselector.py` Z. 162: Rückfrage `LOCALE_CHANGE_CONFIRM_RESTART`.
+- **Texte:** in allen 17 `locale_game.txt` nach `LOCALE_CHANGE_CONFIRM`: `LOCALE_CHANGE_CONFIRM_RESTART` (de „Sprache auf %s ändern? Der Client wird neu gestartet.“, en „Change language to %s? The client will restart.“), `LOCALE_CHANGE_RESTART_FAILED` (de „Die Sprache wurde gespeichert. Bitte starte den Client neu.“), `LOCALE_CHANGE_SAVE_FAILED` (de „Die Sprache konnte nicht gespeichert werden (config/locale.cfg).“); übrige Sprachen Englisch.
+
+### Verifikation
+- Paketgrößen (`/tmp/f04a/cl/`, nicht im Repo): echte `Packet.h` im Linux-Shim aus `/tmp/cl2b10/sizes` + Server-`packet_structs.h`: 39/39, Anhang 8/8, gesamt 47 (Anhang ab Byte 39); Nachbildung `SendLoginPacketNew` unter ASan/UBSan, zu langer Code auf 7 Zeichen gekürzt und NUL-terminiert.
+- Gegen den echten Server (Test-Client mit 47-Byte-`LOGIN2`): Sprache `de`/`en` je Spieler, alter 39-Byte-`LOGIN2` und unbekannte Sprache → Standardsprache (srv-DONE, 16/16).
+- `py_compile` + `pyflakes` `intrologin.py`, `uilocaleselector.py`: dieselben 11 Meldungen wie vorher, keine neue. Schlüsselprüfung mit dem echten `LoadLocaleFile` (`localeinfo.py`) für alle 17 Sätze: 3 neue Schlüssel vorhanden, `%s` formatierbar.
+- **Client-CI `51808836795`** (`ki@2991960`) **grün**; nur die 2 Fremdwarnungen (`C4005 WIN32_LEAN_AND_MEAN` FreeType, `LNK4075`), 0 Fehler.
+- Nicht möglich: Sichttest/Neustart im echten Client (Windows, `[A-01]`).
+
+### Offene Punkte
+- ⚑ **Projektinhaber – Windows:** neue `Metin2.exe` (CI-Artefakt) + Packs `root` und `locale` (`python pack.py --all`), Server mit `[F-04a]`. Login-Fenster → Flagge Deutsch → Rückfrage → Client beendet sich und startet selbst neu (Sprache Deutsch, `config/locale.cfg` = `de`); nach dem Einloggen z. B. `/dice` → „Du hast gewürfelt: …“; zurück auf Englisch; gleiche Flagge → Rückfrage bestätigen, es passiert nichts. Falls der Neustart nicht startet: Hinweisfenster „Die Sprache wurde gespeichert …“ → melden.
+- Folgeschritte `cl:[F-04b]` (TODO).
