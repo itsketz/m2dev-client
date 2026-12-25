@@ -704,3 +704,26 @@ Format nach den ersten Bytes (`Check` Z. 551), für alle **64 × 128**, **≤ 64
 
 ### Offene Punkte
 - ⚑ **Projektinhaber – Test unter Windows:** Packs `root` und `locale` neu bauen (`python pack.py --all`), Server mit `[2a-21]`; Prüfschritte (Flamme oben links, Tooltip, `/priv_empire 0 4 50 1` → Stern mit Restzeit, `/eventflag mob_exp 150`, Entfernen → Stern weg, Kartenwechsel, Sprachwechsel, `syserr.txt` ohne `BonusInfo`): `srv:Documents/DONE.md` „Feature `[2a-21]`“ → Offene Punkte.
+
+## Feature `[F-08]` — Wochenend-Event im Event-Symbol (Client-Teil)
+
+- **Zeit / Modell:** 25.12.2026, ca. 07:20–09:40 (Europe/Berlin) · Claude Opus 5.5 (Unteragent) · Hauptteil Server: `srv`-DONE „Feature `[F-08]` — Wochenend-Events (doppelter Drop)“.
+- **Auftrag (Projektinhaber, 25.12.2026 07:14):** „F-08 1. Passt für Uhrzeit 2. 18-20 Doppeltee Drop nur von Feldbossen, 20-22 doppelter Drop nur von Dungeon Endbossen, 22-24 doppelter Drop von Metinsteinen auf Farmmaps 3. ja 4. ja“ – (3) = Ankündigung + vorhandenes Event-Symbol (Stern aus `[2a-21]`) mit Restzeit.
+- **Branch-Prüfung:** nur `ki`; `main` unverändert (cl-src `1fa22c8`, cl `565a4a0`, srv-src `ff37302`, srv `baece27`, lokal und `origin`).
+- **Commits:** `cl@997eb0ef` (Python + 17 Sprachdateien, 18 Dateien, +124/−2). **`m2dev-client-src`: kein Code.**
+
+### Umsetzung
+- **Daten:** Der Server hängt während einer Wochenend-Phase an `BonusInfo` den Eintrag `wkdrop:<ziel>:<prozent>:<restsekunden>` an (`ziel` `fieldboss`, `dungeonboss`, `metin`; `prozent` = zusätzliche Drop-Würfe, doppelter Drop = 100). Gesendet bei Login/Kartenwechsel und bei jedem Phasenwechsel. Kein neues Paket, `game.py` unverändert (`__BonusInfo` nimmt den Eintrag schon an).
+- **`cl:assets/root/uiaffectshower.py`** Z. 125 `BONUS_WEEKEND_TARGET_DICT`, Z. 131 `_BonusWeekendLine`, Z. 192 (`__BuildEventToolTip`: Rate `wkdrop` → eigene Zeile). Zeile „Wochenend-Event: Doppelter Drop - Feldbosse“ / „… - Dungeon-Endbosse“ / „… - Metinsteine (Farm-Maps)“, bei anderem Mehrfachwert „Drop x3“; darunter wie bisher „noch 1h 23m“. Der Eintrag zählt **nicht** zur Summe „Gesamt mit Server-Bonus“ (kein EXP/Yang/Drop-Prozent). Unbekanntes Ziel → Rohtext.
+- **Texte:** 6 Schlüssel `BONUS_WEEKEND_LINE` (`SAA`), `BONUS_WEEKEND_DOUBLE`, `BONUS_WEEKEND_MULTI` (`SA`), `BONUS_WEEKEND_FIELDBOSS`, `BONUS_WEEKEND_DUNGEONBOSS`, `BONUS_WEEKEND_METIN` am Ende aller 17 `locale_game.txt` (de deutsch, übrige englisch); fehlt ein Schlüssel, englischer Ersatztext im Code. Bindestrich statt Gedankenstrich (Schriftart).
+- **Alter Client** (Stand `[2a-21]`): zeigt „fieldboss: wkdrop +100%“ mit Restzeit, keine Fehlermeldung; ganz alter Client (vor `[2a-21]`): wie bisher `Unknown Server Command BonusInfo` in `syserr.txt`.
+
+### Verifikation
+- `py_compile` und `pyflakes` `uiaffectshower.py`: 0 Meldungen (vorher 0).
+- Host-Testgerüst `/tmp/f08/cl/harness.py` (nicht im Repo; echtes `uiaffectshower.py`, `__BonusInfo` aus `game.py`, Ersatzmodule aus `[2a-21]`, echte `locale_game.txt` de/en): `wkdrop:fieldboss:100:5000` → de „Laufende Events | Wochenend-Event: Doppelter Drop - Feldbosse | noch 1h 23m“, en „Active events | Weekend event: Double drop - field bosses | remaining: 1h 23m“; `dungeonboss`/`metin` entsprechend; Wert 200 → „Drop x3“; zusammen mit Reichsbonus: Summe nur EXP +100 %; `-` → kein Stern. Gleiche Eingaben mit dem alten `uiaffectshower.py` (HEAD vor dem Commit): Rohzeilen, keine Ausnahme.
+- Gegenprobe mit dem echten Server (`srv`-DONE): empfangene `BonusInfo`-Zeilen bei Phasenbeginn/-ende (`wkdrop:fieldboss:100:60` …, danach `-`).
+- **Client-CI `51747730658`** (Stand `ki@e5c28ec`, ohne Code-Änderung in `cl-src`) **grün**; nur die 2 Fremdwarnungen (`C4005 WIN32_LEAN_AND_MEAN` FreeType, `LNK4075`), 0 Fehler. Python-Dateien werden im CI nicht geprüft.
+- Nicht möglich: Sichttest im echten Client (Windows, `[A-01]`).
+
+### Offene Punkte
+- ⚑ **Projektinhaber – Test unter Windows:** Packs `root` und `locale` neu bauen (`python pack.py --all`), Server mit `[F-08]` (neue `game`-Programme, `game.txt`, `CMD`, `locale_string.txt`). Als GM `/weekend start fieldboss 10` → Notice „Weekend event: Double drop from field bosses until hh:mm!“, Stern oben links, Tooltip „Wochenend-Event: Doppelter Drop - Feldbosse / noch 9m“; `/weekend start dungeonboss 10`, `/weekend start metin 10` → Zeile wechselt; `/weekend stop` → Notice „… ended …“, Stern verschwindet (wenn kein anderes Event läuft); `/weekend auto` → Zeitplan. Am Freitag 18:00 ohne GM-Eingriff prüfen.
