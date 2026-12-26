@@ -851,3 +851,29 @@ BONUS_WEEKEND_MULTI	Drop x%d	SA
 BONUS_WEEKEND_FIELDBOSS	Feldbosse
 BONUS_WEEKEND_DUNGEONBOSS	Dungeon-Endbosse
 BONUS_WEEKEND_METIN	Metinsteine (Farm-Maps)
+REGISTER_BUTTON	Registrieren
+REGISTER_TITLE	Konto erstellen
+REGISTER_LOGIN	Kontoname
+REGISTER_PASSWORD	Passwort
+REGISTER_PASSWORD2	Passwort wiederholen
+REGISTER_EMAIL	E-Mail
+REGISTER_SUBMIT	Erstellen
+REGISTER_CANCEL	Abbrechen
+REGISTER_HINT_LOGIN	Name: 4-16 Zeichen, a-z und 0-9
+REGISTER_HINT_PASSWORD	Passwort: 8-16 Zeichen, Buchstabe + Ziffer
+REGISTER_NO_SERVER	Bitte wähle zuerst einen Server.
+REGISTER_PROCESSING	Konto wird erstellt...
+REGISTER_ERR_LOGIN	Der Kontoname muss 4 bis 16 Zeichen lang sein\nund darf nur Buchstaben (a-z) und Ziffern enthalten.
+REGISTER_ERR_PASSWORD	Das Passwort muss 8 bis 16 Zeichen lang sein,\nmindestens einen Buchstaben und eine Ziffer enthalten\nund darf den Kontonamen nicht enthalten.\nKeine Umlaute oder Sonderbuchstaben (nur ASCII).
+REGISTER_ERR_PASSWORD_MISMATCH	Die Passwörter stimmen nicht überein.
+REGISTER_ERR_EMAIL	Bitte gib eine gültige E-Mail-Adresse ein.
+REGISTER_ERR_LOGIN_TAKEN	Dieser Kontoname ist bereits vergeben.
+REGISTER_ERR_EMAIL_TAKEN	Diese E-Mail-Adresse wird bereits verwendet.
+REGISTER_ERR_DISABLED	Die Registrierung ist zurzeit deaktiviert.
+REGISTER_ERR_RATE_LIMIT	Zu viele Versuche. Bitte versuche es später erneut.
+REGISTER_ERR_BUSY	Der Server ist ausgelastet. Bitte versuche es gleich noch einmal.
+REGISTER_ERR_ERROR	Das Konto konnte nicht erstellt werden.\nBitte versuche es später erneut.
+REGISTER_ERR_CONNECTION	Die Verbindung zum Server wurde unterbrochen.\nBitte versuche es erneut.
+REGISTER_OK_CONFIRM	Konto erstellt! Wir haben dir eine E-Mail geschickt.\nBitte bestätige deine E-Mail-Adresse über den Link,\ndanach kannst du dich einloggen.\nLöschcode für Charaktere: %s (bitte notieren)
+REGISTER_OK	Konto erstellt! Du kannst dich jetzt einloggen.\nLöschcode für Charaktere: %s (bitte notieren)
+LOGIN_FAILURE_UNCONFIRMED	Bitte bestätige zuerst deine E-Mail-Adresse.

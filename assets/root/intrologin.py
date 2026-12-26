@@ -21,6 +21,9 @@ import debugInfo
 # Language selection in the login window ([F-04a]: change = client restart)
 from uilocaleselector import LocaleSelector
 
+# Registrierung im Login-Fenster ([F-05b])
+import uiregister
+
 LOGIN_DELAY_SEC = 0.0
 SKIP_LOGIN_PHASE = False
 SKIP_LOGIN_PHASE_SUPPORT_CHANNEL = False
@@ -154,6 +157,10 @@ class LoginWindow(ui.ScriptWindow):
 		# Language selector ([F-04a])
 		self.localeSelector = None
 
+		# Registration window ([F-05b])
+		self.registerWindow = None
+		self.registerButton = None
+
 	def __del__(self):
 		net.ClearPhaseWindow(net.PHASE_WINDOW_LOGIN, self)
 		net.SetAccountConnectorHandler(0)
@@ -182,6 +189,7 @@ class LoginWindow(ui.ScriptWindow):
 			"WEBBLK"	: localeInfo.LOGIN_FAILURE_WEB_BLOCK,
 			"BADSCLID"	: localeInfo.LOGIN_FAILURE_WRONG_SOCIALID,
 			"AGELIMIT"	: localeInfo.LOGIN_FAILURE_SHUTDOWN_TIME,
+			"UNCONF"	: localeInfo.LOGIN_FAILURE_UNCONFIRMED,	# [F-05b] E-Mail noch nicht bestaetigt
 		}
 
 		self.loginFailureFuncDict = {
@@ -281,6 +289,13 @@ class LoginWindow(ui.ScriptWindow):
 			self.localeSelector.Destroy()
 			self.localeSelector = None
 
+		if self.registerWindow:
+			self.registerWindow.Destroy()
+			self.registerWindow = None
+		if self.registerButton:
+			self.registerButton.SetEvent(None)
+		self.registerButton = None
+
 		self.serverBoard = None
 		self.serverList = None
 		self.channelList = None
@@ -362,6 +377,10 @@ class LoginWindow(ui.ScriptWindow):
 
 	def OnConnectFailure(self):
 
+		# [F-05b] Verbindung fuer eine Registrierung fehlgeschlagen
+		if self.registerWindow and self.registerWindow.OnConnectFailure():
+			return
+
 		if self.isNowCountDown:
 			return
 
@@ -408,6 +427,23 @@ class LoginWindow(ui.ScriptWindow):
 
 		snd.PlaySound("sound/ui/loginfail.wav")
 
+	# [F-05b] Antwort der Auth auf die Registrierung (CAccountConnector -> OnRegisterResult)
+	def OnRegisterResult(self, result, deleteCode):
+		if self.registerWindow:
+			self.registerWindow.OnResult(result, deleteCode)
+
+	def __OnClickRegisterButton(self):
+		if not self.registerWindow:
+			self.registerWindow = uiregister.RegisterWindow(self.stream, ui.__mem_func__(self.PopupNotifyMessage))
+			self.registerWindow.SetRegisteredEvent(ui.__mem_func__(self.__OnRegistered))
+		self.registerWindow.Open()
+
+	def __OnRegistered(self, login):
+		if self.idEditLine:
+			self.idEditLine.SetText(login)
+		if self.pwdEditLine:
+			self.pwdEditLine.SetText("")
+
 	def __DisconnectAndInputID(self):
 		if self.connectingDialog:
 			self.connectingDialog.Close()
@@ -451,6 +487,12 @@ class LoginWindow(ui.ScriptWindow):
 			self.loginExitButton		= GetObject("LoginExitButton")
 
 			self.virtualKeyboard		= self.GetChild2("VirtualKeyboard")
+
+			# [F-05b] Knopf "Registrieren" (fehlt in aelteren uiscript-Dateien)
+			self.registerButton			= self.GetChild2("RegisterButton")
+			if self.registerButton:
+				self.registerButton.SetText(localeInfo.REGISTER_BUTTON)
+				self.registerButton.SetEvent(ui.__mem_func__(self.__OnClickRegisterButton))
 
 			if self.virtualKeyboard:
 				self.VIRTUAL_KEY_ALPHABET_UPPERS = Suffle(localeInfo.VIRTUAL_KEY_ALPHABET_UPPERS)

@@ -639,6 +639,20 @@ window = {
 
 					"text" : uiScriptLocale.LOGIN_EXIT,
 				},
+				## [F-05b] Registrierung (Text setzt intrologin.py: localeInfo.REGISTER_BUTTON)
+				{
+					"name" : "RegisterButton",
+					"type" : "button",
+
+					"x" : 60,
+					"y" : 104,
+
+					"default_image" : "d:/ymir work/ui/public/large_button_01.sub",
+					"over_image" : "d:/ymir work/ui/public/large_button_02.sub",
+					"down_image" : "d:/ymir work/ui/public/large_button_03.sub",
+
+					"text" : "",
+				},
 			),
 		},
 

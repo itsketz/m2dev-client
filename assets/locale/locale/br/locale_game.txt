@@ -854,3 +854,29 @@ BONUS_WEEKEND_MULTI	Drop x%d	SA
 BONUS_WEEKEND_FIELDBOSS	field bosses
 BONUS_WEEKEND_DUNGEONBOSS	dungeon end bosses
 BONUS_WEEKEND_METIN	metin stones (farm maps)
+REGISTER_BUTTON	Register
+REGISTER_TITLE	Create account
+REGISTER_LOGIN	Account name
+REGISTER_PASSWORD	Password
+REGISTER_PASSWORD2	Repeat password
+REGISTER_EMAIL	E-mail
+REGISTER_SUBMIT	Create
+REGISTER_CANCEL	Cancel
+REGISTER_HINT_LOGIN	Name: 4-16 characters, a-z and 0-9
+REGISTER_HINT_PASSWORD	Password: 8-16 characters, letter + digit
+REGISTER_NO_SERVER	Please select a server first.
+REGISTER_PROCESSING	Creating account...
+REGISTER_ERR_LOGIN	The account name must be 4 to 16 characters long\nand may only contain letters (a-z) and digits.
+REGISTER_ERR_PASSWORD	The password must be 8 to 16 characters long,\ncontain at least one letter and one digit\nand must not contain the account name.\nOnly characters without accents (ASCII).
+REGISTER_ERR_PASSWORD_MISMATCH	The passwords do not match.
+REGISTER_ERR_EMAIL	Please enter a valid e-mail address.
+REGISTER_ERR_LOGIN_TAKEN	This account name is already taken.
+REGISTER_ERR_EMAIL_TAKEN	This e-mail address is already in use.
+REGISTER_ERR_DISABLED	Registration is disabled at the moment.
+REGISTER_ERR_RATE_LIMIT	Too many attempts. Please try again later.
+REGISTER_ERR_BUSY	The server is busy. Please try again in a moment.
+REGISTER_ERR_ERROR	The account could not be created.\nPlease try again later.
+REGISTER_ERR_CONNECTION	The connection to the server was lost.\nPlease try again.
+REGISTER_OK_CONFIRM	Account created! We have sent you an e-mail.\nPlease confirm your e-mail address with the link,\nthen you can log in.\nCharacter deletion code: %s (please write it down)
+REGISTER_OK	Account created! You can log in now.\nCharacter deletion code: %s (please write it down)
+LOGIN_FAILURE_UNCONFIRMED	Please confirm your e-mail address first.
