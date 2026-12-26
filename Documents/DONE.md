@@ -780,3 +780,33 @@ Format nach den ersten Bytes (`Check` Z. 551), für alle **64 × 128**, **≤ 64
 ### Offene Punkte
 - ⚑ **Projektinhaber – Windows:** neue `Metin2.exe` (CI-Artefakt) + Packs `root` und `locale` (`python pack.py --all`), Server mit `[F-04a]`. Login-Fenster → Flagge Deutsch → Rückfrage → Client beendet sich und startet selbst neu (Sprache Deutsch, `config/locale.cfg` = `de`); nach dem Einloggen z. B. `/dice` → „Du hast gewürfelt: …“; zurück auf Englisch; gleiche Flagge → Rückfrage bestätigen, es passiert nichts. Falls der Neustart nicht startet: Hinweisfenster „Die Sprache wurde gespeichert …“ → melden.
 - Folgeschritte `cl:[F-04b]` (TODO).
+
+## `cl:[F-05b]` — Registrierung im Login-Fenster
+
+- **Zeit / Modell:** 26.12.2026 (Europe/Berlin) · Claude Opus 5.5 (Unteragent) · Hauptteil Server: `srv`-DONE „`[F-05b]` — Registrierung im Client“, Protokoll/Ablauf `srv:Documents/STRUKTUR.md` Kap. 4.15, Vertrag mit der Website `srv:Documents/db.md` Abschnitt 4a.
+- **Auftrag (Projektinhaber, 26.12.2026 20:04):** „Füge die Registrierung im Client hinzu.“ Client-Änderungen ausdrücklich erlaubt. Nicht Teil: Website/Mailer (`srv:[W-01]`), Lager-Passwort.
+- **Branch-Prüfung:** nur `ki`; `main` unverändert (cl-src `1fa22c8`, cl `565a4a0`, srv-src `ff37302`, srv `baece27`).
+- **Commits:** `src@2bb7df9` (C++, 4 Dateien, +174), `cl@fb14328d` (Python, uiscript, 17 Sprachdateien, 22 Dateien, +929).
+
+### Bestand vorher
+- Login nur über `CAccountConnector` (Auth): Verbindung → `GC::PHASE(HANDSHAKE)` → Schlüsseltausch (`KEY_CHALLENGE`/`KEY_COMPLETE`, `CNetworkStream`) → `GC::PHASE(AUTH)` → `CG::LOGIN3` (`AccountConnector.cpp` `__AuthState_RecvPhase`). Kein Paket und kein Fenster für neue Konten. Login-Fehler-Texte `intrologin.py` `loginFailureMsgDict`, unbekannte Codes → „unbekannter Fehler“ + Code.
+
+### Umsetzung
+- **Pakete** (`src/UserInterface/Packet.h`): `CG::ACCOUNT_REGISTER = 0x010D` (Z. 56), `GC::ACCOUNT_REGISTER_RESULT = 0x010E` (Z. 157), `EMAIL_MAX_NUM = 64` (Z. 445), `TPacketCGAccountRegister` (Z. 648 ff., 125 Byte: `login[31]`, `passwd[17]`, `email[65]`, `language[8]`), `TPacketGCAccountRegisterResult` (Z. 1245 ff., 9 Byte). Größen per `static_assert` in `AccountConnector.cpp` Z. 7–8 (Server gleich in `account_register.cpp`).
+- **`AccountConnector.cpp`:** `ConnectForRegister` (Z. 39) merkt Login/Passwort/E-Mail/Sprache (`GetLocaleName()`) und verbindet zur Auth; in `__AuthState_RecvPhase` (Z. 206) bei `PHASE_AUTH` – also erst **nach** dem Schlüsseltausch – `__AuthState_SendRegister` (Z. 68: Felder NUL-terminiert gekürzt, Passwort-Puffer und -String danach überschrieben) statt `LOGIN3`. `__AuthState_RecvRegisterResult` (Z. 92, Registrierung in `__AuthState_Process` Z. 174) trennt und ruft Python `OnRegisterResult(result, deleteCode)`. Trennt der Server ohne Antwort (z. B. altes Paket/Verbindung zu): `OnRemoteDisconnect` (Z. 348) → `OnRegisterResult(-1, 0)`. Ein normaler `Connect` löscht übrig gebliebene Registrierungsdaten.
+- **Python-Schnittstelle:** `net.ConnectToAccountServerForRegister(account_addr, account_port, login, password, email)` (`PythonNetworkStreamModule.cpp` Z. 310, Tabelle Z. 1493).
+- **Login-Fenster** (`cl:assets/root/intrologin.py`): Knopf `RegisterButton` (über `GetChild2`, Z. 492 – fehlt er in einer alten uiscript-Datei, kein Fehler), `__OnClickRegisterButton` (Z. 435) öffnet `uiregister.RegisterWindow`, `OnRegisterResult` (Z. 431) leitet weiter, `OnConnectFailure` (Z. 381) meldet Verbindungsfehler der Registrierung an das Fenster; nach Erfolg steht der Kontoname im Login-Feld. Neuer Login-Fehler `"UNCONF"` → `LOGIN_FAILURE_UNCONFIRMED` (Z. 192, „Bitte bestätige zuerst deine E-Mail-Adresse.“).
+- **Fenster** `cl:assets/root/uiregister.py` (neu) + `cl:assets/uiscript/uiscript/registerwindow.py` (neu, 300×236, Felder Kontoname, Passwort, Wiederholung, E-Mail, zwei Hinweiszeilen, Erstellen/Abbrechen): Vorprüfung mit denselben Regeln wie der Server (`srv:src/common/account_rules.h`: Name 4–16 `a-z0-9` (klein gemacht), Passwort 8–16 druckbares ASCII mit Buchstabe + Ziffer ohne Kontonamen, E-Mail-Syntax, 6–64) plus gleiche Wiederholung; Auth-Adresse aus der Serverwahl (`stream.account_addr/port`), ohne Serverwahl Hinweis; neue Pack-Dateien mit alter `Metin2.exe` (ohne `net.ConnectToAccountServerForRegister`) → Fehlermeldung statt Absturz; Zeitgrenze 30 s. Ergebnistexte je Code, Erfolg zeigt den 7-stelligen Löschcode für Charaktere einmal.
+- **Knopf** in `uiscript/loginwindow.py` Z. 644 (und `locale/ae/ui/loginwindow.py` Z. 645, RTL): `large_button` bei `x` 60, `y` 104 unter Anmelden/Beenden – Lage nur rechnerisch gewählt (⚑ Sichttest).
+- **Texte:** 26 neue Schlüssel (`REGISTER_*`, `LOGIN_FAILURE_UNCONFIRMED`) am Ende aller 17 `locale_game.txt`; de und en echt, die anderen 15 Sätze englisch. Zeilenumbrüche im Popup über `\n` (MR-15-Mehrzeilen-Popup).
+
+### Verifikation
+- **Paketgrößen** (Linux, `/tmp/f05b/cl/` mit der echten `Packet.h`/`ControlPackets.h` im Shim aus `/tmp/cl2b10`/`/tmp/f04a/cl`, Server-Gegenstück mit echter `packet_structs.h`): Client und Server je `0x010D`/`0x010E`, 125 Byte (Offsets login 4, passwd 35, email 52, language 117) und 9 Byte (bResult 4, dwDeleteCode 5) – identisch; zu lange Eingaben werden auf 30/16/64/7 Zeichen gekürzt und bleiben NUL-terminiert; keine Überschneidung der Header im Bereich `0x01xx`.
+- **Gegen den echten Server** (Test-Client mit demselben Paket, srv-DONE): Registrierung, Fehlerfälle, Rate-Limits, `UNCONF` beim Login, Bestätigung, Login OK.
+- **Python:** `py_compile` aller geänderten Dateien; `pyflakes`: `intrologin.py`, `loginwindow.py` (beide) unverändert dieselben Meldungen wie vorher, `uiregister.py` und `registerwindow.py` 0. Prüfregeln in Python gegen dieselben 39 Testfälle wie die C++-Regeln des Servers: 0 Abweichungen. Schlüsselprüfung mit dem echten `LoadLocaleFile` (`localeinfo.py`): alle 28 in `uiregister.py`/`intrologin.py` verwendeten Schlüssel in allen 17 Sätzen vorhanden.
+- **Client-CI `51997413349`** (`ki@2bb7df9`) **grün**; nur die 2 Fremdwarnungen (`C4005 WIN32_LEAN_AND_MEAN` FreeType, `LNK4075`).
+- Nicht möglich: Sichttest im echten Client (Windows).
+
+### Offene Punkte
+- ⚑ **Projektinhaber – Windows:** neue `Metin2.exe` (CI-Artefakt) + Packs `root`, `uiscript`, `locale` (`python pack.py --all`), Server mit `[F-05b]` (Migration!). Ablauf und Prüfschritte: srv-TODO ⚑ „`[F-05b]` Registrierung im Client einspielen und testen“. Lage des Knopfs und Aussehen des Fensters prüfen, ggf. `y`/Größen in den uiscript-Dateien anpassen.
+- Mail-Versand und Bestätigungsseite: Website `srv:[W-01]`.
