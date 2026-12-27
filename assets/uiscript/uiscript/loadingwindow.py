@@ -100,6 +100,17 @@ window = {
 
 					"image" : "d:/ymir work/ui/intro/loading/sw2_gauge_full.tga",
 				},
+				## [C-DESIGN-h] Stern aus dem Logo als Kopf des Ladebalkens (31x21, introloading.py setzt x ans Ende der Fuellung)
+				{
+					"name" : "GageHead",
+					"type" : "image",
+					"style" : ("not_pick",),
+
+					"x" : 70 - 15,
+					"y" : 25 + 14 - 10,
+
+					"image" : "d:/ymir work/ui/intro/loading/sw2_gauge_star.tga",
+				},
 			),
 		},
 	),

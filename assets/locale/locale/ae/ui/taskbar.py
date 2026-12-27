@@ -88,22 +88,15 @@ window = {
 
 					"images" :
 					(
-						ROOT + "mall/00.sub",
-						ROOT + "mall/01.sub",
-						ROOT + "mall/02.sub",
-						ROOT + "mall/03.sub",
-						ROOT + "mall/04.sub",
-						ROOT + "mall/05.sub",
-						ROOT + "mall/06.sub",
-						ROOT + "mall/07.sub",
-						ROOT + "mall/08.sub",
-						ROOT + "mall/09.sub",
-						ROOT + "mall/11.sub",
-						ROOT + "mall/12.sub",
-						ROOT + "mall/13.sub",
-						ROOT + "mall/14.sub",
-						ROOT + "mall/15.sub",
-						ROOT + "mall/16.sub",
+						## [C-DESIGN-h] Maus darueber: Drachen-Muenze heller, Stern auf dem Ring pulsiert (gen_assets.mall_coin)
+						ROOT + "mall/sw2_over_0.sub",
+						ROOT + "mall/sw2_over_1.sub",
+						ROOT + "mall/sw2_over_2.sub",
+						ROOT + "mall/sw2_over_3.sub",
+						ROOT + "mall/sw2_over_4.sub",
+						ROOT + "mall/sw2_over_5.sub",
+						ROOT + "mall/sw2_over_6.sub",
+						ROOT + "mall/sw2_over_7.sub",
 					)
 				},
 				{

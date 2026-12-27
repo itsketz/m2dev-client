@@ -43,6 +43,7 @@ class LoadingWindow(ui.ScriptWindow):
 		self.stream=stream
 		self.loadingImage=0
 		self.loadingGage=0
+		self.loadingGageHead=None
 		self.errMsg=0
 		self.update=0
 		self.playerX=0
@@ -70,6 +71,7 @@ class LoadingWindow(ui.ScriptWindow):
 			self.loadingImage=self.GetChild("BackGround")
 			self.errMsg=self.GetChild("ErrorMessage")
 			self.loadingGage=self.GetChild("FullGage")
+			self.loadingGageHead=self.GetChild2("GageHead")  # [C-DESIGN-h] optional
 		except:
 			import exception
 			exception.Abort("LodingWindow.Open - LoadScriptFile Error")
@@ -101,7 +103,7 @@ class LoadingWindow(ui.ScriptWindow):
 			scale = max(screenWidth / imgWidth, screenHeight / imgHeight)
 			self.loadingImage.SetScale(scale, scale)
 			self.loadingImage.SetPosition(int((screenWidth - imgWidth * scale) / 2), int((screenHeight - imgHeight * scale) / 2))
-		self.loadingGage.SetPercentage(2, 100)
+		self.__SetGage(2)
 
 		self.Show()
 
@@ -118,6 +120,7 @@ class LoadingWindow(ui.ScriptWindow):
 		self.loadStepList=[]
 		self.loadingImage=0
 		self.loadingGage=0
+		self.loadingGageHead=None
 		self.errMsg=0
 		self.ClearDictionary()
 		self.Hide()
@@ -133,9 +136,15 @@ class LoadingWindow(ui.ScriptWindow):
 		else:
 			self.update=0
 
+	def __SetGage(self, percent):
+		self.loadingGage.SetPercentage(percent, 100)
+		# [C-DESIGN-h] Stern am Ende der Fuellung (Balken 336 px ab x 70, Stern 31 px breit)
+		if self.loadingGageHead is not None:
+			self.loadingGageHead.SetPosition(70 + int(336 * percent / 100) - 15, 25 + 14 - 10)
+
 	def __SetProgress(self, p):
 		if self.loadingGage:
-			self.loadingGage.SetPercentage(2+98*p/100, 100)
+			self.__SetGage(2+98*p/100)
 
 	def DEBUG_LoadData(self, playerX, playerY):
 		self.playerX=playerX
