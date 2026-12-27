@@ -6,6 +6,8 @@ LOCALE_PATH = uiScriptLocale.EMPIRE_PATH
 ATALS_X = SCREEN_WIDTH * (282) / 800
 ATALS_Y = SCREEN_HEIGHT * (170) / 600
 
+SW2_TITLE_SCALE = min(SCREEN_WIDTH / 800.0, SCREEN_HEIGHT / 600.0)
+
 window = {
 	"name" : "SelectCharacterWindow",
 
@@ -73,10 +75,11 @@ window = {
 			"name" : "Title",
 			"type" : "expanded_image",
 
-			"x" : SCREEN_WIDTH * (410 - 346/2) / 800,
-			"y" : SCREEN_HEIGHT * (114 - 136/2) / 600,
-			"x_scale" : float(SCREEN_WIDTH) / 800.0,
-			"y_scale" : float(SCREEN_HEIGHT) / 600.0,
+			## [C-DESIGN-d] gleicher Faktor fuer x und y (vorher W/800 und H/600 -> bei 16:9 breitgezogen), gleicher Mittelpunkt
+			"x" : SCREEN_WIDTH * 410 / 800 - 346 * SW2_TITLE_SCALE / 2,
+			"y" : SCREEN_HEIGHT * 114 / 600 - 136 * SW2_TITLE_SCALE / 2,
+			"x_scale" : SW2_TITLE_SCALE,
+			"y_scale" : SW2_TITLE_SCALE,
 
 			"image" : LOCALE_PATH+"title.sub"
 		},

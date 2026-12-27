@@ -8,6 +8,14 @@ BOARD_Y = SCREEN_HEIGHT * (220) / 600
 
 BOARD_ITEM_ADD_POSITION = -40
 
+## [C-DESIGN-d] StarWorld 2: Hintergrund (1920x1080, 16:9) ohne Verzerrung bildschirmfuellend (wie Login),
+## Lichtkreis unter den Figuren bei x = 57 % (Figuren-Viewport x 270..W, root/introselect.py / introcreate.py).
+SW2_BG_W = 1920.0
+SW2_BG_H = 1080.0
+SW2_BG_SCALE = max(SCREEN_WIDTH / SW2_BG_W, SCREEN_HEIGHT / SW2_BG_H)
+SW2_BG_X = int((SCREEN_WIDTH - SW2_BG_W * SW2_BG_SCALE) / 2)
+SW2_BG_Y = int((SCREEN_HEIGHT - SW2_BG_H * SW2_BG_SCALE) / 2)
+
 window = {
 	"name" : "SelectCharacterWindow",
 
@@ -21,9 +29,9 @@ window = {
 	(
 		## Board
 		{
-			"name" : "BackGround", "type" : "expanded_image", "x" : 0, "y" : 0,
-			"x_scale" : float(SCREEN_WIDTH) / 1024.0, "y_scale" : float(SCREEN_HEIGHT) / 768.0,
-			"image" : "d:/ymir work/ui/intro/select/select.sub",
+			"name" : "BackGround", "type" : "expanded_image", "x" : SW2_BG_X, "y" : SW2_BG_Y,
+			"x_scale" : SW2_BG_SCALE, "y_scale" : SW2_BG_SCALE,
+			"image" : "d:/ymir work/ui/intro/select/sw2_select_bg.jpg",
 		},
 		## Name
 		{
