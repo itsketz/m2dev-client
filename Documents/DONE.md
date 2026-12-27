@@ -998,3 +998,25 @@ Stand 27.12.2026 · Claude Opus 5.5 (Unteragent) · Teil des Auftrags „erst di
 ### Offene Punkte
 - ⚑ **Projektinhaber – Windows:** Ordner **`fonts/`** (mit `cinzel.ttf` **und** `OFL.txt`) neben die `Metin2.exe` legen und in Installer/Patcher aufnehmen; Packs `root`, `locale`; Sichtprüfung `client_design.md` Kap. 3.2 (`[C-DESIGN-f]`).
 - Charakterwahl/Ladebildschirm-Texte bleiben Tahoma (Plan nannte sie als Möglichkeit) – bei Wunsch eigener Unterschritt.
+
+---
+
+## `cl:[C-DESIGN-g]` — Inventar/Charakterfenster-Details und Aufräumen (Phase 2, Schritt g)
+
+- **Zeit / Modell:** 27.12.2026 (Europe/Berlin) · Claude Opus 5.5 (Unteragent). Auftrag wie `[C-DESIGN-b]`.
+- **Branch-Prüfung:** nur `ki`; `main` unverändert (cl-src `1fa22c8`, cl `565a4a0`, srv-src `ff37302`, srv `baece27`).
+- **Commits:** `cl@ecb9c9ae` (Details, 3 Bilder), `cl@26508b5d` (Aufräumen, 35 Dateien entfernt), `src@3439b0f` (Werkzeuge), Doku.
+
+### Umsetzung
+- **Ausrüstungs-Puppe** des Inventars: `cl:assets/metin2_patch_w21_etc/ymir work/ui/equipment_bg_without_ring.tga` (benutzt, 155×187, TGA Typ 10 RLE 24 Bit) und `cl:assets/metin2_patch_dss_box/ymir work/ui/equipment_bg_with_ring.tga` (auskommentierte Variante, Typ 2 32 Bit) – Helligkeit auf dunkles Warmgrau, Umriss/Linien Silber; **gleiches Dateiformat** wie vorher.
+- `cl:assets/ETC/ymir work/ui/windows.dds` (512×512 DXT3, 26 von 133 Rechtecken aus `game/windows/*.sub`): Reiter `tab_button_small/middle/large_01..03`, `skill_tab_button_01/02` silbern, **aktiver Reiter** (`_03` bzw. Fertigkeits-Reiter `_02`) mit rotem Strich unten (wie der Pinselstrich unter dem aktiven Website-Reiter); `box_face` (Gesichtsrahmen), `sliderbar(_cursor)`, `btn_minus_*` silbern; `btn_plus_*`, `btn_bigplus_*` (Statuspunkte verteilen) rot; `equipment_base` (Ausrüstungsansicht anderer Spieler) wie die Puppe. Übrige Blöcke (Gesichter, Gruppen-/Emotions-Symbole, Messenger) byte-gleich.
+- **Aufräumen** (eigener Commit): 35 Dateien, die durch `[C-DESIGN-a]`/`[C-DESIGN-d]` unbenutzt wurden, entfernt (1,29 MB): `intro/login/{background_alpha,copyright,metin2_logo_1,metin2_logo_2}.sub` + `intrologin.dds`, `intro/loading/{00..23,gauge_empty,gauge_full,loading}.sub` + `introloading.dds`, `intro/select/select.jpg` + `select.sub`. **Geprüft vorher:** kein Verweis (auch nicht über Dateinamen allein, `ROOT_PATH`-Verkettungen oder `%`-Muster) in `cl:assets` (Python, Layouts, `.sub`, Texte) und im C++-Quelltext; `check_assets.py` danach: 0 neu fehlende Pfade, Login-/Lade-/Charakterwahl-Simulation läuft.
+- **Nicht entfernt (nur Befund):** `intro/pattern/intro_background.dds` (1024², 512 KB) hat ebenfalls keinen Verweis, war aber schon vor dem Design unbenutzt – Entscheidung Projektinhaber.
+- **Nicht geändert:** Sprachbilder in `locale/<xx>/ui/windows/` (Reiter „Status/Fertigk./Emotion/Auftrag“, Beschriftungen wie „Charakter-Status“, „verfügbar“ – je Sprache eigener Atlas `windows.dds`, 17 Sprachen) und `locale/<xx>/ui/select/name_*` – das wären Textbilder je Sprache; besser später durch Text (`TextLine`) ersetzen als 17 Atlanten neu zu zeichnen (eigener Schritt, s. TODO).
+
+### Verifikation
+- **Simulation** (kein echter Client): `/tmp/cdesign2/preview/b_fenster_{vorher_g,neu_g}_1280x720.png`, `g_inventar_zoom_{vorher,neu}.png`, `g_charakter_zoom_neu.png`.
+- `check_assets.py --base d039575c` bzw. nach dem Aufräumen gegen `ecb9c9ae`: 0 neu fehlende Pfade, `.sub` 0 Fehler (1564 nach dem Aufräumen), 3 geänderte Bilder gleiche Größe **und** gleiches TGA-Format (Prüfung neu: Typ/Bittiefe/Alpha wie vorher). `gen_assets.py g` zweimal byte-gleich. Kein Python/C++ geändert.
+
+### Offene Punkte
+- ⚑ **Projektinhaber – Windows:** Packs `ETC`, `metin2_patch_w21_etc`, `metin2_patch_dss_box` (bzw. `--all`); Sichtprüfung `client_design.md` Kap. 3.2 (`[C-DESIGN-g]`).
