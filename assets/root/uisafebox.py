@@ -262,6 +262,7 @@ class SafeboxWindow(ui.ScriptWindow):
 		import uiPickMoney
 		dlgPickMoney = uiPickMoney.PickMoneyDialog()
 		dlgPickMoney.LoadDialog()
+		dlgPickMoney.SetTitleName(localeInfo.PICK_MONEY_TITLE)	# [F-17] Yang-Eingabe
 		dlgPickMoney.SetAcceptEvent(ui.__mem_func__(self.OnPickMoney))
 		dlgPickMoney.Hide()
 

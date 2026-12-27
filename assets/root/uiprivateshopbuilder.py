@@ -286,6 +286,12 @@ class PrivateShopBuilder(ui.ScriptWindow):
 		if not self.priceInputBoard:
 			return True
 
+		# [F-17] ungueltige oder zu grosse Yang-Eingabe: Dialog bleibt offen
+		yangError = self.priceInputBoard.GetYangError()
+		if yangError:
+			chat.AppendChat(chat.CHAT_TYPE_INFO, yangError)
+			return True
+
 		# [F-15] Won + Yang; mindestens ein Teil > 0, Won hoechstens WON_MAX (Server prueft erneut)
 		price = self.priceInputBoard.GetYang()
 		wonPrice = self.priceInputBoard.GetWon()

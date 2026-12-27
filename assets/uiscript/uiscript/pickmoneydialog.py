@@ -30,12 +30,13 @@ window = {
 				## Money Slot
 				{
 					"name" : "money_slot",
-					"type" : "image",
+					"type" : "slotbar",	# [F-17] Breite wird in uipickmoney.py gesetzt
 
 					"x" : 20,
 					"y" : 34,
 
-					"image" : "d:/ymir work/ui/public/Parameter_Slot_02.sub",
+					"width" : 61,
+					"height" : 18,
 
 					"children" :
 					(
@@ -64,6 +65,18 @@ window = {
 							"text" : "/ 999999",
 						},
 					),
+				},
+
+				## [F-17] Vorschau "= 1.000.000 Yang" (nur bei Yang-Eingabe)
+				{
+					"name" : "preview",
+					"type" : "text",
+
+					"x" : 0,
+					"y" : 70,
+					"text" : "",
+					"text_horizontal_align" : "center",
+					"horizontal_align" : "center",
 				},
 
 				## Button

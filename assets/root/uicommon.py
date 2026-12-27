@@ -3,6 +3,8 @@ import localeInfo
 import app
 import ime
 import uiScriptLocale
+import moneyinput	# [F-17]
+import uiPickMoney	# [F-17] MoneyErrorText
 
 class PopupDialog(ui.ScriptWindow):
 
@@ -471,8 +473,10 @@ class MoneyInputDialog(ui.ScriptWindow):
 
 		self.moneyText.SetText(self.moneyHeaderText + localeInfo.NumberToMoneyString(money))
 
-# [F-15] Preis im Privatladen aus Won + Yang. Won 0..999.999 (WON_MAX im Server), Yang bis 9 Stellen.
-# GetWon()/GetYang() liefern ganze Zahlen (leer = 0); die Pruefung "beides 0" macht der Aufrufer.
+# [F-15] Preis im Privatladen aus Won + Yang. Won 0..999.999 (WON_MAX im Server), nur Ziffern.
+# [F-17] Yang mit k-Schreibweise bis GOLD_MAX - 1 (moneyinput.ParseMoney).
+# GetWon()/GetYang() liefern ganze Zahlen (leer oder ungueltig = 0); der Aufrufer prueft zuerst
+# GetYangError() und dann "beides 0".
 class PriceInputDialog(ui.ScriptWindow):
 
 	WON_MAX = 999999
@@ -500,10 +504,10 @@ class PriceInputDialog(ui.ScriptWindow):
 		getObject("YangUnit").SetText(localeInfo.MONETARY_UNIT0)
 
 		for edit in (self.wonValue, self.yangValue):
-			edit.SetNumberMode()
 			edit.OnIMEUpdate = ui.__mem_func__(self.__OnValueUpdate)
+		self.wonValue.SetNumberMode()	# [F-17] das Yang-Feld bleibt im Textmodus (k)
 		self.wonValue.SetMax(6)
-		self.yangValue.SetMax(9)
+		self.yangValue.SetMax(moneyinput.INPUT_MAX_CHARS)
 		self.wonValue.SetTabEvent(ui.__mem_func__(self.__FocusYang))
 		self.yangValue.SetTabEvent(ui.__mem_func__(self.__FocusWon))
 
@@ -556,7 +560,19 @@ class PriceInputDialog(ui.ScriptWindow):
 		return 0
 
 	def GetYang(self):
-		return self.__ToInt(self.yangValue.GetText())
+		try:
+			return moneyinput.ParseMoney(self.yangValue.GetText())
+		except moneyinput.MoneyInputError:
+			return 0
+
+	# [F-17] Fehlertext zur Yang-Eingabe oder None (leeres Feld ist erlaubt)
+	def GetYangError(self):
+		try:
+			moneyinput.ParseMoney(self.yangValue.GetText())
+		except moneyinput.MoneyInputError as error:
+			if error.code != moneyinput.ERROR_EMPTY:
+				return uiPickMoney.MoneyErrorText(error.code)
+		return None
 
 	def GetWon(self):
 		return self.__ToInt(self.wonValue.GetText())
@@ -571,4 +587,8 @@ class PriceInputDialog(ui.ScriptWindow):
 		for edit in (self.wonValue, self.yangValue):
 			if edit.IsFocus():
 				ui.EditLine.OnIMEUpdate(edit)
-		self.priceText.SetText(self.priceHeaderText + localeInfo.NumberToWonYangString(self.GetWon(), self.GetYang()))
+		if self.GetYangError():
+			price = "= ?"
+		else:
+			price = localeInfo.NumberToWonYangString(self.GetWon(), self.GetYang())
+		self.priceText.SetText(self.priceHeaderText + price)

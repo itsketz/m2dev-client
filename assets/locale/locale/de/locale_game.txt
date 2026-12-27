@@ -884,4 +884,6 @@ EXCHANGE_NO_WON	Du besitzt keine Won.
 SHOP_NOT_ENOUGH_WON	Nicht genug Won
 PRIVATE_SHOP_WON_TOO_HIGH	Ein Won-Preis darf höchstens %s betragen.
 PRIVATE_SHOP_PRICE_EMPTY	Bitte gib einen Preis in Won und/oder Yang ein.
+MONEY_INPUT_INVALID	Ungültiger Betrag. Beispiele: 5000, 10k, 1,5kk, 1kkk
+MONEY_INPUT_TOO_LARGE	Der Betrag darf höchstens %s sein.
 INVENTORY_WON_TOOLTIP	Won: Beim Lagerverwalter 100.000.000 Yang gegen 1 Won tauschen.
