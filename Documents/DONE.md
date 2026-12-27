@@ -891,3 +891,30 @@ Stand 27.12.2026 · Claude Opus 5.5 (Unteragent) · Teil des Auftrags „erst di
 - **Ursache:** `cl:assets/root/localeinfo.py` `NumberToSecondaryCoinString` nutzt `MONETARY_UNIT_JUN`; der Schlüssel steht in keiner der 17 `locale_game.txt` → `NameError` beim Preis in Zweitwährung (`uitooltip.py` `AppendPriceBySecondaryCoin`).
 - **Lösung:** `unit = globals().get('MONETARY_UNIT_JUN', '')` – ohne Schlüssel Zahl ohne Einheit (`'1.234.567'`), mit Schlüssel wie vorher (`'1.234.567 Jun'`); Funktion mit beiden Fällen getestet, `pyflakes` eine Meldung weniger (`undefined name 'MONETARY_UNIT_JUN'`).
 - **Offen (Projektinhaber):** Name der Zweitwährung festlegen → Schlüssel `MONETARY_UNIT_JUN` in alle 17 `locale_game.txt` (kein Name erfunden). Pack `root` neu bauen.
+
+---
+
+## `cl:[C-DESIGN-c]` — Knöpfe und Slots in `public.dds` (Phase 2, Schritt c)
+
+- **Zeit / Modell:** 27.12.2026 (Europe/Berlin) · Claude Opus 5.5 (Unteragent). Auftrag wie `[C-DESIGN-b]` (Projektinhaber 27.12.2026 03:40).
+- **Branch-Prüfung:** nur `ki`; `main` unverändert (cl-src `1fa22c8`, cl `565a4a0`, srv-src `ff37302`, srv `baece27`).
+- **Commits:** `cl@e7db0ce2` (`public.dds`), `src@e900182` (Werkzeuge), Doku.
+
+### Umsetzung
+- **`cl:assets/ETC/ymir work/ui/public.dds`** (256×512, DXT3, keine Mipmaps – wie vorher): **66 der 118** `.sub`-Rechtecke neu gezeichnet, **alle Rechtecke/Größen unverändert** (die `.sub`-Dateien sind nicht angefasst):
+  - alle Textknöpfe `large/middle/small/xsmall/xlarge/big/xlarge_thin/small_thin_button_01..03`: dunkler Verlauf mit `--rule`-Rand wie die dunklen Phase-1-Login-Knöpfe; Über-Zustand hellerer Rand (`--muted`) + roter Strich unten (wie die Website-Navigation), gedrückt dunkler.
+  - `close_button_*`, `minimize_button_*` (15×15): dunkel mit silbernem ×/–, Über rot `#c8231b` mit weißem Zeichen, gedrückt dunkelrot.
+  - Bildlauf: `scrollbar(_thin|_small_thin)_up/down_button_*` dunkle Quadrate mit Silber-Dreieck (Über: roter Strich), `scrollbar(_thin|_small_thin)_middle_button_*` grau-silberne Griffe.
+  - `parameter_slot_00..06` (Wertefelder im Charakterfenster u. a.) wie die Website-Eingabefelder (`#0f0d0c`, Unterkante `#4a4440`); `slot_base` (alle Inventar-/Lager-/Schnellleisten-Slots) wie `.slot` (`#141110`, Rand `#2c2725`, Ecken abgeschrägt); `slot_cover_button_01..04` (Mitte durchsichtig; Über goldener Rand wie `.slot.filled`, gedrückt rot, gesperrt abgedunkelt); `check_image` goldener Haken.
+  - **Unverändert (byte-gleiche 4×4-Blöcke):** Ziffern `number/`, `number2/`, Slot-Effekte `slotactiveeffect/`, `slotfinishcooltimeeffect/`, IME-Kandidatentafel, `slot_toggle` – insgesamt 3843 von 8192 Blöcken unverändert.
+- **Werkzeug:** `src:tools/design/gen_assets.py` Schritt `c` liest die Vorlage `public.dds` aus `cl@7922dc45` (vor Phase 2) und die Rechtecke aus den `.sub`-Dateien. **Eigener DXT3-Kodierer:** Pillow 13 schreibt DXT3 fehlerhaft (getestet: in jeder 4er-Gruppe bekommt Pixel 2 den Alpha-Wert von Pixel 3; Linear-Size im Kopf falsch) – der eigene Kodierer schreibt Alpha exakt (4 Bit), Farben per Hauptachsen-Anpassung, Kopf wie die Gameforge-Dateien (Flags `0x81007`, Linear-Size = Datenlänge, `DXT3`); Gegenprobe: eigener Dekodierer = Pillow-Dekodierer (±1), Pillow liest die neue Datei. Unveränderte Blöcke werden aus der Vorlage übernommen. Erneuter Lauf byte-gleich.
+
+### Verifikation
+- **Simulation** (kein echter Client): `/tmp/cdesign2/preview/c_knoepfe_vorher_1280x720.png`, `c_knoepfe_neu_1280x720.png`, `c_knoepfe_neu_zoom.png` – Spieloptionen (`gameoptiondialog.py`), Systemmenü (`systemdialog.py`), Frage-Dialog (`questiondialog.py`), Inventar, Zustandstafel aller Knopfgrößen normal/über/gedrückt, Slots/Deckel/Haken/Wertefeld.
+- `check_assets.py --base b9e8c603`: 0 neu fehlende Pfade, 1596 `.sub` im Atlas (0 Fehler, 7 Bestand), `public.dds` 256×512 DXT3 → 256×512 DXT3. DDS-Kopf gegen `src/EterImageLib/DDSTextureLoader9.cpp` geprüft (Größe 124, Pixelformat 32, kein Cubemap/Volume, Mipmaps 0 → 1 Ebene).
+- Kein Python/C++ geändert → kein `pyflakes`/CI nötig; keine neuen Texte.
+- Nicht möglich: Sichttest im echten Client.
+
+### Offene Punkte
+- ⚑ **Projektinhaber – Windows:** Pack `ETC` neu bauen; Sichtprüfung `client_design.md` Kap. 3.2 (`[C-DESIGN-c]`).
+- Knöpfe außerhalb von `public.dds` (Taskleiste, Charakterwahl, Fenster-Reiter in `windows.dds`/`game/windows/*`) folgen in `[C-DESIGN-d]`, `[C-DESIGN-e]`, `[C-DESIGN-g]`.
