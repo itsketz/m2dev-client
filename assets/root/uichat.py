@@ -487,9 +487,10 @@ class ChatInputSet(ui.Window):
 ## ChatWindow
 class ChatWindow(ui.Window):
 
-	BOARD_START_COLOR = grp.GenerateColor(0.0, 0.0, 0.0, 0.0)
-	BOARD_END_COLOR = grp.GenerateColor(0.0, 0.0, 0.0, 0.8)
-	BOARD_MIDDLE_COLOR = grp.GenerateColor(0.0, 0.0, 0.0, 0.5)
+	# [C-DESIGN-e] Chat-Hintergrund im Ton der Website (--ink #0b0a09) statt reinem Schwarz
+	BOARD_START_COLOR = grp.GenerateColor(0.0435, 0.0395, 0.0355, 0.0)
+	BOARD_END_COLOR = grp.GenerateColor(0.0435, 0.0395, 0.0355, 0.8)
+	BOARD_MIDDLE_COLOR = grp.GenerateColor(0.0435, 0.0395, 0.0355, 0.55)
 	CHAT_OUTLINE_COLOR = grp.GenerateColor(1.0, 1.0, 1.0, 1.0)
 
 	EDIT_LINE_HEIGHT = 25
