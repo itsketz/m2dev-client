@@ -817,6 +817,7 @@ UI_CLOSE	Κλείσιμο
 UI_DEF_FONT	Tahoma:12
 UI_DEF_FONT_LARGE	Tahoma:14
 UI_DEF_FONT_SMALL	Tahoma:9
+UI_TITLE_FONT	Tahoma:12
 UI_DENY	Απόρριψε
 UI_ITEM	Αντικείμενο
 UI_LEFT_TIME	Χρόνος που απομένει: %d Δευτ.

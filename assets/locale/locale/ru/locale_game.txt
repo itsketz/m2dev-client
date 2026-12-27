@@ -817,6 +817,7 @@ UI_CLOSE	Закрыть
 UI_DEF_FONT	Tahoma:12
 UI_DEF_FONT_LARGE	Tahoma:14
 UI_DEF_FONT_SMALL	Tahoma:9
+UI_TITLE_FONT	Tahoma:12
 UI_DENY	Отказать
 UI_ITEM	Предмет
 UI_LEFT_TIME	Оставш.время: %d Сек.

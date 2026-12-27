@@ -815,6 +815,7 @@ UI_CLOSE	Schließen
 UI_DEF_FONT	Tahoma:12
 UI_DEF_FONT_LARGE	Tahoma:14
 UI_DEF_FONT_SMALL	Tahoma:9
+UI_TITLE_FONT	Cinzel:13
 UI_DENY	Ablehnen
 UI_ITEM	Gegenstand
 UI_LEFT_TIME	Verbleibende Zeit: %d Sek.

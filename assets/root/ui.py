@@ -7,6 +7,7 @@ import item
 import skill
 import localeInfo
 import dbg
+import os
 # MARK_BUG_FIX
 import guild
 # END_OF_MARK_BUG_FIX
@@ -39,6 +40,29 @@ def RegisterToolTipWindow(type, createToolTipWindow):
 	createToolTipWindowDict[type]=createToolTipWindow
 
 app.SetDefaultFontName(localeInfo.UI_DEF_FONT)
+
+# [C-DESIGN-f] Titelschrift der Fenster: Schluessel UI_TITLE_FONT (locale_game.txt, z. B. "Cinzel:13"; ru/gr/ae Tahoma).
+# Cinzel (SIL OFL 1.1) liegt als fonts/cinzel.ttf neben der Metin2.exe (nicht im Pack). Fehlt die Datei oder der
+# Schluessel, bleibt die normale Schrift - sonst wuerde der Titel ohne Schrift gar nicht gezeichnet.
+TITLE_TEXT_RGB = (0.9569, 0.9490, 0.9333) # --silver-hi #f4f2ee
+def GetTitleFontName():
+	name = getattr(localeInfo, "UI_TITLE_FONT", "")
+	if not name:
+		return localeInfo.UI_DEF_FONT
+	face = name.split(":")[0].strip().lower()
+	if face not in ("tahoma", "arial", "verdana", "gulim") and not os.path.exists("fonts/%s.ttf" % face):
+		return localeInfo.UI_DEF_FONT
+	return name
+
+def FitTitleFont(textLine, maxWidth):
+	# [C-DESIGN-f] Cinzel ist ~10 % breiter als Tahoma: passt ein Titel nicht neben den Schliessen-Knopf,
+	# bekommt nur dieser Titel die normale Schrift (Text danach neu setzen, damit neu gesetzt wird).
+	(width, height) = textLine.GetTextSize()
+	if width > maxWidth and getattr(textLine, "fontName", localeInfo.UI_DEF_FONT) != localeInfo.UI_DEF_FONT:
+		text = textLine.GetText()
+		textLine.SetFontName(localeInfo.UI_DEF_FONT)
+		textLine.SetText("") # gleicher Text wuerde sonst nicht neu gesetzt (CGraphicTextInstance::SetValue)
+		textLine.SetText(text)
 
 ## Window Manager Event List##
 ##############################
@@ -1916,6 +1940,8 @@ class BoardWithTitleBar(Board):
 
 		titleName = TextLine()
 		titleName.SetParent(titleBar)
+		titleName.SetFontName(GetTitleFontName()) # [C-DESIGN-f]
+		titleName.SetFontColor(*TITLE_TEXT_RGB)
 		titleName.SetPosition(0, 4)
 		titleName.SetWindowHorizontalAlignCenter()
 		titleName.SetHorizontalAlignCenter()
@@ -1935,13 +1961,21 @@ class BoardWithTitleBar(Board):
 		self.titleBar.SetWidth(width - 15)
 		#self.pickRestrictWindow.SetSize(width, height - 30)
 		Board.SetSize(self, width, height)
+		if getattr(self, "titleText", None): # [C-DESIGN-f] Breite geaendert -> Titelschrift neu pruefen
+			self.SetTitleName(self.titleText)
 		self.titleName.UpdateRect()
 
 	def SetTitleColor(self, color):
 		self.titleName.SetPackedFontColor(color)
 
 	def SetTitleName(self, name):
+		titleFont = GetTitleFontName() # [C-DESIGN-f]
+		if getattr(self.titleName, "fontName", None) != titleFont:
+			self.titleName.SetFontName(titleFont)
+			self.titleName.SetText("")
+		self.titleText = name
 		self.titleName.SetText(name)
+		FitTitleFont(self.titleName, self.titleBar.GetWidth() - 38)
 
 	def SetCloseEvent(self, event):
 		self.titleBar.SetCloseEvent(event)
@@ -3379,6 +3413,9 @@ class PythonScriptLoader(object):
 			fontName = value["fontname"]
 			window.SetFontName(fontName)
 
+		elif isinstance(parentWindow, TitleBar): # [C-DESIGN-f] Fenstertitel in der Titelschrift
+			window.SetFontName(GetTitleFontName())
+
 		if "text_horizontal_align" in value:
 			if "left" == value["text_horizontal_align"]:
 				window.SetHorizontalAlignLeft()
@@ -3405,6 +3442,8 @@ class PythonScriptLoader(object):
 			window.SetFontColor(float(value["r"]), float(value["g"]), float(value["b"]))
 		elif "color" in value:
 			window.SetPackedFontColor(value["color"])
+		elif isinstance(parentWindow, TitleBar): # [C-DESIGN-f] Titel Silber wie die Website-Ueberschriften
+			window.SetFontColor(*TITLE_TEXT_RGB)
 		else:
 			window.SetFontColor(0.8549, 0.8549, 0.8549)
 
@@ -3413,6 +3452,8 @@ class PythonScriptLoader(object):
 				window.SetOutline()
 		if True == ("text" in value):
 			window.SetText(value["text"])
+			if isinstance(parentWindow, TitleBar) and not ("fontsize" in value or "fontname" in value):
+				FitTitleFont(window, parentWindow.GetWidth() - 38) # [C-DESIGN-f]
 
 		self.LoadDefaultData(window, value, parentWindow)
 
