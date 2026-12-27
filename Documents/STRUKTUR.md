@@ -71,6 +71,7 @@ m2dev-client-src/
 │                          alte .sln/.vcproj liegen nur in vendor/-Bibliotheken)
 ├── .github/workflows/     CI: Windows-Build (Standard RelWithDebInfo), Artefakt output_win mit VERSION.txt + SHA256SUMS.txt
 ├── src/                   Eigener Code (15 statische Libs + 3 Executables)
+├── tools/design/          [C-DESIGN-a] Bild-Generator, Pfad-/Formatprüfung und Vorschau-Simulation für das StarWorld-2-Design (Documents/client_design.md)
 ├── extern/
 │   ├── include/           Header für DirectX 9/D3DX9, DirectInput, Granny, SpeedTree, Python 3.14,
 │   │                      WebView2, WIL, stb_image(+write), miniaudio, argparse, pcg; utf8.h = eigener Projekt-Header
@@ -137,7 +138,7 @@ m2dev-client/
     ├── PackMaker.exe     Vorgebaute Kopie des Tools
     ├── root/             Python-Kern der Oberfläche (~77 Skripte, ~40k Zeilen) → root.pck
     ├── uiscript/         Fenster-Layouts als Python-Dicts (uiscript/*.py)
-    ├── uiloading/        Ladebildschirme
+    ├── uiloading/        Ladebildschirme (seit [C-DESIGN-a] nur noch uiloading/starworld2/loading0..2.jpg, 1920×1080)
     ├── locale/locale/<xx>/  17 Sprachen (ae br cz de dk en es fr gr hu it nl pl pt ro ru tr) + common/:
     │                     item_proto, mob_proto, itemdesc.txt, skilldesc.txt, locale_game.txt,
     │                     locale_interface.txt, insult.txt, ui/ (sprachabhängige Layouts/Bilder)
@@ -262,6 +263,7 @@ Anfrage (Modell, Textur, Sound …)
 
 - **Pack-Format** (`PackLib/config.h`): Header (Anzahl, Datenbeginn, Nonce) + Index aus `TPackFileEntry` (Name max. 260 Zeichen, Offset, Größen, Verschlüsselungs-Flag, Nonce) + Daten. Index ist mit dem Header-Nonce verschlüsselt, Nutzdaten zstd-komprimiert, nur `.py` zusätzlich verschlüsselt. Schlüssel ist fest einkompiliert und muss zwischen PackMaker und Client identisch sein.
 - **Festplatten-Fallback:** Nicht in Packs gefundene Pfade werden von der Platte gelesen (z. B. `bgm/*.mp3`).
+- **UI-Bilder/Design** (Bestandsaufnahme `[C-DESIGN-a]`, Details `Documents/client_design.md` Kap. 1): Bildlader `CGraphicImageTexture::CreateFromMemoryFile` DDS → stb_image → D3DX, Größen ohne Zweierpotenz-Zwang; `.sub` = Rechteck in einem Atlas (`version 1.0` Suchpfad `d:/ymir work/ui/`, `2.0` Ordner der `.sub`); Pack-Liste fest in `UserInterface.cpp` (`packFiles`); Schrift FreeType, `fonts/<name>.ttf` vor `C:\Windows\Fonts`; Fenstertitel `localeInfo.APP_TITLE` („StarWorld 2“), Symbol `src/UserInterface/starworld2.ico`.
 - **Locale-Daten** (`LoadLocaleData`): `item_list.txt`, `item_proto`, `itemdesc.txt`, `mob_proto`, `SkillDesc.txt`, `SkillTable.txt`, `insult.txt` aus `locale/<xx>` bzw. `locale/common`.
 
 ### 4.6 Rendering

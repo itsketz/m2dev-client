@@ -810,3 +810,35 @@ Format nach den ersten Bytes (`Check` Z. 551), für alle **64 × 128**, **≤ 64
 ### Offene Punkte
 - ⚑ **Projektinhaber – Windows:** neue `Metin2.exe` (CI-Artefakt) + Packs `root`, `uiscript`, `locale` (`python pack.py --all`), Server mit `[F-05b]` (Migration!). Ablauf und Prüfschritte: srv-TODO ⚑ „`[F-05b]` Registrierung im Client einspielen und testen“. Lage des Knopfs und Aussehen des Fensters prüfen, ggf. `y`/Größen in den uiscript-Dateien anpassen.
 - Mail-Versand und Bestätigungsseite: Website `srv:[W-01]`.
+
+## `cl:[C-DESIGN-a]` — Client-Look wie die Homepage (Phase 1)
+
+- **Zeit / Modell:** 27.12.2026 (Europe/Berlin) · Claude Opus 5.5 (Unteragent).
+- **Auftrag (Projektinhaber, 27.12.2026 01:02):** „Ich möchte das Design des Clients an die homepage anpassen, bitte bereite dies vor/setzte um wenn du kannst“. Nur Design, keine Spiel-/Server-Änderung.
+- **Branch-Prüfung:** nur `ki`; `main` unverändert (cl-src `1fa22c8`, cl `565a4a0`, srv-src `ff37302`, srv `baece27`).
+- **Commits:** `cl@2664f2fb` (Login, Laden, Fenstertitel, 103 Dateien), `cl@67b3b76e` (Bildschirmtastatur, Tafel-Lage, Ladebild 1), `src@947fa8e` (Symbol/Versionsinfo, 5 Dateien), `src@110bb95` (Werkzeuge `tools/design/`), Doku (dieser Eintrag, `Documents/client_design.md`).
+
+### Bestand vorher
+- Login: Metin2-Bild `intro/login/login.jpg` (1024×768 im 1024er-Atlas) zweimal übereinander, **verzerrt** auf den Bildschirm gestreckt; Login-Tafel `loginwindow.sub` (208×107, Gameforge-Atlas `login.dds`); Knöpfe aus `public.dds`; helle Bildschirmtastatur mit schwarzer Schrift; „Registrieren“ ([F-05b]) ragte über die Tafel in die Tastatur.
+- Laden: 23 Metin2-Ladebilder (800×600/1024×768), verzerrt skaliert, Zahnrad-Animation und Bronze-Balken (`introloading.dds`).
+- Fenstertitel `METIN2` (`localeinfo.py`), Symbol `metin2.ico` (16/32 px, 8 Bit), Versionsinfo „Metin2Client“.
+- Volle Bestandsaufnahme (Pack-Kette, `.sub`, Bildlader, Layouts, Schrift, Titel/Symbol): `Documents/client_design.md` Kap. 1.
+
+### Umsetzung
+- **Login** (`cl:assets/uiscript/uiscript/loginwindow.py`, gleich in `cl:assets/locale/locale/ae/ui/loginwindow.py`): Kopf `SW2_*` (Z. 18–42) rechnet Hintergrund seitentreu bildschirmfüllend (`max(W/1920, H/1080)`, mittig beschnitten) und Logo-Größe/Lage (zwischen Sprachleiste und Serverliste, ≤ 40 % Höhe, ab 900 px Höhe 1024er-, sonst 512er-Textur). Neue Bilder in `cl:assets/ETC/ymir work/ui/intro/login/`: `sw2_login_bg.jpg`, `sw2_logo_l/s.tga`, `sw2_loginboard.tga` (208×132), `sw2_panel_{server,connect,vkey}.tga` (als `not_pick`-Kind über der `ThinBoard`-Fläche), Knöpfe `sw2_btn_{red,dark}_0{1,2,3}.tga` (88×21), `sw2_btn_small_0{1,2,3}.tga` (43×21); 18 Tastaturtasten `vkey/key_*.tga` in gleicher Größe dunkel ersetzt, Tastenbeschriftung Silber (`cl:assets/root/intrologin.py` Z. 553). Texte Silber über `r/g/b` (nicht gepackt, s. TODO-Prüfpunkt), Trennlinien `#4a443e`. Login-/Verbindungstafel 24 px höher (`SCREEN_HEIGHT - 434`). Namen und Ereignisse aller Elemente, Sprachwahl [F-04a] und Registrieren [F-05b] unverändert.
+- **Laden:** `cl:assets/root/introloading.py` Z. 79 ff. – 3 eigene Bilder `cl:assets/uiloading/ymir work/uiloading/starworld2/loading0..2.jpg` (1920×1080), seitentreue Skalierung + Zentrierung, Schutz gegen Breite 0; `cl:assets/uiscript/uiscript/loadingwindow.py`: Glutring `intro/loading/sw2_spin_00..23.tga` (70×74), Balken `sw2_gauge_empty/full.tga` (336×30, rot → gold).
+- **Titel/Symbol:** `cl:assets/root/localeinfo.py` Z. 7 `APP_TITLE = 'StarWorld 2'`; `src:src/UserInterface/starworld2.ico` (aus dem Website-Symbol, 16–256 px) statt `metin2.ico`, `UserInterface.rc` (`IDI_METIN2`, `FileDescription`/`ProductName`, `IDS_APP_NAME`), `StdAfx.h` `APP_NAME`, `Locale.cpp` Z. 175 Titel des Neustart-Hinweises.
+- **Entfernt** (unbenutzt geworden): 23 Metin2-Ladebilder samt `.sub` (≈ 11 MB), `intro/login/login.jpg/.sub/.dds`, `loginwindow.sub`.
+- **Bildquellen:** nur Projektmaterial – Original-Logo des Inhabers und daraus freigestellte Teile (Website-Build), Website-Symbol und -Körnung; Rauch, Glut, Rahmen, Knöpfe, Tasten, Ladeanzeige prozedural (`src:tools/design/gen_assets.py`, deterministisch, nachgeprüft: erneuter Lauf = byte-gleich). Keine Fremdgrafik, keine Spielgrafik Dritter.
+- **Pack-Liste:** keine Änderung nötig – alle Dateien liegen in bestehenden Packs (`ETC`, `uiloading`, `root`, `uiscript`, `locale`).
+
+### Verifikation
+- **Simulation** (kein echter Client; Pillow setzt die echten Dateien an den aus den uiscript-Dateien gelesenen Positionen zusammen, Schrift DejaVu statt Tahoma): `/tmp/cdesign/preview/` (nicht im Repo) – Login (Serverwahl/Anmelden) 1920×1080 und 1280×720, Anmelden 2560×1440 und 1024×768, „vorher“ 1920×1080, 3 Ladebilder. Dabei gefunden und behoben: Überlappung Registrieren/Tastatur, harte Unterkante des Drachenkopfs im Ladebild 1.
+- `tools/design/check_assets.py`: 64 Bildpfade (6 Auflösungen, beide `loginwindow.py`, `loadingwindow.py`, `introloading.py`) alle in Pack-Ordnern vorhanden; alle TGA Typ 2/32 Bit/8 Bit Alpha, JPG baseline 1920×1080, ICO 7 Größen; 0 Fehler.
+- `py_compile` aller geänderten Python-Dateien; `pyflakes` gegen den Stand davor: `intrologin.py`, `introloading.py`, `loadingwindow.py`, `localeinfo.py` gleiche Meldungen, `loginwindow.py` (beide) nur noch 11 statt 13 Falschmeldungen `SCREEN_WIDTH/HEIGHT` (vom Loader gesetzt), keine neue Meldungsart.
+- **Client-CI `52030005603`** (`ki@947fa8e`) **grün**; nur die 2 Fremdwarnungen (`C4005 WIN32_LEAN_AND_MEAN` FreeType, `LNK4075`).
+- Nicht möglich: Start/Sichttest im echten Client (Windows/DirectX).
+
+### Offene Punkte
+- ⚑ **Projektinhaber – Windows:** neue `Metin2.exe` (CI-Artefakt) + Packs `root`, `uiscript`, `locale`, `ETC`, `uiloading` (`python pack.py --all`); Sichtprüfung nach `client_design.md` Kap. 3 (Auflösungen, Knopfzustände, Tastatur, `ae`, Ladebildschirm, Fenstertitel/Symbol, `syserr.txt`).
+- Phase 2+ (`[C-DESIGN-b]`…`[C-DESIGN-g]`, Plan mit Asset-Liste, Palette, Schrift/Lizenz, Aufwand): `client_design.md` Kap. 4, TODO `[C-DESIGN]`.
