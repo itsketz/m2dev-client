@@ -692,7 +692,12 @@ class ItemToolTip(ToolTip):
 			attrSlot.append(shop.GetItemAttribute(slotIndex, i))
 
 		self.AddItemData(itemVnum, metinSlot, attrSlot)
-		self.AppendPrice(price)
+		# [F-15] Privatladen: Preis aus Won + Yang
+		wonPrice = shop.GetItemWonPrice(slotIndex) if hasattr(shop, 'GetItemWonPrice') else 0
+		if wonPrice > 0:
+			self.AppendPriceWonYang(wonPrice, price)
+		else:
+			self.AppendPrice(price)
 
 	def SetShopItemBySecondaryCoin(self, slotIndex):
 		itemVnum = shop.GetItemID(slotIndex)
@@ -758,7 +763,8 @@ class ItemToolTip(ToolTip):
 		self.ClearToolTip()
 		self.itemWindowType = None
 		self.itemSlotIndex = privateShopSlotIndex
-		self.AppendSellingPrice(shop.GetPrivateShopItemPrice(invenType, invenPos))
+		wonPrice = shop.GetPrivateShopItemWonPrice(invenType, invenPos) if hasattr(shop, 'GetPrivateShopItemWonPrice') else 0	# [F-15]
+		self.AppendSellingPrice(shop.GetPrivateShopItemPrice(invenType, invenPos), wonPrice)
 
 		metinSlot = []
 		for i in range(player.METIN_SOCKET_MAX_NUM):
@@ -1750,13 +1756,21 @@ class ItemToolTip(ToolTip):
 		self.AppendSpace(5)
 		self.AppendTextLine(localeInfo.TOOLTIP_BUYPRICE  % (localeInfo.NumberToMoneyString(price)), self.GetPriceColor(price))
 		
+	# [F-15] "10 Won 5.000.000 Yang" (Teile mit 0 entfallen); Won-Preise immer in der hoechsten Preisfarbe
+	def AppendPriceWonYang(self, wonPrice, price):
+		self.AppendSpace(5)
+		self.AppendTextLine(localeInfo.TOOLTIP_BUYPRICE  % (localeInfo.NumberToWonYangString(wonPrice, price)), self.HIGH_PRICE_COLOR if wonPrice > 0 else self.GetPriceColor(price))
+
 	def AppendPriceBySecondaryCoin(self, price):
 		self.AppendSpace(5)
 		self.AppendTextLine(localeInfo.TOOLTIP_BUYPRICE  % (localeInfo.NumberToSecondaryCoinString(price)), self.GetPriceColor(price))
 
-	def AppendSellingPrice(self, price):
+	def AppendSellingPrice(self, price, wonPrice=0):
 		if item.IsAntiFlag(item.ITEM_ANTIFLAG_SELL):			
 			self.AppendTextLine(localeInfo.TOOLTIP_ANTI_SELL, self.DISABLE_COLOR)
+			self.AppendSpace(5)
+		elif wonPrice > 0:	# [F-15]
+			self.AppendTextLine(localeInfo.TOOLTIP_SELLPRICE % (localeInfo.NumberToWonYangString(wonPrice, price)), self.HIGH_PRICE_COLOR)
 			self.AppendSpace(5)
 		else:
 			self.AppendTextLine(localeInfo.TOOLTIP_SELLPRICE % (localeInfo.NumberToMoneyString(price)), self.GetPriceColor(price))

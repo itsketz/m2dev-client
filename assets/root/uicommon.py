@@ -470,3 +470,105 @@ class MoneyInputDialog(ui.ScriptWindow):
 				money = 199999999
 
 		self.moneyText.SetText(self.moneyHeaderText + localeInfo.NumberToMoneyString(money))
+
+# [F-15] Preis im Privatladen aus Won + Yang. Won 0..999.999 (WON_MAX im Server), Yang bis 9 Stellen.
+# GetWon()/GetYang() liefern ganze Zahlen (leer = 0); die Pruefung "beides 0" macht der Aufrufer.
+class PriceInputDialog(ui.ScriptWindow):
+
+	WON_MAX = 999999
+
+	def __init__(self):
+		ui.ScriptWindow.__init__(self)
+		self.priceHeaderText = localeInfo.MONEY_INPUT_DIALOG_SELLPRICE
+		self.__CreateDialog()
+
+	def __del__(self):
+		ui.ScriptWindow.__del__(self)
+
+	def __CreateDialog(self):
+		pyScrLoader = ui.PythonScriptLoader()
+		pyScrLoader.LoadScriptFile(self, "uiscript/priceinputdialog.py")
+
+		getObject = self.GetChild
+		self.board = getObject("board")
+		self.acceptButton = getObject("AcceptButton")
+		self.cancelButton = getObject("CancelButton")
+		self.wonValue = getObject("WonValue")
+		self.yangValue = getObject("YangValue")
+		self.priceText = getObject("PriceText")
+		getObject("WonUnit").SetText(getattr(localeInfo, 'MONETARY_UNIT_JUN', 'Won'))
+		getObject("YangUnit").SetText(localeInfo.MONETARY_UNIT0)
+
+		for edit in (self.wonValue, self.yangValue):
+			edit.SetNumberMode()
+			edit.OnIMEUpdate = ui.__mem_func__(self.__OnValueUpdate)
+		self.wonValue.SetMax(6)
+		self.yangValue.SetMax(9)
+		self.wonValue.SetTabEvent(ui.__mem_func__(self.__FocusYang))
+		self.yangValue.SetTabEvent(ui.__mem_func__(self.__FocusWon))
+
+	def Open(self):
+		self.wonValue.SetText("")
+		self.yangValue.SetText("")
+		self.yangValue.SetFocus()
+		self.__OnValueUpdate()
+		self.SetCenterPosition()
+		self.SetTop()
+		self.Show()
+
+	def Close(self):
+		self.ClearDictionary()
+		self.board = None
+		self.acceptButton = None
+		self.cancelButton = None
+		self.wonValue = None
+		self.yangValue = None
+		self.priceText = None
+		self.Hide()
+
+	def SetTitle(self, name):
+		self.board.SetTitleName(name)
+
+	def SetAcceptEvent(self, event):
+		self.acceptButton.SetEvent(event)
+		self.wonValue.OnIMEReturn = event
+		self.yangValue.OnIMEReturn = event
+
+	def SetCancelEvent(self, event):
+		self.board.SetCloseEvent(event)
+		self.cancelButton.SetEvent(event)
+		self.wonValue.OnPressEscapeKey = event
+		self.yangValue.OnPressEscapeKey = event
+
+	def SetValue(self, yang, won=0):
+		self.yangValue.SetText(str(yang) if yang > 0 else "")
+		self.wonValue.SetText(str(won) if won > 0 else "")
+		self.__OnValueUpdate()
+		ime.SetCursorPosition(len(self.yangValue.GetText()))
+
+	@staticmethod
+	def __ToInt(text):
+		if text and text.isdigit():
+			try:
+				return int(text)
+			except ValueError:
+				return 0
+		return 0
+
+	def GetYang(self):
+		return self.__ToInt(self.yangValue.GetText())
+
+	def GetWon(self):
+		return self.__ToInt(self.wonValue.GetText())
+
+	def __FocusWon(self):
+		self.wonValue.SetFocus()
+
+	def __FocusYang(self):
+		self.yangValue.SetFocus()
+
+	def __OnValueUpdate(self):
+		for edit in (self.wonValue, self.yangValue):
+			if edit.IsFocus():
+				ui.EditLine.OnIMEUpdate(edit)
+		self.priceText.SetText(self.priceHeaderText + localeInfo.NumberToWonYangString(self.GetWon(), self.GetYang()))

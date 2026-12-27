@@ -274,6 +274,7 @@ def _RebuildDerivedData():
 		'INVENTORY_FULL': 						SHOP_INVENTORY_FULL,
 		'INVALID_POS': 							SHOP_INVALID_POS,
 		'NOT_ENOUGH_MONEY_EX': 					SHOP_NOT_ENOUGH_MONEY_EX,
+		'NOT_ENOUGH_WON': 						globals().get('SHOP_NOT_ENOUGH_WON', 'Not enough Won'),	# [F-15]
 	}
 
 	# Character status description
@@ -389,6 +390,15 @@ def NumberToSecondaryCoinString(n):
 	# [G-17] Einheit "Won" aus MONETARY_UNIT_JUN (locale_game.txt); fehlt der Schluessel (alter Pack locale) -> "Won" statt NameError
 	unit = globals().get('MONETARY_UNIT_JUN', 'Won')
 	return '0 {:s}'.format(unit) if (n <= 0) else '{:s} {:s}'.format('.'.join([(i - 3) < 0 and str(n)[:i] or str(n)[i - 3: i] for i in range(len(str(n)) % 3, len(str(n)) + 1, 3) if i]), unit)
+
+# [F-15] Preis aus Won und Yang, z. B. "10 Won 5.000.000 Yang"; Teile mit 0 entfallen (beide 0 -> "0 Yang").
+def NumberToWonYangString(won, yang):
+	parts = []
+	if won > 0:
+		parts.append(NumberToSecondaryCoinString(won))
+	if yang > 0 or not parts:
+		parts.append(NumberToMoneyString(yang))
+	return ' '.join(parts)
 
 # Return the title of alignment by points.
 def GetAlignmentTitleName(alignment):

@@ -8,12 +8,12 @@ window = {
 
 	## 600 - (width + żŔ¸ĄÂĘŔ¸·Î şÎĹÍ ¶çżě±â 24 px)
 	"x" : SCREEN_WIDTH - 176,
-	"y" : SCREEN_HEIGHT - 37 - 565,
+	"y" : SCREEN_HEIGHT - 37 - 587,
 
 	"style" : ("movable", "float",),
 
 	"width" : 176,
-	"height" : 565,
+	"height" : 587,	# [F-15] +22 fuer die Won-Zeile
 
 	"children" :
 	(
@@ -27,7 +27,7 @@ window = {
 			"y" : 0,
 
 			"width" : 176,
-			"height" : 565,
+			"height" : 587,	# [F-15] +22 fuer die Won-Zeile
 
 			"children" :
 			(
@@ -269,7 +269,7 @@ window = {
 					"type":"button",
 
 					"x":8,
-					"y":28,
+					"y":50,	# [F-15] Yang eine Zeile hoeher, Won darunter
 
 					"horizontal_align":"center",
 					"vertical_align":"bottom",
@@ -301,6 +301,47 @@ window = {
 							"text_horizontal_align" : "right",
 
 							"text" : "123456789",
+						},
+					),
+				},
+				## [F-15] Won (zweite Geldboerse, nur Anzeige - kein Fallenlassen)
+				{
+					"name":"Won_Slot",
+					"type":"button",
+
+					"x":8,
+					"y":28,
+
+					"horizontal_align":"center",
+					"vertical_align":"bottom",
+
+					"default_image" : "d:/ymir work/ui/public/parameter_slot_05.sub",
+					"over_image" : "d:/ymir work/ui/public/parameter_slot_05.sub",
+					"down_image" : "d:/ymir work/ui/public/parameter_slot_05.sub",
+
+					"children" :
+					(
+						{
+							"name":"Won_Icon",
+							"type":"image",
+
+							"x":-18,
+							"y":2,
+
+							"image":"d:/ymir work/ui/game/windows/sw2_won_icon.tga",
+						},
+
+						{
+							"name" : "Won",
+							"type" : "text",
+
+							"x" : 3,
+							"y" : 3,
+
+							"horizontal_align" : "right",
+							"text_horizontal_align" : "right",
+
+							"text" : "999999",
 						},
 					),
 				},

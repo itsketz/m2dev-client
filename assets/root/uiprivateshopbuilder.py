@@ -15,6 +15,7 @@ import player
 g_isBuildingPrivateShop = False
 
 g_itemPriceDict={}
+g_itemWonPriceDict={}	# [F-15] letzter Won-Preis je vnum (nur diese Sitzung; die Preisliste des Servers kennt nur Yang)
 
 g_privateShopAdvertisementBoardDict={}
 
@@ -48,6 +49,12 @@ def GetPrivateShopItemPrice(itemVNum):
 		return g_itemPriceDict[itemVNum]
 	except KeyError:
 		return 0
+
+def SetPrivateShopItemWonPrice(itemVNum, wonPrice):	# [F-15]
+	g_itemWonPriceDict[int(itemVNum)] = wonPrice
+
+def GetPrivateShopItemWonPrice(itemVNum):	# [F-15]
+	return g_itemWonPriceDict.get(itemVNum, 0)
 		
 def UpdateADBoard():	
 	for key in list(g_privateShopAdvertisementBoardDict.keys()):
@@ -236,16 +243,18 @@ class PrivateShopBuilder(ui.ScriptWindow):
 				chat.AppendChat(chat.CHAT_TYPE_INFO, localeInfo.PRIVATE_SHOP_CANNOT_SELL_ITEM)
 				return
 
-			priceInputBoard = uiCommon.MoneyInputDialog()
+			# [F-15] Preis aus Won + Yang
+			priceInputBoard = uiCommon.PriceInputDialog()
 			priceInputBoard.SetTitle(localeInfo.PRIVATE_SHOP_INPUT_PRICE_DIALOG_TITLE)
 			priceInputBoard.SetAcceptEvent(ui.__mem_func__(self.AcceptInputPrice))
 			priceInputBoard.SetCancelEvent(ui.__mem_func__(self.CancelInputPrice))
 			priceInputBoard.Open()
 
 			itemPrice=GetPrivateShopItemPrice(itemVNum)
+			itemWonPrice=GetPrivateShopItemWonPrice(itemVNum)
 
-			if itemPrice>0:
-				priceInputBoard.SetValue(itemPrice)
+			if itemPrice>0 or itemWonPrice>0:
+				priceInputBoard.SetValue(itemPrice, itemWonPrice)
 			
 			self.priceInputBoard = priceInputBoard
 			self.priceInputBoard.itemVNum = itemVNum
@@ -277,15 +286,16 @@ class PrivateShopBuilder(ui.ScriptWindow):
 		if not self.priceInputBoard:
 			return True
 
-		text = self.priceInputBoard.GetText()
+		# [F-15] Won + Yang; mindestens ein Teil > 0, Won hoechstens WON_MAX (Server prueft erneut)
+		price = self.priceInputBoard.GetYang()
+		wonPrice = self.priceInputBoard.GetWon()
 
-		if not text:
+		if price <= 0 and wonPrice <= 0:
+			chat.AppendChat(chat.CHAT_TYPE_INFO, localeInfo.PRIVATE_SHOP_PRICE_EMPTY)
 			return True
 
-		if not text.isdigit():
-			return True
-
-		if int(text) <= 0:
+		if wonPrice > uiCommon.PriceInputDialog.WON_MAX:
+			chat.AppendChat(chat.CHAT_TYPE_INFO, localeInfo.PRIVATE_SHOP_WON_TOO_HIGH % localeInfo.NumberToSecondaryCoinString(uiCommon.PriceInputDialog.WON_MAX))
 			return True
 
 		attachedInvenType = self.priceInputBoard.sourceWindowType
@@ -297,12 +307,11 @@ class PrivateShopBuilder(ui.ScriptWindow):
 				shop.DelPrivateShopItemStock(itemWindowType, itemSlotIndex)
 				del self.itemStock[privatePos]
 
-		price = int(self.priceInputBoard.GetText())
-
 		if IsPrivateShopItemPriceList():
 			SetPrivateShopItemPrice(self.priceInputBoard.itemVNum, price)
+		SetPrivateShopItemWonPrice(self.priceInputBoard.itemVNum, wonPrice)
 
-		shop.AddPrivateShopItemStock(attachedInvenType, sourceSlotPos, targetSlotPos, price)
+		shop.AddPrivateShopItemStock(attachedInvenType, sourceSlotPos, targetSlotPos, price, wonPrice)
 		self.itemStock[targetSlotPos] = (attachedInvenType, sourceSlotPos)
 		snd.PlaySound("sound/ui/drop.wav")
 

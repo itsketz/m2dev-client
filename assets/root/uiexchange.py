@@ -40,12 +40,18 @@ class ExchangeDialog(ui.ScriptWindow):
 		self.OwnerAcceptLight.Disable()
 		self.OwnerMoneyButton = self.GetChild("Owner_Money")
 		self.OwnerMoneyButton.SetEvent(ui.__mem_func__(self.OpenPickMoneyDialog))
+		# [F-15] Won (GetChild2: altes Layout ohne Won-Zeile -> None)
+		self.OwnerWon = self.GetChild2("Owner_Won_Value")
+		self.OwnerWonButton = self.GetChild2("Owner_Won")
+		if self.OwnerWonButton:
+			self.OwnerWonButton.SetEvent(ui.__mem_func__(self.OpenPickWonDialog))
 
 		## Target
 		self.TargetSlot = self.GetChild("Target_Slot")
 		self.TargetSlot.SetOverInItemEvent(ui.__mem_func__(self.OverInTargetItem))
 		self.TargetSlot.SetOverOutItemEvent(ui.__mem_func__(self.OverOutItem))
 		self.TargetMoney = self.GetChild("Target_Money_Value")
+		self.TargetWon = self.GetChild2("Target_Won_Value")	# [F-15]
 		self.TargetAcceptLight = self.GetChild("Target_Accept_Light")
 		self.TargetAcceptLight.Disable()
 
@@ -57,6 +63,15 @@ class ExchangeDialog(ui.ScriptWindow):
 		dlgPickMoney.SetMax(7)
 		dlgPickMoney.Hide()
 		self.dlgPickMoney = dlgPickMoney
+
+		## [F-15] Won anbieten (gleicher Dialog, eigene Instanz)
+		dlgPickWon = uiPickMoney.PickMoneyDialog()
+		dlgPickWon.LoadDialog()
+		dlgPickWon.SetAcceptEvent(ui.__mem_func__(self.OnPickWon))
+		dlgPickWon.SetTitleName(localeInfo.EXCHANGE_WON)
+		dlgPickWon.SetMax(6)
+		dlgPickWon.Hide()
+		self.dlgPickWon = dlgPickWon
 
 		## Button
 		self.AcceptButton = self.GetChild("Owner_Accept_Button")
@@ -70,6 +85,11 @@ class ExchangeDialog(ui.ScriptWindow):
 		self.ClearDictionary()
 		self.dlgPickMoney.Destroy()
 		self.dlgPickMoney = 0
+		self.dlgPickWon.Destroy()
+		self.dlgPickWon = 0
+		self.OwnerWon = None
+		self.OwnerWonButton = None
+		self.TargetWon = None
 		self.OwnerSlot = 0
 		self.OwnerMoney = 0
 		self.OwnerAcceptLight = 0
@@ -96,6 +116,7 @@ class ExchangeDialog(ui.ScriptWindow):
 			self.tooltipItem.HideToolTip()
 
 		self.dlgPickMoney.Close()
+		self.dlgPickWon.Close()
 		self.Hide()
 
 	def SetItemToolTip(self, tooltipItem):
@@ -111,6 +132,22 @@ class ExchangeDialog(ui.ScriptWindow):
 
 	def OnPickMoney(self, money):
 		net.SendExchangeElkAddPacket(money)
+
+	# [F-15] Won anbieten: wie Yang nur einmal je Handel (Server-Regel), hoechstens der eigene Bestand
+	def OpenPickWonDialog(self):
+		if exchange.GetWonFromSelf() > 0:
+			chat.AppendChat(chat.CHAT_TYPE_INFO, localeInfo.EXCHANGE_CANT_EDIT_MONEY)
+			return
+
+		curWon = player.GetWon()
+		if curWon <= 0:
+			chat.AppendChat(chat.CHAT_TYPE_INFO, localeInfo.EXCHANGE_NO_WON)
+			return
+
+		self.dlgPickWon.Open(curWon)
+
+	def OnPickWon(self, won):
+		net.SendExchangeWonAddPacket(won)
 
 	def AcceptExchange(self):
 		net.SendExchangeAcceptPacket()
@@ -192,6 +229,12 @@ class ExchangeDialog(ui.ScriptWindow):
 		self.OwnerMoney.SetText(str(('.'.join([ i-3<0 and str(exchange.GetElkFromSelf())[:i] or str(exchange.GetElkFromSelf())[i-3:i] for i in range(len(str(exchange.GetElkFromSelf()))%3, len(str(exchange.GetElkFromSelf()))+1, 3) if i ]))))
 		self.TargetMoney.SetText(str(('.'.join([ i-3<0 and str(exchange.GetElkFromTarget())[:i] or str(exchange.GetElkFromTarget())[i-3:i] for i in range(len(str(exchange.GetElkFromTarget()))%3, len(str(exchange.GetElkFromTarget()))+1, 3) if i ]))))
 
+		# [F-15] Won
+		if self.OwnerWon:
+			self.OwnerWon.SetText(self.__FormatNumber(exchange.GetWonFromSelf()))
+		if self.TargetWon:
+			self.TargetWon.SetText(self.__FormatNumber(exchange.GetWonFromTarget()))
+
 		if True == exchange.GetAcceptFromSelf():
 			self.OwnerAcceptLight.Down()
 		else:
@@ -203,6 +246,11 @@ class ExchangeDialog(ui.ScriptWindow):
 			self.TargetAcceptLight.Down()
 		else:
 			self.TargetAcceptLight.SetUp()
+
+	@staticmethod
+	def __FormatNumber(n):
+		s = str(n)
+		return '.'.join([s[max(0, i - 3):i] for i in range(len(s) % 3 or 3, len(s) + 1, 3)])
 
 	def OverInOwnerItem(self, slotIndex):
 

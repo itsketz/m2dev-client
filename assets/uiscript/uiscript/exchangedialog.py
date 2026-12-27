@@ -11,7 +11,7 @@ window = {
 	"style" : ("movable", "float",),
 
 	"width" : 282,
-	"height" : 167,
+	"height" : 188,	# [F-15] +21 fuer die Won-Zeile
 
 	"children" :
 	(
@@ -24,7 +24,7 @@ window = {
 			"y" : 0,
 
 			"width" : 282,
-			"height" : 167,
+			"height" : 188,	# [F-15] +21 fuer die Won-Zeile
 
 			"children" :
 			(
@@ -66,7 +66,7 @@ window = {
 					"y" : 33,
 
 					"width" : 130,
-					"height" : 130,
+					"height" : 151,
 
 					"children" :
 					(
@@ -116,6 +116,43 @@ window = {
 								},
 							),
 						},
+						## [F-15] Won
+						{
+							"name" : "Owner_Won",
+							"type" : "button",
+
+							"x" : 0,
+							"y" : 123,
+
+							"default_image" : "d:/ymir work/ui/public/parameter_slot_02.sub",
+							"over_image" : "d:/ymir work/ui/public/parameter_slot_02.sub",
+							"down_image" : "d:/ymir work/ui/public/parameter_slot_02.sub",
+
+							"children" :
+							(
+								{
+									"name" : "Owner_Won_Icon",
+									"type" : "image",
+									"style" : ("not_pick",),
+
+									"x" : 2,
+									"y" : 1,
+
+									"image" : "d:/ymir work/ui/game/windows/sw2_won_icon.tga",
+								},
+								{
+									"name" : "Owner_Won_Value",
+									"type" : "text",
+
+									"x" : 59,
+									"y" : 2,
+
+									"text" : "0",
+
+									"text_horizontal_align" : "right",
+								},
+							),
+						},
 						{
 							"name" : "Owner_Accept_Light",
 							"type" : "button",
@@ -152,7 +189,7 @@ window = {
 					"y" : 33,
 
 					"width" : 130,
-					"height" : 130,
+					"height" : 151,
 
 					"children" :
 					(
@@ -193,6 +230,41 @@ window = {
 									"y" : 2,
 
 									"text" : "1234567",
+
+									"text_horizontal_align" : "right",
+								},
+							),
+						},
+						## [F-15] Won
+						{
+							"name" : "Target_Won",
+							"type" : "image",
+
+							"x" : 0,
+							"y" : 123,
+
+							"image" : "d:/ymir work/ui/public/parameter_slot_02.sub",
+
+							"children" :
+							(
+								{
+									"name" : "Target_Won_Icon",
+									"type" : "image",
+									"style" : ("not_pick",),
+
+									"x" : 2,
+									"y" : 1,
+
+									"image" : "d:/ymir work/ui/game/windows/sw2_won_icon.tga",
+								},
+								{
+									"name" : "Target_Won_Value",
+									"type" : "text",
+
+									"x" : 59,
+									"y" : 2,
+
+									"text" : "0",
 
 									"text_horizontal_align" : "right",
 								},

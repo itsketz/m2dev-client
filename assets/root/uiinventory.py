@@ -301,6 +301,11 @@ class InventoryWindow(ui.ScriptWindow):
 			self.GetChild("TitleBar").SetCloseEvent(ui.__mem_func__(self.Close))
 			self.wndMoney = self.GetChild("Money")
 			self.wndMoneySlot = self.GetChild("Money_Slot")
+			# [F-15] Won-Zeile (GetChild2: altes Layout ohne Won-Zeile -> None)
+			self.wndWon = self.GetChild2("Won")
+			self.wndWonSlot = self.GetChild2("Won_Slot")
+			if self.wndWonSlot and hasattr(localeInfo, 'INVENTORY_WON_TOOLTIP'):
+				self.wndWonSlot.SetToolTipText(localeInfo.INVENTORY_WON_TOOLTIP, 0, -19)
 			self.mallButton = self.GetChild2("MallButton")
 			self.DSSButton = self.GetChild2("DSSButton")
 			self.costumeButton = self.GetChild2("CostumeButton")
@@ -413,6 +418,8 @@ class InventoryWindow(ui.ScriptWindow):
 		self.dlgPickMoney = 0
 		self.wndMoney = 0
 		self.wndMoneySlot = 0
+		self.wndWon = None
+		self.wndWonSlot = None
 		self.questionDialog = None
 		self.mallButton = None
 		self.DSSButton = None
@@ -625,6 +632,9 @@ class InventoryWindow(ui.ScriptWindow):
 	def RefreshStatus(self):
 		money = player.GetElk()
 		self.wndMoney.SetText(localeInfo.NumberToMoneyString(money))
+		# [F-15] Won
+		if self.wndWon and hasattr(player, 'GetWon'):
+			self.wndWon.SetText(localeInfo.NumberToSecondaryCoinString(player.GetWon()))
 
 	def SetItemToolTip(self, tooltipItem):
 		self.tooltipItem = tooltipItem

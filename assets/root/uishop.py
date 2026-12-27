@@ -406,7 +406,9 @@ class ShopDialog(ui.ScriptWindow):
 		itemName = item.GetItemName()
 
 		itemBuyQuestionDialog = uiCommon.QuestionDialog()
-		itemBuyQuestionDialog.SetText(localeInfo.DO_YOU_BUY_ITEM(itemName, itemCount, localeInfo.NumberToMoneyString(itemPrice)))
+		# [F-15] Privatladen: Preis "x Won y Yang"
+		itemWonPrice = shop.GetItemWonPrice(slotPos) if hasattr(shop, 'GetItemWonPrice') else 0
+		itemBuyQuestionDialog.SetText(localeInfo.DO_YOU_BUY_ITEM(itemName, itemCount, localeInfo.NumberToWonYangString(itemWonPrice, itemPrice)))
 		itemBuyQuestionDialog.SetAcceptEvent(lambda arg=True: self.AnswerBuyItem(arg))
 		itemBuyQuestionDialog.SetCancelEvent(lambda arg=False: self.AnswerBuyItem(arg))
 		itemBuyQuestionDialog.Open()

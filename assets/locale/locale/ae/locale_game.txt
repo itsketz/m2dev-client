@@ -973,3 +973,9 @@ REGISTER_ERR_CONNECTION	The connection to the server was lost.\nPlease try again
 REGISTER_OK_CONFIRM	Account created! We have sent you an e-mail.\nPlease confirm your e-mail address with the link,\nthen you can log in.\nCharacter deletion code: %s (please write it down)
 REGISTER_OK	Account created! You can log in now.\nCharacter deletion code: %s (please write it down)
 LOGIN_FAILURE_UNCONFIRMED	Please confirm your e-mail address first.
+EXCHANGE_WON	Offer Won
+EXCHANGE_NO_WON	You do not have any Won.
+SHOP_NOT_ENOUGH_WON	Not enough Won
+PRIVATE_SHOP_WON_TOO_HIGH	A Won price can be at most %s.
+PRIVATE_SHOP_PRICE_EMPTY	Please enter a price in Won and/or Yang.
+INVENTORY_WON_TOOLTIP	Won: exchange 100.000.000 Yang for 1 Won at the Storekeeper.
