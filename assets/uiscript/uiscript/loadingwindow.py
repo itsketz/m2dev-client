@@ -43,6 +43,7 @@ window = {
 
 			"children" :
 			(
+				## [C-DESIGN-a] StarWorld 2: Glutring statt Zahnrad, Ladebalken rot -> gold
 				{
 					"name" : "BackGage",
 					"type" : "ani_image",
@@ -55,30 +56,30 @@ window = {
 
 					"images" :
 					(
-						"d:/ymir work/ui/intro/loading/00.sub",
-						"d:/ymir work/ui/intro/loading/01.sub",
-						"d:/ymir work/ui/intro/loading/02.sub",
-						"d:/ymir work/ui/intro/loading/03.sub",
-						"d:/ymir work/ui/intro/loading/04.sub",
-						"d:/ymir work/ui/intro/loading/05.sub",
-						"d:/ymir work/ui/intro/loading/06.sub",
-						"d:/ymir work/ui/intro/loading/07.sub",
-						"d:/ymir work/ui/intro/loading/08.sub",
-						"d:/ymir work/ui/intro/loading/09.sub",
-						"d:/ymir work/ui/intro/loading/10.sub",
-						"d:/ymir work/ui/intro/loading/11.sub",
-						"d:/ymir work/ui/intro/loading/12.sub",
-						"d:/ymir work/ui/intro/loading/13.sub",
-						"d:/ymir work/ui/intro/loading/14.sub",
-						"d:/ymir work/ui/intro/loading/15.sub",
-						"d:/ymir work/ui/intro/loading/16.sub",
-						"d:/ymir work/ui/intro/loading/17.sub",
-						"d:/ymir work/ui/intro/loading/18.sub",
-						"d:/ymir work/ui/intro/loading/19.sub",
-						"d:/ymir work/ui/intro/loading/20.sub",
-						"d:/ymir work/ui/intro/loading/21.sub",
-						"d:/ymir work/ui/intro/loading/22.sub",
-						"d:/ymir work/ui/intro/loading/23.sub",
+						"d:/ymir work/ui/intro/loading/sw2_spin_00.tga",
+						"d:/ymir work/ui/intro/loading/sw2_spin_01.tga",
+						"d:/ymir work/ui/intro/loading/sw2_spin_02.tga",
+						"d:/ymir work/ui/intro/loading/sw2_spin_03.tga",
+						"d:/ymir work/ui/intro/loading/sw2_spin_04.tga",
+						"d:/ymir work/ui/intro/loading/sw2_spin_05.tga",
+						"d:/ymir work/ui/intro/loading/sw2_spin_06.tga",
+						"d:/ymir work/ui/intro/loading/sw2_spin_07.tga",
+						"d:/ymir work/ui/intro/loading/sw2_spin_08.tga",
+						"d:/ymir work/ui/intro/loading/sw2_spin_09.tga",
+						"d:/ymir work/ui/intro/loading/sw2_spin_10.tga",
+						"d:/ymir work/ui/intro/loading/sw2_spin_11.tga",
+						"d:/ymir work/ui/intro/loading/sw2_spin_12.tga",
+						"d:/ymir work/ui/intro/loading/sw2_spin_13.tga",
+						"d:/ymir work/ui/intro/loading/sw2_spin_14.tga",
+						"d:/ymir work/ui/intro/loading/sw2_spin_15.tga",
+						"d:/ymir work/ui/intro/loading/sw2_spin_16.tga",
+						"d:/ymir work/ui/intro/loading/sw2_spin_17.tga",
+						"d:/ymir work/ui/intro/loading/sw2_spin_18.tga",
+						"d:/ymir work/ui/intro/loading/sw2_spin_19.tga",
+						"d:/ymir work/ui/intro/loading/sw2_spin_20.tga",
+						"d:/ymir work/ui/intro/loading/sw2_spin_21.tga",
+						"d:/ymir work/ui/intro/loading/sw2_spin_22.tga",
+						"d:/ymir work/ui/intro/loading/sw2_spin_23.tga",
 					)
 				},
 				{
@@ -88,7 +89,7 @@ window = {
 					"x" : 70,
 					"y" : 25,
 
-					"image" : "d:/ymir work/ui/intro/loading/gauge_empty.sub",
+					"image" : "d:/ymir work/ui/intro/loading/sw2_gauge_empty.tga",
 				},
 				{
 					"name" : "FullGage",
@@ -97,7 +98,7 @@ window = {
 					"x" : 70,
 					"y" : 25,
 
-					"image" : "d:/ymir work/ui/intro/loading/gauge_full.sub",
+					"image" : "d:/ymir work/ui/intro/loading/sw2_gauge_full.tga",
 				},
 			),
 		},

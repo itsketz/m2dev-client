@@ -15,6 +15,32 @@ SERVER_BOARD_WEIGHT = 375
 ID_LIMIT_COUNT = 19
 PW_LIMIT_COUNT = 16
 
+## [C-DESIGN-a] StarWorld 2: Hintergrund (1920x1080, 16:9) wird ohne Verzerrung
+## bildschirmfuellend skaliert (Seiten bzw. oben/unten werden mittig beschnitten),
+## das Logo sitzt zwischen Sprachleiste (y 20..55) und Serverliste/Login-Feld.
+SW2_SW = SCREEN_WIDTH
+SW2_SH = SCREEN_HEIGHT
+SW2_BG_W = 1920.0
+SW2_BG_H = 1080.0
+SW2_BG_SCALE = max(SW2_SW / SW2_BG_W, SW2_SH / SW2_BG_H)
+SW2_BG_X = int((SW2_SW - SW2_BG_W * SW2_BG_SCALE) / 2)
+SW2_BG_Y = int((SW2_SH - SW2_BG_H * SW2_BG_SCALE) / 2)
+
+if SW2_SH >= 900:
+	SW2_LOGO_IMAGE, SW2_LOGO_W, SW2_LOGO_H = "d:/ymir work/ui/intro/login/sw2_logo_l.tga", 1024.0, 484.0
+else:
+	SW2_LOGO_IMAGE, SW2_LOGO_W, SW2_LOGO_H = "d:/ymir work/ui/intro/login/sw2_logo_s.tga", 512.0, 242.0
+SW2_LOGO_TOP = 62
+SW2_LOGO_SPACE = SW2_SH - 472 - SW2_LOGO_TOP - 14
+SW2_LOGO_SCALE = min(1.0 if SW2_SH >= 900 else 1.4, max(90, min(SW2_LOGO_SPACE, SW2_SH * 0.40)) / SW2_LOGO_H)
+SW2_LOGO_X = int((SW2_SW - SW2_LOGO_W * SW2_LOGO_SCALE) / 2)
+SW2_LOGO_Y = int(SW2_LOGO_TOP + max(0, SW2_LOGO_SPACE - SW2_LOGO_H * SW2_LOGO_SCALE) / 2)
+
+## Textfarben als r/g/b: gepackte Farben >= 0x80000000 laufen ueber PyTuple_GetInteger
+## (PyLong_AsLong, 32 Bit unter Windows). Linien behalten den gepackten Wert wie bisher.
+SW2_RULE = 0xff4a443e
+SW2_INK = 0xff0b0a09
+
 window = {
 	"name" : "LoginWindow",
 	"sytle" : ("movable",),
@@ -28,16 +54,17 @@ window = {
 	"children" :
 	(
 
-		## Board
+		## Board ([C-DESIGN-a] StarWorld 2: Hintergrund + Logo)
 		{
-			"name" : "bg1", "type" : "expanded_image", "x" : 0, "y" : 0,
-			"x_scale" : float(SCREEN_WIDTH) / 1024.0, "y_scale" : float(SCREEN_HEIGHT) / 768.0,
-			"image" : ROOT_PATH + "login/login.sub",
+			"name" : "bg1", "type" : "expanded_image", "x" : SW2_BG_X, "y" : SW2_BG_Y,
+			"x_scale" : SW2_BG_SCALE, "y_scale" : SW2_BG_SCALE,
+			"image" : ROOT_PATH + "login/sw2_login_bg.jpg",
 		},
 		{
-			"name" : "bg2", "type" : "expanded_image", "x" : 0, "y" : 0,
-			"x_scale" : float(SCREEN_WIDTH) / 1024.0, "y_scale" : float(SCREEN_HEIGHT) / 768.0,
-			"image" : ROOT_PATH + "login/login.sub",
+			"name" : "sw2_logo", "type" : "expanded_image", "x" : SW2_LOGO_X, "y" : SW2_LOGO_Y,
+			"style" : ("not_pick",),
+			"x_scale" : SW2_LOGO_SCALE, "y_scale" : SW2_LOGO_SCALE,
+			"image" : SW2_LOGO_IMAGE,
 		},
 
 		## VirtualKeyboard
@@ -50,6 +77,11 @@ window = {
 			'height' : 254,
 			'children' : 
 			(
+				{
+					'name' : 'sw2_vkey_panel', 'type' : 'image', 'x' : 0, 'y' : 0,
+					'style' : ('not_pick',),
+					'image' : ROOT_PATH + 'login/sw2_panel_vkey.tga',
+				},
 				{
 					'name' : 'key_at',
 					'type' : 'toggle_button',
@@ -525,6 +557,11 @@ window = {
 			"children" :
 			(
 				{
+					"name" : "sw2_connect_panel", "type" : "image", "x" : 0, "y" : 0,
+					"style" : ("not_pick",),
+					"image" : ROOT_PATH + "login/sw2_panel_connect.tga",
+				},
+				{
 					"name" : "ConnectName",
 					"type" : "text",
 
@@ -533,6 +570,7 @@ window = {
 					"vertical_align" : "center",
 					"text_vertical_align" : "center",
 
+					"r" : 0.851, "g" : 0.839, "b" : 0.816,
 					"text" : uiScriptLocale.LOGIN_DEFAULT_SERVERADDR,
 				},
 				{
@@ -543,9 +581,9 @@ window = {
 					"y" : 0,
 					"vertical_align" : "center",
 
-					"default_image" : "d:/ymir work/ui/public/small_button_01.sub",
-					"over_image" : "d:/ymir work/ui/public/small_button_02.sub",
-					"down_image" : "d:/ymir work/ui/public/small_button_03.sub",
+					"default_image" : ROOT_PATH + "login/sw2_btn_small_01.tga",
+					"over_image" : ROOT_PATH + "login/sw2_btn_small_02.tga",
+					"down_image" : ROOT_PATH + "login/sw2_btn_small_03.tga",
 
 					"text" : uiScriptLocale.LOGIN_SELECT_BUTTON,
 				},
@@ -560,7 +598,7 @@ window = {
 			"x" : (SCREEN_WIDTH - 208) / 2,
 			"y" : (SCREEN_HEIGHT - 410),
 
-			"image" : "d:/ymir work/ui/intro/login/loginwindow.sub",
+			"image" : ROOT_PATH + "login/sw2_loginboard.tga",
 
 			"children" :
 			(
@@ -568,14 +606,14 @@ window = {
 					"name" : "ID_Text_window", "type" : "window", "x" : 45, "y" : 4, "width" : 120, "height" : 18,
 					"children" :
 					(
-						{"name":"ID_Text", "type":"text", "x":0, "y":0, "text":uiScriptLocale.LOGIN_ID, "all_align" : "center"},
+						{"name":"ID_Text", "type":"text", "x":0, "y":0, "text":uiScriptLocale.LOGIN_ID, "all_align" : "center", "r" : 0.851, "g" : 0.839, "b" : 0.816},
 					),
 				},
 				{
 					"name" : "Password_Text_window", "type" : "window", "x" : 45, "y" : 41, "width" : 120, "height" : 18,
 					"children" :
 					(
-						{"name":"Password_Text", "type":"text", "x":0, "y":0, "text":uiScriptLocale.LOGIN_PASSWORD, "all_align" : "center"},
+						{"name":"Password_Text", "type":"text", "x":0, "y":0, "text":uiScriptLocale.LOGIN_PASSWORD, "all_align" : "center", "r" : 0.851, "g" : 0.839, "b" : 0.816},
 					),
 				},
 				{
@@ -590,9 +628,9 @@ window = {
 
 					"input_limit" : ID_LIMIT_COUNT,
 
-					"r" : 1.0,
-					"g" : 1.0,
-					"b" : 1.0,
+					"r" : 0.894,
+					"g" : 0.867,
+					"b" : 0.824,
 					"a" : 1.0,
 				},
 				{
@@ -608,9 +646,9 @@ window = {
 					"input_limit" : PW_LIMIT_COUNT,
 					"secret_flag" : 1,
 
-					"r" : 1.0,
-					"g" : 1.0,
-					"b" : 1.0,
+					"r" : 0.894,
+					"g" : 0.867,
+					"b" : 0.824,
 					"a" : 1.0,
 				},
 				{
@@ -620,9 +658,9 @@ window = {
 					"x" : 15,
 					"y" : 79,
 
-					"default_image" : "d:/ymir work/ui/public/large_button_01.sub",
-					"over_image" : "d:/ymir work/ui/public/large_button_02.sub",
-					"down_image" : "d:/ymir work/ui/public/large_button_03.sub",
+					"default_image" : ROOT_PATH + "login/sw2_btn_red_01.tga",
+					"over_image" : ROOT_PATH + "login/sw2_btn_red_02.tga",
+					"down_image" : ROOT_PATH + "login/sw2_btn_red_03.tga",
 
 					"text" : uiScriptLocale.LOGIN_CONNECT,
 				},
@@ -633,9 +671,9 @@ window = {
 					"x" : 105,
 					"y" : 79,
 
-					"default_image" : "d:/ymir work/ui/public/large_button_01.sub",
-					"over_image" : "d:/ymir work/ui/public/large_button_02.sub",
-					"down_image" : "d:/ymir work/ui/public/large_button_03.sub",
+					"default_image" : ROOT_PATH + "login/sw2_btn_dark_01.tga",
+					"over_image" : ROOT_PATH + "login/sw2_btn_dark_02.tga",
+					"down_image" : ROOT_PATH + "login/sw2_btn_dark_03.tga",
 
 					"text" : uiScriptLocale.LOGIN_EXIT,
 				},
@@ -647,9 +685,9 @@ window = {
 					"x" : 60,
 					"y" : 104,
 
-					"default_image" : "d:/ymir work/ui/public/large_button_01.sub",
-					"over_image" : "d:/ymir work/ui/public/large_button_02.sub",
-					"down_image" : "d:/ymir work/ui/public/large_button_03.sub",
+					"default_image" : ROOT_PATH + "login/sw2_btn_dark_01.tga",
+					"over_image" : ROOT_PATH + "login/sw2_btn_dark_02.tga",
+					"down_image" : ROOT_PATH + "login/sw2_btn_dark_03.tga",
 
 					"text" : "",
 				},
@@ -669,6 +707,11 @@ window = {
 
 			"children" :
 			(
+				{
+					"name" : "sw2_server_panel", "type" : "image", "x" : 0, "y" : 0,
+					"style" : ("not_pick",),
+					"image" : ROOT_PATH + "login/sw2_panel_server.tga",
+				},
 
 				## Title
 				{
@@ -679,6 +722,7 @@ window = {
 					"y" : 12,
 					"horizontal_align" : "center",
 					"text_horizontal_align" : "center",
+					"r" : 0.957, "g" : 0.949, "b" : 0.933,
 					"text" : uiScriptLocale.LOGIN_SELECT_TITLE,
 				},
 
@@ -691,7 +735,7 @@ window = {
 					"y" : 34,
 					"width" : 354,
 					"height" : 0,
-					"color" : 0xff777777,
+					"color" : SW2_RULE,
 				},
 				{
 					"name" : "HorizontalLine2",
@@ -701,7 +745,7 @@ window = {
 					"y" : 35,
 					"width" : 355,
 					"height" : 0,
-					"color" : 0xff111111,
+					"color" : SW2_INK,
 				},
 
 				## Vertical
@@ -713,7 +757,7 @@ window = {
 					"y" : 38,
 					"width" : 0,
 					"height" : SERVER_LIST_HEIGHT + 4,
-					"color" : 0xff777777,
+					"color" : SW2_RULE,
 				},
 				{
 					"name" : "VerticalLine2",
@@ -723,7 +767,7 @@ window = {
 					"y" : 38,
 					"width" : 0,
 					"height" : SERVER_LIST_HEIGHT + 4,
-					"color" : 0xff111111,
+					"color" : SW2_INK,
 				},
 
 				## ListBox
@@ -758,9 +802,9 @@ window = {
 					"x" : 267,
 					"y" : SERVER_LIST_HEIGHT,
 
-					"default_image" : "d:/ymir work/ui/public/large_button_01.sub",
-					"over_image" : "d:/ymir work/ui/public/large_button_02.sub",
-					"down_image" : "d:/ymir work/ui/public/large_button_03.sub",
+					"default_image" : ROOT_PATH + "login/sw2_btn_red_01.tga",
+					"over_image" : ROOT_PATH + "login/sw2_btn_red_02.tga",
+					"down_image" : ROOT_PATH + "login/sw2_btn_red_03.tga",
 
 					"text" : uiScriptLocale.OK,
 				},
@@ -771,9 +815,9 @@ window = {
 					"x" : 267,
 					"y" : SERVER_LIST_HEIGHT + 22,
 
-					"default_image" : "d:/ymir work/ui/public/large_button_01.sub",
-					"over_image" : "d:/ymir work/ui/public/large_button_02.sub",
-					"down_image" : "d:/ymir work/ui/public/large_button_03.sub",
+					"default_image" : ROOT_PATH + "login/sw2_btn_dark_01.tga",
+					"over_image" : ROOT_PATH + "login/sw2_btn_dark_02.tga",
+					"down_image" : ROOT_PATH + "login/sw2_btn_dark_03.tga",
 
 					"text" : uiScriptLocale.LOGIN_SELECT_EXIT,
 				},

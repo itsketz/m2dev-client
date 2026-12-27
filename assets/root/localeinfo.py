@@ -4,7 +4,7 @@ import dbg
 APP_GET_LOCALE_PATH					= app.GetLocalePath()
 APP_GET_LOCALE_PATH_COMMON			= app.GetLocalePathCommon()
 
-APP_TITLE							= 'METIN2'
+APP_TITLE							= 'StarWorld 2'	# [C-DESIGN-a] Fenstertitel (app.Create)
 
 BLEND_POTION_NO_TIME				= 'BLEND_POTION_NO_TIME'
 BLEND_POTION_NO_INFO				= 'BLEND_POTION_NO_INFO'
