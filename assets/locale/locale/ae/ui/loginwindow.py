@@ -550,7 +550,7 @@ window = {
 			"style" : ("rtl",),
 
 			"x" : (SCREEN_WIDTH - 208) / 2,
-			"y" : (SCREEN_HEIGHT - 410 - 35),
+			"y" : (SCREEN_HEIGHT - 434 - 35),	## [C-DESIGN-a] 24 px hoeher (Tafel 132 px, Registrieren ueber der Tastatur)
 			"width" : 208,
 			"height" : 30,
 
@@ -597,7 +597,7 @@ window = {
 			"style" : ("rtl",),
 
 			"x" : (SCREEN_WIDTH - 208) / 2,
-			"y" : (SCREEN_HEIGHT - 410),
+			"y" : (SCREEN_HEIGHT - 434),	## [C-DESIGN-a] 24 px hoeher
 
 			"image" : ROOT_PATH + "login/sw2_loginboard.tga",
 

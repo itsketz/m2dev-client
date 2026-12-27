@@ -550,7 +550,7 @@ class LoginWindow(ui.ScriptWindow):
 			if key:
 				key.SetEvent(lambda x=keyCode: self.__VirtualKeyboard_PressKey(x))
 				key.SetText(keyCode)
-				key.ButtonText.SetFontColor(0, 0, 0)
+				key.ButtonText.SetFontColor(0.851, 0.839, 0.816)	# [C-DESIGN-a] Silber auf dunklen Tasten (vorher schwarz)
 				keyIndex += 1
 			
 		for keyIndex in range(keyIndex, VIRTUAL_KEYBOARD_NUM_KEYS+1):
