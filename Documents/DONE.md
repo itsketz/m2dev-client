@@ -1099,3 +1099,44 @@ Stand 27.12.2026 · Claude Opus 5.5 (Unteragent) · Teil des Auftrags „erst di
 ### Offene Punkte
 - ⚑ **Projektinhaber – Windows:** neue `Metin2.exe` (CI-Artefakt) **zusammen mit** dem neuen Server; Packs `root`, `uiscript`, `locale`, `ETC` neu bauen; Sichtprüfung `client_design.md` Kap. 3.2 (`[F-15]`).
 - Nicht im Umfang: Won im Lager, NPC-Läden mit Won, Website-Anzeige (Server-TODO `[F-15-1]`…`[F-15-5]`).
+
+---
+
+## `cl:[F-17]` — Yang-Eingabe mit k, kk, kkk
+
+- **Zeit / Modell:** 27.12.2026 · Claude (Unteragent). Auftrag Projektinhaber 27.12.2026 15:53: „füge Funktion hinzu um Yang auch anderweitig einzugeben, bspw statt 1000 = 1k, 10000 = 10k, 100000 = 100k, 1000000 = 1kk, …, 1000000000 = 1kkk, usw“
+- **Branch:** nur `ki`, `main` unberührt. Nur Client, **kein C++** (keine neue `Metin2.exe` nötig, kein CI-Lauf).
+- **Commits:** `cl@d8c128e3` (Python, Layout, Texte), `src@cbcc3b8` (Tests), Doku.
+
+### Stellen mit Yang-Eingabe
+| Stelle | Dialog | Stand |
+|---|---|---|
+| Yang fallen lassen (Inventar) | `uipickmoney.PickMoneyDialog` | k-Eingabe (`uiinventory.py` unverändert) |
+| Handel: Yang anbieten | `PickMoneyDialog` | k-Eingabe (`uiexchange.py` unverändert) |
+| Privatladen: Preis | `uiCommon.PriceInputDialog`, Feld Yang | k-Eingabe |
+| Gildenkasse einzahlen/abheben | `PickMoneyDialog` | k-Eingabe; Server lehnt beides weiterhin ab (früher Ausstieg in `GuildSub_DepositMoney`/`WithdrawMoney`) |
+| Lager-Yang | `PickMoneyDialog` in `uisafebox.py` | vorbereitet (Titel gesetzt); Feld ist in der Oberfläche nicht angeschlossen |
+| Itemshop-Lager (Mall) | – | keine Yang-Eingabe |
+| `uiCommon.MoneyInputDialog` | – | seit `[F-15]` ohne Aufrufer, unverändert |
+
+Nicht geändert (kein Yang-Betrag oder nicht vom Client auszuwerten): Won-Felder (Handel, Preisdialog; höchstens 999.999, nur Ziffern), Stapel teilen, Gildenerfahrung, Drachengeist, Quest-Eingaben (`input()`, z. B. Won-Umtausch beim Lagerverwalter = Anzahl Won; Feilschen in `new_quest_lv75.quest` liest die Zahl im Server mit `tonumber`, dort also weiter nur Ziffern).
+
+### Regeln (`assets/root/moneyinput.py`, `ParseMoney`)
+- Ohne k: Ziffern (`1000000`) oder Dreiergruppen mit einheitlichem Trennzeichen `.` `,` Leerzeichen (`1.000.000`); `1.5` ist ungültig.
+- Mit k (`k`, `kk`, `kkk` …, Groß/klein egal, je k ×1.000): einzelnes `.`/`,` ist Dezimalzeichen (`1.5k` = 1.500, `2,5kk` = 2.500.000). Das Ergebnis muss ganzzahlig sein. **Mehrdeutig = ungültig:** genau drei Nachkommastellen nach 1–3 Ziffern ohne führende 0 (`1.000k`, `1,500kk`).
+- Leerzeichen außen und vor dem k erlaubt; Vorzeichen, andere Buchstaben, leere Eingabe werden abgewiesen.
+- Höchstwert **1.999.999.999** (`GOLD_MAX` 2.000.000.000 wie Server `length.h`; der Client hatte bisher keine Konstante).
+
+### Oberfläche
+- Geld-Dialog: Ob Yang eingegeben wird, entscheidet der Fenstertitel (`PICK_MONEY_TITLE`, `EXCHANGE_MONEY`, `GUILD_DEPOSIT`, `GUILD_WITHDRAW`). Dann 200×119, Textmodus, 16 Zeichen, Bestand mit Tausenderpunkten, Vorschau „= 1.000.000 Yang“ (bei mehr als vorhanden „(max.)“ – wird wie bisher auf den Bestand gekürzt; ungültig „= ?“). Sonst unverändert 170×90, nur Ziffern. Das Eingabefeld ist jetzt eine `slotbar` statt `Parameter_Slot_02` (`uiscript/pickmoneydialog.py`).
+- Die frühere Zeichengrenze (7 Stellen beim Fallenlassen/Handel = höchstens 9.999.999) entfällt für Yang; Grenze ist der eigene Bestand.
+- Preisdialog: Yang-Feld im Textmodus, Zeile zeigt den ausgewerteten Preis; Preise jetzt bis 1.999.999.999 (vorher 9 Stellen). Die Server-Grenze „Bestand + alle Ladenpreise < 2.000.000.000“ gilt unverändert.
+- Ungültig oder zu groß: Chat-Meldung `MONEY_INPUT_INVALID` / `MONEY_INPUT_TOO_LARGE`, Dialog bleibt offen (alle 17 `locale_game.txt`, de/en echt, sonst Englisch).
+
+### Prüfung (Linux, kein echter Client)
+- `tools/python/test_moneyinput.py`: 89 Fälle, alle grün.
+- Ablaufprobe beider Dialoge mit Attrappen für die Client-Module (`/tmp/f17/smoke.py`): Modus, Größe, Vorschau, Ergebnis wie oben.
+- `py_compile` ok, `pyflakes` keine neue Meldung; `keycheck_all.py` unverändert 41 Befunde; `check_assets.py … --base HEAD`: Formatfehler 0, 0 neu fehlende Bildpfade.
+
+### Offene Punkte
+- ⚑ **Projektinhaber – Windows:** Packs `root`, `uiscript`, `locale` neu bauen; Sichtprüfung: Fallenlassen, Handel, Privatladen-Preis (Tastatur inkl. `.`/`,`, Layout des breiteren Dialogs), Stapel teilen unverändert.
