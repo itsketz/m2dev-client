@@ -853,3 +853,41 @@ Stand 27.12.2026 · Claude Opus 5.5 (Unteragent) · Teil des Auftrags „erst di
 - **Lösung (`cl@03144f7e`):** in allen 17 `assets/locale/locale/*/locale_game.txt` die beiden Schlüssel in `…0` umbenannt (33 Zeilen; `ae` hatte `…_CAN_NOT_ATTACH0` schon). Die vorhandenen Übersetzungen bleiben (de „%s kann diesem Gegenstand nicht beigefügt werden.“ / „Es gibt keine Goldfassung, um %s beizufügen.“, en „%s cannot be included in that Item.“ / „There is no Gold socket to include %s .“). Kein Python, kein C++ geändert → kein Client-CI nötig.
 - **Prüfung:** Schlüsselprüfung (alle `localeInfo.X` in `root/*.py` und `uiscript/uiscript/*.py` sowie Großnamen in `localeinfo.py`-Funktionen gegen jede Sprache, dazu Schlüssel = Funktionsname): vorher je Sprache 2 fehlend + 2 Kollisionen, nachher keine Kollision, `REFINE_*` nirgends fehlend. Funktionstest: `localeinfo.py` ausführen, jede `locale_game.txt` wie beim Sprachwechsel in die Modul-Globalen laden, die drei Funktionen aufrufen → 17/17 Sprachen liefern den Text (vorher 17/17 `TypeError`). Übrige Treffer der Prüfung: `LOGIN_FAILURE_TIMEOUT`, `TOOLTIP_NEXT_SKILL_LEVEL_3` (bekannt), `MONETARY_UNIT_JUN` (neu `[G-17]`), `ae`-Lücken (`[G-07]`).
 - ⚑ **Projektinhaber:** Pack `locale` neu bauen (`python pack.py --all` oder einzeln). Test unter Windows: Metinstein auf einen Gegenstand ohne passende Fassung ziehen → Chat-Meldung, keine Zeile in `syserr.txt`.
+
+---
+
+## `cl:[C-DESIGN-b]` — Fensterrahmen, Titelleiste, ThinBoard, Leisten, Tooltip-Farben (Phase 2, Schritt b)
+
+- **Zeit / Modell:** 27.12.2026 (Europe/Berlin) · Claude Opus 5.5 (Unteragent).
+- **Auftrag:** Projektinhaber 27.12.2026 03:40 „erst die Sicherheitfixes, anschließend Phase 2 des Designs starten“ (Sicherheitsfixes erledigt). Nur dieser Unterschritt; keine Spiel-/Server-Änderung.
+- **Branch-Prüfung:** nur `ki`; `main` unverändert (cl-src `1fa22c8`, cl `565a4a0`, srv-src `ff37302`, srv `baece27`).
+- **Commits:** `cl@a96cf76f` (36 Bilder + `ui.py` + `uitooltip.py`), `src@faeb0d6` (Werkzeuge), Doku. Daneben getrennt `cl@cdf9b6e4` `[G-17]` (eigener Eintrag unten).
+
+### Umsetzung
+- **Bilder** (alle in **gleicher Größe** wie vorher, TGA 32 Bit, erzeugt von `src:tools/design/gen_assets.py` Schritt `b`, deterministisch – erneuter Lauf byte-gleich), Ordner `cl:assets/ETC/ymir work/ui/pattern/`:
+  - `board_corner_*`, `board_line_*`, `board_base` (32/128 px, alle `ui.Board`-Fenster): fast schwarze Fläche `#13110f` mit kachelbarem Rauch (FFT-Noise, Periode 128) und Körnung, Rand dunkel → `--rule #34302d` → Lichtkante, rote Eckmarken links oben / rechts unten (wie die Phase-1-Tafeln). Die Teile werden aus **einem** 192×192-Bild geschnitten → Ecken, Linien und Fläche passen nahtlos.
+  - `titlebar_left/center/right` (32 px, genutzt 23 px; `ui.TitleBar`): dunkle Leiste mit Haarlinien, roter Pinselstrich unten (Anfang links, Mitte kachelbar mit Periode 32, Ende vor dem Knopf), Vertiefung unter dem Schließen-Knopf (15×15 bei `x = B − 18`, `y = 3`). RTL: `cl:assets/locale/locale/ae/ui/pattern/titlebar_*.tga` gespiegelt (Knopf links, wie der Bestand).
+  - `thinboard_corner_*`, `thinboard_line_*` (16 px; Tooltips, Dialoge, Sprachleiste): Fläche exakt `ui.ThinBoard.BOARD_COLOR` (11,10,9,219), Rand `--rule`, kurze rote Eckmarken.
+  - `horizontalbar_*` (17 px): dunkles Band, Haarlinien, links roter Randstrich (wie `.flash`/`.notice` der Website).
+  - `gauge_slot_*`, `gauge_red/pink/purple/blue` (7 px; `ui.Gauge`, z. B. Ziel-HP, Status-Balken der Charakterwahl): dunkle Rinne, Füllung als senkrechter Verlauf (waagrecht kachelbar), Rot `#e8473a→#8a1a13` (wie `progress.exp`), Blau `#3d7fd0`-Ton, Rosa/Violett gedämpft.
+  - `scrollbar_top/middle/bottom` (Griff 10 px breit): grau-silberner Griff mit Lichtkante.
+- **`cl:assets/root/ui.py`:** neuer Helfer `HexColor(rgb, alpha)` (Z. 16 ff.) – baut Farben aus 24-Bit-Hex über `grp.GenerateColor` (vorzeichenbehaftet, sicher für `PyLong_AsLong` unter Win32; siehe TODO-Prüfpunkt). `BACKGROUND/DARK/BRIGHT_COLOR` (ComboBox) dunkel/`#4a443e`, `SELECT_COLOR` (ListBox-Auswahl) rot 35 % statt blau, `ThinBoard.BOARD_COLOR` `--ink` 86 % statt Schwarz 51 % (bessere Lesbarkeit der Tooltips), `SlotBar`/`Bar3D` setzen beim Anlegen eingelassene Farben (`#0a0908`/`#4a443e`/Fläche `#0f0d0c` wie die Website-Eingabefelder; vorher C++-Standard 0.2/0.7/Schwarz). Spätere `SetColor`-Aufrufe überschreiben wie bisher.
+- **`cl:assets/root/uitooltip.py`:** Farbkonstanten auf die Website-Palette (`TITLE` `#f4f2ee`, `SPECIAL_TITLE`/`PRICE`/`HIGH_PRICE` `#f0c46a`, Text/`ENABLE` `#d8d0c4`, `MIDDLE/LOW_PRICE` `#e4ddd2`/`#a39a8c`, `NEGATIVE`/`DISABLE` `#ff9b8e`, `POSITIVE` `#9ccaf0` + Abstufungen – Boni wie die Ausrüstungsliste der Website –, `CONDITION` `#e2c478` wie Steinplätze, `CAN_LEVEL_UP` `#8fe0b6`, `NEED_SKILL_POINT` `#8dbbf0`); Trennlinie `#34302d`/`#050404`. Die vier gepackten Literale `0xff…` (`PRICE_COLOR`, `CONDITION_COLOR`, `CAN_LEVEL_UP_COLOR`, `NEED_SKILL_POINT_COLOR`) und die zwei Trennlinien-Literale sind damit weg (Win32-Überlauf). `import grp` (danach unbenutzt, auch im `__main__`-Testblock) entfernt.
+- **Unverändert:** alle Klassen, Namen, Größen, Klickflächen, Kachel-Logik (`SetRenderingRect`), Layout-Dateien. Schließen-Knopf, Bildlauf-Pfeile und alle Knöpfe kommen aus `public.dds` → Schritt `[C-DESIGN-c]`.
+
+### Verifikation
+- **Simulation** (kein echter Client; Pillow, Positionen aus `uiscript/inventorywindow.py`/`characterwindow.py`, Kachelung wie `root/ui.py`, Farben aus `ui.py`/`uitooltip.py` gelesen, Spielwelt = neutraler Platzhalter, DejaVu statt Tahoma): `/tmp/cdesign2/preview/b_fenster_vorher_1280x720.png`, `b_fenster_neu_1280x720.png`, `b_fenster_neu_1920x1080.png`, `b_fenster_neu_zoom.png` (3×), `b_titlebar_rtl_neu.png` (LTR/RTL).
+- `tools/design/check_assets.py <cl/assets> --base 7922dc45`: Phase-1-Pfade 64/64; **alle 98 Layouts** (+ `ae`) und `root/*.py`: 590 Bildpfade, 60 fehlen – **alle schon vor dem Schritt** (0 neu); 1596 `.sub` geprüft, 0 Fehler (7 Bestandsfehler unverändert: `game/guild/tab_1..6.sub` Rechteck 376×37 im 256×32-Atlas `guild.dds`, `locale/br/ui/empire/title.sub` 346×136 in 512×128); 36 geänderte Bilder gleiche Größe, TGA Typ 2/32 Bit/8 Bit Alpha.
+- `py_compile` `ui.py`, `uitooltip.py`; `pyflakes` gegen den Stand davor: `ui.py` gleiche 5 Meldungen, `uitooltip.py` gleiche 11 (nur Zeilennummern verschoben). Keine neuen Texte → keine Locale-Schlüssel nötig. Kein C++ geändert → kein CI-Lauf nötig.
+- Nicht möglich: Sichttest im echten Client (Windows/DirectX).
+
+### Offene Punkte
+- ⚑ **Projektinhaber – Windows:** Packs `ETC`, `locale`, `root` neu bauen; Sichtprüfung nach `client_design.md` Kap. 3.2 (Fensterrahmen ohne Nähte bei beliebiger Breite, Titelleisten LTR/`ae`, Tooltip lesbar, Bildlauf, Eingabefelder, `syserr.txt`).
+- Knöpfe/Slots/Schließen-Knopf: `[C-DESIGN-c]`.
+
+## `cl:[G-17]` — Preis in Zweitwährung ohne `NameError` (Teil, Gesamtaudit)
+
+- 27.12.2026 · Claude Opus 5.5 (Unteragent) · beim Schritt `[C-DESIGN-b]` (Tooltips) mit erledigt, eigener Commit `cl@cdf9b6e4`.
+- **Ursache:** `cl:assets/root/localeinfo.py` `NumberToSecondaryCoinString` nutzt `MONETARY_UNIT_JUN`; der Schlüssel steht in keiner der 17 `locale_game.txt` → `NameError` beim Preis in Zweitwährung (`uitooltip.py` `AppendPriceBySecondaryCoin`).
+- **Lösung:** `unit = globals().get('MONETARY_UNIT_JUN', '')` – ohne Schlüssel Zahl ohne Einheit (`'1.234.567'`), mit Schlüssel wie vorher (`'1.234.567 Jun'`); Funktion mit beiden Fällen getestet, `pyflakes` eine Meldung weniger (`undefined name 'MONETARY_UNIT_JUN'`).
+- **Offen (Projektinhaber):** Name der Zweitwährung festlegen → Schlüssel `MONETARY_UNIT_JUN` in alle 17 `locale_game.txt` (kein Name erfunden). Pack `root` neu bauen.
