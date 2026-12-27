@@ -842,3 +842,14 @@ Format nach den ersten Bytes (`Check` Z. 551), für alle **64 × 128**, **≤ 64
 ### Offene Punkte
 - ⚑ **Projektinhaber – Windows:** neue `Metin2.exe` (CI-Artefakt) + Packs `root`, `uiscript`, `locale`, `ETC`, `uiloading` (`python pack.py --all`); Sichtprüfung nach `client_design.md` Kap. 3 (Auflösungen, Knopfzustände, Tastatur, `ae`, Ladebildschirm, Fenstertitel/Symbol, `syserr.txt`).
 - Phase 2+ (`[C-DESIGN-b]`…`[C-DESIGN-g]`, Plan mit Asset-Liste, Palette, Schrift/Lizenz, Aufwand): `client_design.md` Kap. 4, TODO `[C-DESIGN]`.
+
+---
+
+## `cl:[G-06]` — Texte beim Einsetzen von Steinen (Gesamtaudit 27.12.2026)
+
+Stand 27.12.2026 · Claude Opus 5.5 (Unteragent) · Teil des Auftrags „erst die Sicherheitsfixes“ (Projektinhaber 27.12.2026 03:40); Server-Teile `[G-01]`, `[G-03]`, `[G-04]`, `[G-05]` siehe `src:Documents/DONE.md` (Server-Repo).
+
+- **Ursache:** `assets/root/localeinfo.py` Z. 361–369 definiert die Funktionen `REFINE_FAILURE_CAN_NOT_ATTACH(name)` und `REFINE_FAILURE_NO_GOLD_SOCKET(name)`, die die Texte `REFINE_FAILURE_CAN_NOT_ATTACH0` bzw. `REFINE_FAILURE_NO_GOLD_SOCKET0` formatieren (Muster wie `REFINE_FAILURE_NO_SOCKET` → `…NO_SOCKET0`). In den Sprachdateien hießen die Texte ohne `0`, also genauso wie die Funktionen: beim Start `NameError` (Aufrufer `uiinventory.py` Z. 910/916, Stein auf unpassenden Gegenstand bzw. ohne Goldfassung ziehen), nach `LoadLocaleData` (Sprachwechsel) überschrieb der Text die Funktion → `TypeError: 'str' object is not callable`.
+- **Lösung (`cl@03144f7e`):** in allen 17 `assets/locale/locale/*/locale_game.txt` die beiden Schlüssel in `…0` umbenannt (33 Zeilen; `ae` hatte `…_CAN_NOT_ATTACH0` schon). Die vorhandenen Übersetzungen bleiben (de „%s kann diesem Gegenstand nicht beigefügt werden.“ / „Es gibt keine Goldfassung, um %s beizufügen.“, en „%s cannot be included in that Item.“ / „There is no Gold socket to include %s .“). Kein Python, kein C++ geändert → kein Client-CI nötig.
+- **Prüfung:** Schlüsselprüfung (alle `localeInfo.X` in `root/*.py` und `uiscript/uiscript/*.py` sowie Großnamen in `localeinfo.py`-Funktionen gegen jede Sprache, dazu Schlüssel = Funktionsname): vorher je Sprache 2 fehlend + 2 Kollisionen, nachher keine Kollision, `REFINE_*` nirgends fehlend. Funktionstest: `localeinfo.py` ausführen, jede `locale_game.txt` wie beim Sprachwechsel in die Modul-Globalen laden, die drei Funktionen aufrufen → 17/17 Sprachen liefern den Text (vorher 17/17 `TypeError`). Übrige Treffer der Prüfung: `LOGIN_FAILURE_TIMEOUT`, `TOOLTIP_NEXT_SKILL_LEVEL_3` (bekannt), `MONETARY_UNIT_JUN` (neu `[G-17]`), `ae`-Lücken (`[G-07]`).
+- ⚑ **Projektinhaber:** Pack `locale` neu bauen (`python pack.py --all` oder einzeln). Test unter Windows: Metinstein auf einen Gegenstand ohne passende Fassung ziehen → Chat-Meldung, keine Zeile in `syserr.txt`.
