@@ -1,7 +1,6 @@
 import dbg
 import player
 import item
-import grp
 import wndMgr
 import skill
 import shop
@@ -83,28 +82,30 @@ class ToolTip(ui.ThinBoard):
 
 	TEXT_LINE_HEIGHT = 17
 
-	TITLE_COLOR = grp.GenerateColor(0.9490, 0.9058, 0.7568, 1.0)
-	SPECIAL_TITLE_COLOR = grp.GenerateColor(1.0, 0.7843, 0.0, 1.0)
-	NORMAL_COLOR = grp.GenerateColor(0.7607, 0.7607, 0.7607, 1.0)
-	FONT_COLOR = grp.GenerateColor(0.7607, 0.7607, 0.7607, 1.0)
-	PRICE_COLOR = 0xffFFB96D
+	# [C-DESIGN-b] Farben der Website (style.css): Titel Silber, Besonderes/Preise Gold, Boni Blau wie die
+	# Ausruestungsliste der Website, Steine Gold, Fehler Rot. ui.HexColor statt 0xff...-Literal (Win32-Ueberlauf).
+	TITLE_COLOR = ui.HexColor(0xf4f2ee)
+	SPECIAL_TITLE_COLOR = ui.HexColor(0xf0c46a)
+	NORMAL_COLOR = ui.HexColor(0xd8d0c4)
+	FONT_COLOR = ui.HexColor(0xd8d0c4)
+	PRICE_COLOR = ui.HexColor(0xf0c46a)
 
 	HIGH_PRICE_COLOR = SPECIAL_TITLE_COLOR
-	MIDDLE_PRICE_COLOR = grp.GenerateColor(0.85, 0.85, 0.85, 1.0)
-	LOW_PRICE_COLOR = grp.GenerateColor(0.7, 0.7, 0.7, 1.0)
+	MIDDLE_PRICE_COLOR = ui.HexColor(0xe4ddd2)
+	LOW_PRICE_COLOR = ui.HexColor(0xa39a8c)
 
-	ENABLE_COLOR = grp.GenerateColor(0.7607, 0.7607, 0.7607, 1.0)
-	DISABLE_COLOR = grp.GenerateColor(0.9, 0.4745, 0.4627, 1.0)
+	ENABLE_COLOR = ui.HexColor(0xd8d0c4)
+	DISABLE_COLOR = ui.HexColor(0xff9b8e)
 
-	NEGATIVE_COLOR = grp.GenerateColor(0.9, 0.4745, 0.4627, 1.0)
-	POSITIVE_COLOR = grp.GenerateColor(0.5411, 0.7254, 0.5568, 1.0)
-	SPECIAL_POSITIVE_COLOR = grp.GenerateColor(0.6911, 0.8754, 0.7068, 1.0)
-	SPECIAL_POSITIVE_COLOR2 = grp.GenerateColor(0.8824, 0.9804, 0.8824, 1.0)
+	NEGATIVE_COLOR = ui.HexColor(0xff9b8e)
+	POSITIVE_COLOR = ui.HexColor(0x9ccaf0)
+	SPECIAL_POSITIVE_COLOR = ui.HexColor(0xbcdcf6)
+	SPECIAL_POSITIVE_COLOR2 = ui.HexColor(0xe0eefa)
 
-	CONDITION_COLOR = 0xffBEB47D
-	CAN_LEVEL_UP_COLOR = 0xff8EC292
+	CONDITION_COLOR = ui.HexColor(0xe2c478)
+	CAN_LEVEL_UP_COLOR = ui.HexColor(0x8fe0b6)
 	CANNOT_LEVEL_UP_COLOR = DISABLE_COLOR
-	NEED_SKILL_POINT_COLOR = 0xff9A9CDB
+	NEED_SKILL_POINT_COLOR = ui.HexColor(0x8dbbf0)
 
 	def __init__(self, width = TOOL_TIP_WIDTH, isPickable=False):
 		ui.ThinBoard.__init__(self, "TOP_MOST")
@@ -156,9 +157,9 @@ class ToolTip(ui.ThinBoard):
 			horizontalLine.Show()
 
 			if 0 == i:
-				horizontalLine.SetColor(0xff555555)
+				horizontalLine.SetColor(ui.HexColor(0x34302d))
 			else:
-				horizontalLine.SetColor(0xff000000)
+				horizontalLine.SetColor(ui.HexColor(0x050404))
 
 			self.childrenList.append(horizontalLine)
 
@@ -501,7 +502,7 @@ class ItemToolTip(ToolTip):
 		3 : item.ITEM_ANTIFLAG_SHAMAN,
 	}
 
-	FONT_COLOR = grp.GenerateColor(0.7607, 0.7607, 0.7607, 1.0)
+	FONT_COLOR = ui.HexColor(0xd8d0c4)
 
 	def __init__(self, *args, **kwargs):
 		ToolTip.__init__(self, *args, **kwargs)
@@ -2691,7 +2692,6 @@ if __name__ == "__main__":
 	import wndMgr
 	import systemSetting
 	import mouseModule
-	import grp
 	import ui
 	
 	#wndMgr.SetOutlineFlag(True)

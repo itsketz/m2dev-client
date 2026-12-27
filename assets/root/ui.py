@@ -13,11 +13,21 @@ import guild
 
 from _weakref import proxy
 
-BACKGROUND_COLOR = grp.GenerateColor(0.0, 0.0, 0.0, 1.0)
-DARK_COLOR = grp.GenerateColor(0.2, 0.2, 0.2, 1.0)
-BRIGHT_COLOR = grp.GenerateColor(0.7, 0.7, 0.7, 1.0)
+# [C-DESIGN-b] Farben als 24-Bit-Hex (Website-Palette) -> grp.GenerateColor liefert einen vorzeichenbehafteten
+# Wert, der sicher durch PyTuple_GetInteger/PyLong_AsLong (32 Bit unter Win32) geht; gepackte 0xff...-Literale nicht.
+def HexColor(rgb, alpha = 1.0):
+	return grp.GenerateColor((((rgb >> 16) & 0xff) + 0.5) / 255.0, (((rgb >> 8) & 0xff) + 0.5) / 255.0, ((rgb & 0xff) + 0.5) / 255.0, alpha)
 
-SELECT_COLOR = grp.GenerateColor(0.0, 0.0, 0.5, 0.3)
+BACKGROUND_COLOR = HexColor(0x0f0d0c)
+DARK_COLOR = HexColor(0x0a0908)
+BRIGHT_COLOR = HexColor(0x4a443e)
+
+SELECT_COLOR = HexColor(0xc8231b, 0.35)
+
+# [C-DESIGN-b] SlotBar/Bar3D (Eingabefelder, Bildlaufrinne): eingelassen wie die Website-Eingabefelder
+SLOT3D_DARK_COLOR = HexColor(0x0a0908)
+SLOT3D_LIGHT_COLOR = HexColor(0x4a443e)
+SLOT3D_FILL_COLOR = HexColor(0x0f0d0c)
 
 WHITE_COLOR = grp.GenerateColor(1.0, 1.0, 1.0, 0.5)
 HALF_WHITE_COLOR = grp.GenerateColor(1.0, 1.0, 1.0, 0.2)
@@ -1301,6 +1311,7 @@ class SlotBar(Window):
 
 	def __init__(self):
 		Window.__init__(self)
+		wndMgr.SetColor(self.hWnd, SLOT3D_DARK_COLOR, SLOT3D_LIGHT_COLOR, SLOT3D_FILL_COLOR)
 
 	def RegisterWindow(self, layer):
 		self.hWnd = wndMgr.RegisterBar3D(self, layer)
@@ -1310,6 +1321,7 @@ class Bar3D(Window):
 
 	def __init__(self):
 		Window.__init__(self)
+		wndMgr.SetColor(self.hWnd, SLOT3D_DARK_COLOR, SLOT3D_LIGHT_COLOR, SLOT3D_FILL_COLOR)
 
 	def RegisterWindow(self, layer):
 		self.hWnd = wndMgr.RegisterBar3D(self, layer)
@@ -1940,7 +1952,7 @@ class ThinBoard(Window):
 	CORNER_HEIGHT = 16
 	LINE_WIDTH = 16
 	LINE_HEIGHT = 16
-	BOARD_COLOR = grp.GenerateColor(0.0, 0.0, 0.0, 0.51)
+	BOARD_COLOR = grp.GenerateColor(0.0435, 0.0395, 0.0355, 0.86) # [C-DESIGN-b] --ink 86 % = Flaeche in pattern/thinboard_*.tga (11,10,9,219)
 
 	LT = 0
 	LB = 1
