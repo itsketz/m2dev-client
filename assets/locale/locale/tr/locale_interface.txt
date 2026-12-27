@@ -168,6 +168,8 @@ HELP_SP	Zihin Puanı (SP)
 HELP_SYSTEM_BUTTON	Sistem Tuşları
 INVENTORY_PAGE_BUTTON_TOOLTIP_1	1. Envanter
 INVENTORY_PAGE_BUTTON_TOOLTIP_2	2. Envanter
+INVENTORY_PAGE_BUTTON_TOOLTIP_3	3. Envanter
+INVENTORY_PAGE_BUTTON_TOOLTIP_4	4. Envanter
 INVENTORY_TITLE	Envanter
 LOAD_ERROR	Dosya hasar görmüş. Lütfen yenisini yükleyiniz. Şimdi ESC tuşuna basınız .
 LOGIN_CONNECT	Bağlan

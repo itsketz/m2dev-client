@@ -168,6 +168,8 @@ HELP_SP	Tover punten (TP)
 HELP_SYSTEM_BUTTON	Systeem knoppen
 INVENTORY_PAGE_BUTTON_TOOLTIP_1	1. Inventaris
 INVENTORY_PAGE_BUTTON_TOOLTIP_2	2. Inventaris
+INVENTORY_PAGE_BUTTON_TOOLTIP_3	3. Inventaris
+INVENTORY_PAGE_BUTTON_TOOLTIP_4	4. Inventaris
 INVENTORY_TITLE	Inventaris
 LOAD_ERROR	Het Bestand is bescahdigd. Installeer een nieuwe alstublieft. Druk ESC nu.
 LOGIN_CONNECT	Verbinden

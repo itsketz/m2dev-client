@@ -310,9 +310,10 @@ class InventoryWindow(ui.ScriptWindow):
 			self.DSSButton = self.GetChild2("DSSButton")
 			self.costumeButton = self.GetChild2("CostumeButton")
 			
+			# [F-16] Reiter I-IV (player.INVENTORY_PAGE_COUNT = 4)
 			self.inventoryTab = []
-			self.inventoryTab.append(self.GetChild("Inventory_Tab_01"))
-			self.inventoryTab.append(self.GetChild("Inventory_Tab_02"))
+			for i in range(player.INVENTORY_PAGE_COUNT):
+				self.inventoryTab.append(self.GetChild("Inventory_Tab_%02d" % (i + 1)))
 
 			self.equipmentTab = []
 			self.equipmentTab.append(self.GetChild("Equipment_Tab_01"))
@@ -365,8 +366,8 @@ class InventoryWindow(ui.ScriptWindow):
 		## MoneySlot
 		self.wndMoneySlot.SetEvent(ui.__mem_func__(self.OpenPickMoneyDialog))
 
-		self.inventoryTab[0].SetEvent(lambda arg=0: self.SetInventoryPage(arg))
-		self.inventoryTab[1].SetEvent(lambda arg=1: self.SetInventoryPage(arg))
+		for i in range(len(self.inventoryTab)):
+			self.inventoryTab[i].SetEvent(lambda arg=i: self.SetInventoryPage(arg))
 		self.inventoryTab[0].Down()
 
 		self.equipmentTab[0].SetEvent(lambda arg=0: self.SetEquipmentPage(arg))
@@ -464,7 +465,10 @@ class InventoryWindow(ui.ScriptWindow):
 
 	def SetInventoryPage(self, page):
 		self.inventoryPageIndex = page
-		self.inventoryTab[1-page].SetUp()
+		# [F-16] alle anderen Reiter loesen (vorher nur 1-page bei 2 Seiten)
+		for i in range(len(self.inventoryTab)):
+			if i != page:
+				self.inventoryTab[i].SetUp()
 		self.RefreshBagSlotWindow()
 
 	def SetEquipmentPage(self, page):

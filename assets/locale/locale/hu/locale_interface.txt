@@ -167,6 +167,8 @@ HELP_SP	Mana pontok (MP)
 HELP_SYSTEM_BUTTON	Rendszer billentyűk
 INVENTORY_PAGE_BUTTON_TOOLTIP_1	1. leltár
 INVENTORY_PAGE_BUTTON_TOOLTIP_2	2. leltár
+INVENTORY_PAGE_BUTTON_TOOLTIP_3	3. leltár
+INVENTORY_PAGE_BUTTON_TOOLTIP_4	4. leltár
 INVENTORY_TITLE	Leltár
 LOAD_ERROR	Az adatfájl megsérült. Installáld újra a klienst. Nyomd meg az ESC gombot.
 LOGIN_CONNECT	Csatlakozik

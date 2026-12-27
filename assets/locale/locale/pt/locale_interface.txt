@@ -168,6 +168,8 @@ HELP_SP	Mana (MN)
 HELP_SYSTEM_BUTTON	Botão de Sistema
 INVENTORY_PAGE_BUTTON_TOOLTIP_1	1. Inventário
 INVENTORY_PAGE_BUTTON_TOOLTIP_2	2. Inventário
+INVENTORY_PAGE_BUTTON_TOOLTIP_3	3. Inventário
+INVENTORY_PAGE_BUTTON_TOOLTIP_4	4. Inventário
 INVENTORY_TITLE	Inventário
 LOAD_ERROR	O Ficheiro está com erros. Por favor instala de novo. Carrega agora no 'ESC'.
 LOGIN_CONNECT	Entrar

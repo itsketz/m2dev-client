@@ -168,6 +168,8 @@ HELP_SP	SP
 HELP_SYSTEM_BUTTON	Κουμπιά Συστήματος
 INVENTORY_PAGE_BUTTON_TOOLTIP_1	1. Κατάλογος
 INVENTORY_PAGE_BUTTON_TOOLTIP_2	2. Κατάλογος
+INVENTORY_PAGE_BUTTON_TOOLTIP_3	3. Κατάλογος
+INVENTORY_PAGE_BUTTON_TOOLTIP_4	4. Κατάλογος
 INVENTORY_TITLE	Κατάλογος
 LOAD_ERROR	Το Αρχείο είναι καταστρεμμένο. Παρακαλούμε εγκατάστησε εκ νέου. Πάτα ESC.
 LOGIN_CONNECT	Σύνδεση

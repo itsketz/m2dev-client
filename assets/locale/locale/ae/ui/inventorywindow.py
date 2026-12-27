@@ -1,7 +1,8 @@
 import uiScriptLocale
 import item
+import player
 
-EQUIPMENT_START_INDEX = 90
+EQUIPMENT_START_INDEX = player.EQUIPMENT_SLOT_START	# [F-16] aus dem Client (180), vorher fest 90
 
 window = {
 	"name" : "InventoryWindow",
@@ -191,6 +192,7 @@ window = {
 					),
 				},
 
+				## [F-16] 4 Inventarseiten: Reiter I-IV (kleine Reiter 32 px, gleichmaessig ueber die Breite des Rasters)
 				{
 					"name" : "Inventory_Tab_01",
 					"type" : "radio_button",
@@ -198,9 +200,9 @@ window = {
 					"x" : 10,
 					"y" : 33 + 191,
 
-					"default_image" : "d:/ymir work/ui/game/windows/tab_button_large_01.sub",
-					"over_image" : "d:/ymir work/ui/game/windows/tab_button_large_02.sub",
-					"down_image" : "d:/ymir work/ui/game/windows/tab_button_large_03.sub",
+					"default_image" : "d:/ymir work/ui/game/windows/tab_button_small_01.sub",
+					"over_image" : "d:/ymir work/ui/game/windows/tab_button_small_02.sub",
+					"down_image" : "d:/ymir work/ui/game/windows/tab_button_small_03.sub",
 					"tooltip_text" : uiScriptLocale.INVENTORY_PAGE_BUTTON_TOOLTIP_1,
 
 					"children" :
@@ -222,12 +224,12 @@ window = {
 					"name" : "Inventory_Tab_02",
 					"type" : "radio_button",
 
-					"x" : 10 + 78,
+					"x" : 51,
 					"y" : 33 + 191,
 
-					"default_image" : "d:/ymir work/ui/game/windows/tab_button_large_01.sub",
-					"over_image" : "d:/ymir work/ui/game/windows/tab_button_large_02.sub",
-					"down_image" : "d:/ymir work/ui/game/windows/tab_button_large_03.sub",
+					"default_image" : "d:/ymir work/ui/game/windows/tab_button_small_01.sub",
+					"over_image" : "d:/ymir work/ui/game/windows/tab_button_small_02.sub",
+					"down_image" : "d:/ymir work/ui/game/windows/tab_button_small_03.sub",
 					"tooltip_text" : uiScriptLocale.INVENTORY_PAGE_BUTTON_TOOLTIP_2,
 
 					"children" :
@@ -242,6 +244,60 @@ window = {
 							"all_align" : "center",
 
 							"text" : "II",
+						},
+					),
+				},
+				{
+					"name" : "Inventory_Tab_03",
+					"type" : "radio_button",
+
+					"x" : 93,
+					"y" : 33 + 191,
+
+					"default_image" : "d:/ymir work/ui/game/windows/tab_button_small_01.sub",
+					"over_image" : "d:/ymir work/ui/game/windows/tab_button_small_02.sub",
+					"down_image" : "d:/ymir work/ui/game/windows/tab_button_small_03.sub",
+					"tooltip_text" : uiScriptLocale.INVENTORY_PAGE_BUTTON_TOOLTIP_3,
+
+					"children" :
+					(
+						{
+							"name" : "Inventory_Tab_03_Print",
+							"type" : "text",
+
+							"x" : 0,
+							"y" : 0,
+
+							"all_align" : "center",
+
+							"text" : "III",
+						},
+					),
+				},
+				{
+					"name" : "Inventory_Tab_04",
+					"type" : "radio_button",
+
+					"x" : 134,
+					"y" : 33 + 191,
+
+					"default_image" : "d:/ymir work/ui/game/windows/tab_button_small_01.sub",
+					"over_image" : "d:/ymir work/ui/game/windows/tab_button_small_02.sub",
+					"down_image" : "d:/ymir work/ui/game/windows/tab_button_small_03.sub",
+					"tooltip_text" : uiScriptLocale.INVENTORY_PAGE_BUTTON_TOOLTIP_4,
+
+					"children" :
+					(
+						{
+							"name" : "Inventory_Tab_04_Print",
+							"type" : "text",
+
+							"x" : 0,
+							"y" : 0,
+
+							"all_align" : "center",
+
+							"text" : "IV",
 						},
 					),
 				},

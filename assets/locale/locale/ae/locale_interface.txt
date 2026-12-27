@@ -191,6 +191,8 @@ HELP_SP	نقاط الأسلوب (MP)
 HELP_SYSTEM_BUTTON	مفاتيح النظام
 INVENTORY_PAGE_BUTTON_TOOLTIP_1	1. قائمة الجرد
 INVENTORY_PAGE_BUTTON_TOOLTIP_2	2. قائمة الجرد
+INVENTORY_PAGE_BUTTON_TOOLTIP_3	3. قائمة الجرد
+INVENTORY_PAGE_BUTTON_TOOLTIP_4	4. قائمة الجرد
 INVENTORY_TITLE	قائمة الجرد
 KEYCHANGE_DRAGON_GATE	
 LOAD_ERROR	إن الملف غير صالح. الرجاء إعادة تثبيته. اضغط الآن على  زر ’’ESC’’.

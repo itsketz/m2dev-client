@@ -168,6 +168,8 @@ HELP_SP	Puntos de hechizo (SP)
 HELP_SYSTEM_BUTTON	Botones de Sistema
 INVENTORY_PAGE_BUTTON_TOOLTIP_1	1. Inventario
 INVENTORY_PAGE_BUTTON_TOOLTIP_2	2. Inventario
+INVENTORY_PAGE_BUTTON_TOOLTIP_3	3. Inventario
+INVENTORY_PAGE_BUTTON_TOOLTIP_4	4. Inventario
 INVENTORY_TITLE	Inventario
 LOAD_ERROR	El archivo está dañado. Por favor, reinstálalo de nuevo. Presiona ESC ahora.
 LOGIN_CONNECT	Conectar

@@ -167,6 +167,8 @@ HELP_SP	Manapunkte (MP)
 HELP_SYSTEM_BUTTON	Systemtasten
 INVENTORY_PAGE_BUTTON_TOOLTIP_1	1. Inventar
 INVENTORY_PAGE_BUTTON_TOOLTIP_2	2. Inventar
+INVENTORY_PAGE_BUTTON_TOOLTIP_3	3. Inventar
+INVENTORY_PAGE_BUTTON_TOOLTIP_4	4. Inventar
 INVENTORY_TITLE	Inventar
 LOAD_ERROR	Die Datendatei ist beschädigt. Bitte Client neu installieren. Drücke jetzt die Taste ESC.
 LOGIN_CONNECT	Verbinden

@@ -168,6 +168,8 @@ HELP_SP	MP
 HELP_SYSTEM_BUTTON	Menu
 INVENTORY_PAGE_BUTTON_TOOLTIP_1	Inventário
 INVENTORY_PAGE_BUTTON_TOOLTIP_2	Inventário II
+INVENTORY_PAGE_BUTTON_TOOLTIP_3	Inventário III
+INVENTORY_PAGE_BUTTON_TOOLTIP_4	Inventário IV
 INVENTORY_TITLE	Inventário
 LOAD_ERROR	Os dados estão corrompidos. Por favor reinstale o Metin 2. Pressione Esc para sair.
 LOGIN_CONNECT	Conectar

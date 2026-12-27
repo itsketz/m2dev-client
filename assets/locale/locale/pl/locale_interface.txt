@@ -168,6 +168,8 @@ HELP_SP	Punkty Energii (PE)
 HELP_SYSTEM_BUTTON	Przycisk Systemowy
 INVENTORY_PAGE_BUTTON_TOOLTIP_1	1. Ekwipunek
 INVENTORY_PAGE_BUTTON_TOOLTIP_2	2. Ekwipunek
+INVENTORY_PAGE_BUTTON_TOOLTIP_3	3. Ekwipunek
+INVENTORY_PAGE_BUTTON_TOOLTIP_4	4. Ekwipunek
 INVENTORY_TITLE	Ekwipunek
 LOAD_ERROR	Plik jest uszkodzony. Proszę zainstalować nowy. Wciśnij teraz ESC.
 LOGIN_CONNECT	Połącz

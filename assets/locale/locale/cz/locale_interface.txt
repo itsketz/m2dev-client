@@ -168,6 +168,8 @@ HELP_SP	Magické Body (MB)
 HELP_SYSTEM_BUTTON	Systémové klávesy
 INVENTORY_PAGE_BUTTON_TOOLTIP_1	1. Inventář
 INVENTORY_PAGE_BUTTON_TOOLTIP_2	2. Inventář
+INVENTORY_PAGE_BUTTON_TOOLTIP_3	3. Inventář
+INVENTORY_PAGE_BUTTON_TOOLTIP_4	4. Inventář
 INVENTORY_TITLE	Inventář
 LOAD_ERROR	Soubor je poškozen. Prosím nainstaluj Client znovu. Teď stiskni klávesu ESC.
 LOGIN_CONNECT	Připojit

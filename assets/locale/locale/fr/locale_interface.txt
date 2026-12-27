@@ -167,6 +167,8 @@ HELP_SP	Points de mana (PM)
 HELP_SYSTEM_BUTTON	Touches systèmes
 INVENTORY_PAGE_BUTTON_TOOLTIP_1	1er inventaire
 INVENTORY_PAGE_BUTTON_TOOLTIP_2	2e inventaire
+INVENTORY_PAGE_BUTTON_TOOLTIP_3	3e inventaire
+INVENTORY_PAGE_BUTTON_TOOLTIP_4	4e inventaire
 INVENTORY_TITLE	Inventaire
 LOAD_ERROR	Le fichier est endommagé. Veuillez en installer un nouveau. Appuyez à présent sur Echapp
 LOGIN_CONNECT	Se connecter

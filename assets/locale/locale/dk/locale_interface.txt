@@ -168,6 +168,8 @@ HELP_SP	Manapoint (MP)
 HELP_SYSTEM_BUTTON	System knapper
 INVENTORY_PAGE_BUTTON_TOOLTIP_1	1. inventar
 INVENTORY_PAGE_BUTTON_TOOLTIP_2	2. inventar
+INVENTORY_PAGE_BUTTON_TOOLTIP_3	3. inventar
+INVENTORY_PAGE_BUTTON_TOOLTIP_4	4. inventar
 INVENTORY_TITLE	Inventar
 LOAD_ERROR	En data-fil er i stykker. Vær så venligt at geninstallere clienten. Tryk ESC.
 LOGIN_CONNECT	Connect

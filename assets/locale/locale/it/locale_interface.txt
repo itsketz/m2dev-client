@@ -168,6 +168,8 @@ HELP_SP	Punti Mana (PM)
 HELP_SYSTEM_BUTTON	Tasti di sistema
 INVENTORY_PAGE_BUTTON_TOOLTIP_1	1° Inventario
 INVENTORY_PAGE_BUTTON_TOOLTIP_2	2° Inventario
+INVENTORY_PAGE_BUTTON_TOOLTIP_3	3° Inventario
+INVENTORY_PAGE_BUTTON_TOOLTIP_4	4° Inventario
 INVENTORY_TITLE	Inventario
 LOAD_ERROR	Il file dati è rovinato. Reinstalla il Client. Clicca ora il tasto ESC.
 LOGIN_CONNECT	Collegare

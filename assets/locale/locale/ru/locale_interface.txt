@@ -168,6 +168,8 @@ HELP_SP	Пункты маны (МП)
 HELP_SYSTEM_BUTTON	Системные клавиши
 INVENTORY_PAGE_BUTTON_TOOLTIP_1	1. Инвентарь
 INVENTORY_PAGE_BUTTON_TOOLTIP_2	2. Инвентарь
+INVENTORY_PAGE_BUTTON_TOOLTIP_3	3. Инвентарь
+INVENTORY_PAGE_BUTTON_TOOLTIP_4	4. Инвентарь
 INVENTORY_TITLE	Инвентарь
 LOAD_ERROR	Файл данных повреждён. Попробуйте установить Клиент заново. Нажмите сейчас на ' ESC '.
 LOGIN_CONNECT	Соединить

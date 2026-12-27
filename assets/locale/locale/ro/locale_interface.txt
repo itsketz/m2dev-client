@@ -168,6 +168,8 @@ HELP_SP	Puncte de mana (PM)
 HELP_SYSTEM_BUTTON	Taste Sistem
 INVENTORY_PAGE_BUTTON_TOOLTIP_1	1. Inventar
 INVENTORY_PAGE_BUTTON_TOOLTIP_2	2. Inventar
+INVENTORY_PAGE_BUTTON_TOOLTIP_3	3. Inventar
+INVENTORY_PAGE_BUTTON_TOOLTIP_4	4. Inventar
 INVENTORY_TITLE	Inventar
 LOAD_ERROR	Fișierul cu date este stricat. Instalează dinnou clientul. Apasă acum tasta ESC.
 LOGIN_CONNECT	Conectează
