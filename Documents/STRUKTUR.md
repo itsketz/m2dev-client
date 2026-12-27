@@ -5,6 +5,7 @@
 > Stand der Analyse: 11.12.2026, Basis `main` = `m2dev-client-src@1fa22c8` / `m2dev-client@565a4a0`.
 > Ergänzt 24.12.2026 (`[2a-21]`): Server-Befehle und Bonus-Anzeige → Kap. 4.4.
 > Ergänzt 25.12.2026 (`[F-08]`): Wochenend-Event-Eintrag `wkdrop` im Event-Symbol → Kap. 4.4.
+> Ergänzt 27.12.2026 (`cl:[F-15]`): Won als zweite Geldbörse – `POINT_WON` 138 (`player.GetWon`), Handel `exchange.GetWonFromSelf/Target` + `net.SendExchangeWonAddPacket`, Privatladen `TShopItemTable/TShopItemData.won_price` (`shop.GetItemWonPrice`, `GetPrivateShopItemWonPrice`, `AddPrivateShopItemStock` mit 5. Argument), Oberfläche `uiinventory.py`/`uiexchange.py`/`uiCommon.PriceInputDialog`/`uitooltip.py`; Server-Seite `src:Documents/STRUKTUR.md` Kap. 4.16.
 > Änderungen am Code werden hier nachgezogen (zuletzt: Schritt 2a, `m2dev-client-src@2750905`; davor Schritt 1d `@113672c`/`@669ebfb`; davor 1c-Nachtrag `@f278c59`/`@d16d0d6`; davor Schritt 1b `@7cda687`; davor Schritt 1a `@1dfcf81`, Discord-RPC entfernt `@9cba0f6`). Details je Änderung: `Documents/DONE.md`.
 
 ---

@@ -244,6 +244,7 @@
 - [ ] `[G-07]` Locale `ae` unvollständig (`SYSTEM_OPTION_*_TILING_*`, `SYSTEM_OPTION_TILING_EXIT`); `REFINE_FAILURE_CAN_NOT_ATTACH` dort durch `[G-06]` erledigt.
 - [x] `[G-17]` Zweitwährung „Won“ (Entscheidung Projektinhaber 27.12.2026) – erledigt: `MONETARY_UNIT_JUN` in allen 17 `locale_game.txt`, Tooltip-Preis wieder mit Einheit (`cl@cdf9b6e4`, `cl@4433309e`), DONE „`cl:[G-17]` — Zweitwährung „Won““. ⚑ Packs `locale` und `root` neu bauen. Weiter bekannt: `LOGIN_FAILURE_TIMEOUT`, `TOOLTIP_NEXT_SKILL_LEVEL_3` (Audit 23.12.).
 - Server-Befunde `[G-01]`–`[G-05]`, `[G-16]`: siehe `src:Documents/TODO.md` (Server).
+- [x] `cl:[F-15]` **Won als zweite Geldbörse (Client)** – erledigt 27.12.2026 (Entscheidungen Projektinhaber 27.12.2026 wörtlich im Server-TODO `[F-15]`): Inventar mit Won-Zeile, Handel mit Won, Preisdialog Won + Yang im Privatladen, Preise „10 Won 5.000.000 Yang“; `src@50ec5b0`, `src@71b699b`, `cl@aaf80883`, DONE „`cl:[F-15]`“. ⚑ Neue `Metin2.exe` **zusammen mit dem neuen Server**, Packs `root`, `uiscript`, `locale`, `ETC`; Sichtprüfung `client_design.md` Kap. 3.2. Folgepunkte (Lager, NPC-Läden, Website) im Server-TODO `[F-15-1]`…`[F-15-5]`.
 
 ## Neue Features (nach Abschluss der Schritte 1–5)
 

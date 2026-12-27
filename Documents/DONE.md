@@ -1064,3 +1064,38 @@ Stand 27.12.2026 · Claude Opus 5.5 (Unteragent) · Teil des Auftrags „erst di
 ### Offene Punkte
 - ⚑ **Projektinhaber – Windows:** Packs `ETC`, `uiscript`, `locale`, `root` neu bauen; Sichtprüfung `client_design.md` Kap. 3.2 (`[C-DESIGN-h]`).
 - Folgeschritt möglich (nicht gemacht, Dateien von `[F-15]`): Stern als Akzent im Itemshop-/Won-Bereich von Inventar/Handel – erst nach Abschluss von `[F-15]` und nur auf Wunsch.
+
+---
+
+## `cl:[F-15]` — Won als zweite Geldbörse (Client)
+
+- **Zeit / Modell:** 27.12.2026 · Claude (Unteragent), Teil e von `[F-15]` (Server a–d: `src:Documents/DONE.md` „`[F-15]` — Won als zweite Geldboerse“). Entscheidungen Projektinhaber 27.12.2026: „Als eigene Geldbörse“, Umtausch 100.000.000 Yang ↔ 1 Won beim Lagerverwalter (beide Richtungen), „Won Preise auch möglich als Angabe bei Spielerläden bspw 10 won 5000000 Yang etc, und auch im handelfenster“.
+- **Branch-Prüfung:** nur `ki`; `main` unverändert (cl-src `1fa22c8`, cl `565a4a0`, srv-src `ff37302`, srv `baece27`). Aufgesetzt auf den Stand nach `cl:[C-DESIGN-h]` (`cl@b917b858`, `src@afd6a8d`), nichts davon überschrieben.
+- **Commits:** `src@50ec5b0` (C++), `src@71b699b` (Werkzeuge), `cl@aaf80883` (Python, Layouts, Bild, Texte), Doku.
+- **Abgrenzung:** `MONETARY_UNIT_JUN` („Won“, `[G-17]`) ist die Einheit; die alte ShopEx-„Zweitwährung“ (Gegenstand) bleibt unverändert und unbenutzt.
+
+### C++ (`src:src/UserInterface/`)
+- `Packet.h`: `POINT_WON = 138`; `ExchangeSub::CG::WON_ADD` (6), `GC::WON_ADD` (8), `GC::LESS_WON` (9); `ShopSub::GC::NOT_ENOUGH_WON` (12); `TShopItemTable.won_price` (17 Byte). `GameType.h`: `TShopItemData.won_price` (47 Byte). Größen und Nummern mit dem Server verglichen: identisch (Prüfprogramm mit den echten Headern).
+- Python-Module: `player.GetWon()`, `player.WON`, `player.WON_MAX` (999999) · `exchange.GetWonFromSelf/GetWonFromTarget()`, `net.SendExchangeWonAddPacket(won)` · `shop.GetItemWonPrice(slot)`, `shop.AddPrivateShopItemStock(win, slot, disp, yang[, won])` (5. Argument optional), `shop.GetPrivateShopItemWonPrice(win, slot)`.
+- Empfang: `GC::WON_ADD` → Handelsfenster aktualisieren; `GC::LESS_WON` → nur `Tracef` (wie Yang, die Oberfläche prüft vorher selbst); `NOT_ENOUGH_WON` → `OnShopError("NOT_ENOUGH_WON")`. Won-Änderungen (`PLAYER_POINT_CHANGE` 138) laufen über den vorhandenen `__RefreshStatus` → Inventar.
+
+### Oberfläche (`cl:assets/`, Phase-2-Stil: dunkle Tafeln, Silbertext, Gold für Geld)
+- **Symbol** `ETC/ymir work/ui/game/windows/sw2_won_icon.tga` (16×16, 32 Bit, eigene Zeichnung: Goldrand `#d7a64a`/`#f0c46a`, roter Kern `#c8231b`, fünfzackiger Goldstern; Erzeuger `src:tools/design/gen_won_icon.py`, deterministisch). Klar unterscheidbar von der Yang-Münze.
+- **Inventar** (`uiscript/inventorywindow.py` und RTL `locale/ae/ui/inventorywindow.py`): Fenster 565 → **587 px** (y = `SCREEN_HEIGHT - 37 - 587`), Yang-Zeile eine Zeile höher, darunter **Won-Zeile** (`Won_Slot`, `Won_Icon`, `Won`) im selben Feld `parameter_slot_05`; Tooltip `INVENTORY_WON_TOOLTIP`. `uiinventory.py` (`GetChild2`, alte Layouts laufen weiter) zeigt `1.234 Won`. Kein Fallenlassen/Ziehen von Won.
+- **Handel** (`uiscript/exchangedialog.py`, 167 → **188 px**): je Seite unter dem Yang-Feld ein Won-Feld mit Symbol (`Owner_Won`/`Target_Won`, `parameter_slot_02`); Klick auf das eigene Feld öffnet einen zweiten `PickMoneyDialog` (Titel `EXCHANGE_WON`, höchstens 6 Stellen und der eigene Bestand; ohne Won Hinweis `EXCHANGE_NO_WON`; wie Yang nur einmal je Handel → `EXCHANGE_CANT_EDIT_MONEY`). `uiexchange.py`.
+- **Privatladen-Preis** (neu `uiscript/priceinputdialog.py`, `uiCommon.PriceInputDialog`): zwei Felder Won (6 Stellen) und Yang (9 Stellen) mit Symbolen, Tab wechselt, Zeile „Verkaufspreis: 10 Won 5.000.000 Yang“; `uiprivateshopbuilder.py` nimmt beide Teile (mindestens einer > 0 → sonst `PRIVATE_SHOP_PRICE_EMPTY`; Won ≤ 999.999 → sonst `PRIVATE_SHOP_WON_TOO_HIGH`), letzter Won-Preis je Gegenstand nur für die Sitzung (die Server-Preisliste kennt nur Yang).
+- **Preise anzeigen:** `localeInfo.NumberToWonYangString(won, yang)` – „10 Won 5.000.000 Yang“, Teile mit 0 entfallen („3 Won“, „5.000.000 Yang“). Tooltip im Laden (`uitooltip.SetShopItem`, Farbe `HIGH_PRICE_COLOR` gold), Vorschau im Laden-Aufbau (`SetPrivateShopBuilderItem`), Kauffrage (`uishop.AskBuyItem`).
+- **Texte** (alle 17 `locale_game.txt`, de/en echt, übrige Englisch, `ae` LTR-Text wie die übrigen Schlüssel dort): `EXCHANGE_WON`, `EXCHANGE_NO_WON`, `SHOP_NOT_ENOUGH_WON` (+ `SHOP_ERROR_DICT`), `PRIVATE_SHOP_WON_TOO_HIGH`, `PRIVATE_SHOP_PRICE_EMPTY`, `INVENTORY_WON_TOOLTIP`.
+
+### Prüfung (Linux)
+- `py_compile` aller 11 geänderten/neuen Python-Dateien ok; `pyflakes` (root, uiscript, ae/ui): 844 Meldungen vorher wie nachher, **keine neue** (Vergleich ohne Zeilennummern).
+- Schlüsselprüfung (`keycheck_all.py`, 17 Sprachen): je Sprache +6 Schlüssel, Referenzen 759 → 765, Befunde unverändert 41 (bekannte Lücken `LOGIN_FAILURE_TIMEOUT`, `TOOLTIP_NEXT_SKILL_LEVEL_3`, `ae`-Tiling), keine Kollision.
+- `check_assets.py … --base HEAD`: Formatfehler 0, 99 uiscript-Dateien (neu `priceinputdialog.py`), **0 neu fehlende** Bildpfade, `.sub` 1.572 geprüft; neues TGA Typ 2, 32 Bit, 8 Bit Alpha.
+- **Paketgrößen** Client ↔ Server (Prüfprogramm mit den echten Headern, gcc/clang): `TShopItemTable` 17 (`won_price` @13), `TShopItemData` 47 (@43), `TPacketGCShopUpdateItem` 48, ShopEx-Reiter 1.913, `TPacketCGMyShop` 38, Handel 13/50, Punkte 1.024, `PLAYER_POINT_CHANGE` 17, `POINT_WON` 138, Unterbefehle 6/8/9/12 – identisch (`TPacketGCShopStart` 1.880 im Client = Server 1.884 ohne `owner_vid`, Bestand).
+- Die Server-Tests (Testclient: Umtausch, Handel, Privatladen) prüfen dieselben Pakete, die dieser Client sendet/liest (`src:Documents/DONE.md` „`[F-15]`“).
+- **Simulation** (Pillow-Nachbau, **kein echter Client**, `src:tools/design/preview.py won`): `/tmp/f15/preview/won_{vorher,neu}_1280x720.png`, `won_neu_1920x1080.png`, `won_inventar_{vorher,neu}_zoom.png`, `won_dialoge_neu_zoom.png` (Handel mit Won je Seite, Preisdialog, Tooltip „Kaufpreis: 10 Won 5.000.000 Yang“). Eingabefelder zeigt die Simulation leer (Editline-Text nicht nachgebaut).
+- **CI** `ki` (Lauf `52111688090`, `src@71b699b`): grün; nur die 2 bekannten fremden Warnungen (FreeType C4005, CMake-Hinweis `vendor/mio`).
+
+### Offene Punkte
+- ⚑ **Projektinhaber – Windows:** neue `Metin2.exe` (CI-Artefakt) **zusammen mit** dem neuen Server; Packs `root`, `uiscript`, `locale`, `ETC` neu bauen; Sichtprüfung `client_design.md` Kap. 3.2 (`[F-15]`).
+- Nicht im Umfang: Won im Lager, NPC-Läden mit Won, Website-Anzeige (Server-TODO `[F-15-1]`…`[F-15-5]`).

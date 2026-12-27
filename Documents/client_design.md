@@ -2,7 +2,7 @@
 
 > Schritt `cl:[C-DESIGN-a]` (27.12.2026). Auftrag Projektinhaber (27.12.2026 01:02): „Ich möchte das Design des Clients an die homepage anpassen, bitte bereite dies vor/setzte um wenn du kannst“.
 > Vorbild: die StarWorld-2-Website (nicht im Repo; Stylesheet `public/assets/css/style.css`). Abkürzungen: `cl:` = `m2dev-client`, `src:` = `m2dev-client-src`.
-> Phase 1 ist umgesetzt (Login, Ladebildschirm, Fenstertitel, Programmsymbol). Phase 2+ ist hier geplant, aber **nicht** umgesetzt.
+> Phase 1 ist umgesetzt (Login, Ladebildschirm, Fenstertitel, Programmsymbol). Phase 2 ist umgesetzt (`[C-DESIGN-b]`…`[C-DESIGN-g]`, Stand: Kap. 4.5; Windows-Prüfung Kap. 3.2); Logo-Stern und Drachen-Münze `[C-DESIGN-h]` Kap. 4.6; Auftrag Projektinhaber 27.12.2026 03:40 „erst die Sicherheitfixes, anschließend Phase 2 des Designs starten“.
 
 ## Inhalt
 1. Bestandsaufnahme – woher der Client sein Aussehen bekommt
@@ -98,6 +98,19 @@
    - `syserr.txt`: keine `CreateFromMemoryFile`- oder `LoadScriptFile`-Fehler, keine `OverflowError`/`SystemError`.
 4. Bei Abweichungen: Positionen im Kopf von `uiscript/loginwindow.py` (`SW2_LOGO_TOP`, Faktor `0.40`, Tafel-y `SCREEN_HEIGHT - 434`) anpassen.
 
+### 3.2 Phase 2 – je Schritt (zusätzlich zu Punkt 1–4 oben)
+
+| Schritt | Packs neu bauen | Was ansehen |
+|---|---|---|
+| `[C-DESIGN-b]` | `ETC`, `locale`, `root` | Inventar, Charakterfenster, Optionen, Handel, Lager: Rahmen ohne sichtbare Nähte bei verschiedenen Breiten/Höhen (Fenster mit Größenänderung, z. B. Chatprotokoll/Gildenfenster), rote Eckmarken nur links oben/rechts unten; Titelleiste mit rotem Strich, Schließen-Knopf sitzt in der Vertiefung; **Arabisch (`ae`)**: Knopf links, Strich gespiegelt; Tooltip (Gegenstand, Fertigkeit) dunkel und gut lesbar, Boni blau, Preise gold; Ziel-HP-Balken (`ui.Gauge`), Bildlauf-Griff, Eingabefelder (SlotBar) eingelassen; Auswahl in Listen rot statt blau; `syserr.txt` |
+| `[C-DESIGN-c]` | `ETC` | alle Dialoge mit Knöpfen (Optionen, Systemmenü, Frage-/Eingabe-Dialoge, Handel, Shop): Knöpfe dunkel, Über-Zustand mit rotem Strich, gedrückt dunkler, Beschriftung lesbar; Schließen-× (über: rot); Bildlauf-Pfeile/-Griffe; Inventar-/Lager-Slots quadratisch dunkel, Symbole darauf gut sichtbar; Schnellleiste: Deckel über Fertigkeiten (über: gold, gesperrt: abgedunkelt); Wertefelder im Charakterfenster; Gilden-Haken; Ziffern und Abklingzeit-Effekte **unverändert** |
+| `[C-DESIGN-d]` | `ETC`, `uiscript`, `locale` | Charakterwahl bei 1280×720, 1920×1080, 1024×768 (und 21:9, falls vorhanden): Hintergrund unverzerrt, **Figuren stehen im warmen Lichtkreis** auf dem Steinboden, Pfeile (roter Pinselstrich) links/rechts unter der Figur, Über/Gedrückt sichtbar; Charaktererstellung gleich; Reichswahl: Titel nicht gestreckt, Karte erdfarben, gewähltes Reich in Rot/Gold/Blau mit Silberrand, Pfeile, Leisten oben/unten; `ae` einmal ansehen |
+| `[C-DESIGN-e]` | `ETC`, `root` | Taskleiste bei 1280×720 und 1920×1080: Grund durchgehend ohne Naht, Leisten-Tafel links (Kugel sitzt in der Fassung, HP rot/SP blau/Ausdauer gold liegen genau in den Rinnen, Glanz läuft), EXP-Kugeln füllen sich, Maus-/Menü-Knöpfe silbern mit sichtbarem Über/Gedrückt, Schnellleiste und F-Tasten-Ziffern; Chat: Ziehleiste mit roten Rauten (ziehen ändert die Höhe wie bisher), Hintergrund dunkel-warm, Chatprotokoll-Fenster (Kopf, Schließen-×, Größe ändern) |
+| `[C-DESIGN-f]` | `root`, `locale` + Ordner **`fonts/`** neben der `Metin2.exe` | Fenstertitel (Inventar, Charakter, Optionen, Handel, Lager, Gilde …) in Cinzel, silbern, mittig, nicht abgeschnitten; lange Titel (z. B. „Privaten Laden einrichten“) in Tahoma; Sprachen `ru`/`gr`/`ae` Tahoma; **Gegenprobe:** `fonts/` kurz umbenennen → Titel erscheinen in Tahoma (kein leerer Titel); `syserr.txt` ohne `FT_New_Face failed` |
+| `[C-DESIGN-g]` | `ETC`, `metin2_patch_w21_etc`, `metin2_patch_dss_box` | Inventar: Ausrüstungs-Puppe dunkel mit silbernem Umriss, Gegenstände darauf gut sichtbar; Reiter I/II (aktiv: roter Strich); Charakterfenster: Statuspunkte-Plus rot, Minus silbern, Gesichtsrahmen; Fertigkeitsfenster-Reiter; Ausrüstung eines anderen Spielers ansehen; Login/Laden/Charakterwahl laufen weiter ohne `syserr`-Fehler (35 alte Dateien entfernt) |
+| `[C-DESIGN-h]` | `ETC`, `uiscript`, `locale`, `root` | **Stern:** Titelleiste eines Fensters (Inventar, Optionen …) – kleiner Lichtstern am linken Anfang des roten Strichs, nicht über dem Titel; `ae`: rechts; Login: Maus über „Verbinden“ → Glanzstern oben rechts auf dem roten Knopf; Ladebildschirm: Stern läuft mit dem Ende des Ladebalkens mit. **Itemshop-Münze** unten links: goldener Drache auf dunkler Münze mit Goldring, sitzt mittig in der Fassung; Glanz läuft, Stern blitzt; Maus darüber → heller, Stern pulsiert; Klick öffnet weiter den Itemshop; Saison-Taskleisten unverändert; `syserr.txt` ohne Fehler zu `mall/sw2_over_*.sub`, `sw2_gauge_star.tga` |
+| `[F-15]` (Won) | `root`, `uiscript`, `locale`, `ETC` + neue `Metin2.exe` **mit neuem Server** | **Inventar** (1280×720, 1920×1080): Fenster 22 px höher, unten Yang-Zeile und darunter Won-Zeile mit rotem Sternsymbol, Zahl „1.234 Won“ rechtsbündig, nichts abgeschnitten, Tooltip über dem Won-Feld; `ae` einmal ansehen. **Handel**: unter jedem Yang-Feld ein Won-Feld mit Symbol, Klick auf das eigene öffnet „Won anbieten“. **Privatladen einrichten**: Gegenstand ablegen → Dialog mit Won- und Yang-Feld (Tab wechselt), Zeile „Verkaufspreis: 10 Won 5.000.000 Yang“; Tooltip/Kauffrage beim Käufer zeigt denselben Preis in Gold. `syserr.txt` ohne `LoadScriptFile`-Fehler |
+
 ---
 
 ## 4. Phase 2+ – Plan
@@ -120,7 +133,7 @@
 ### 4.2 Schrift
 - **Vorschlag:** Titel (Fenstertitel, Charakterwahl, Ladebildschirm-Texte) **Cinzel**, Fließtext bleibt **Tahoma** (gut lesbar bei 12 px, alle Schriftsysteme). Alegreya nur, falls Fließtext später serifig werden soll (bei 12 px weniger lesbar – vorher testen).
 - **Lizenz:** Cinzel (© 2020 The Cinzel Project Authors) und Alegreya (© 2011 The Alegreya Project Authors) stehen unter der **SIL Open Font License 1.1** (Lizenztexte liegen der Website bei). Die OFL erlaubt ausdrücklich das Bündeln/Einbetten in Software, auch kommerziell; Bedingungen: Lizenztext mitliefern (z. B. `fonts/Cinzel-OFL.txt`), die Schrift nicht allein verkaufen, veränderte Fassungen nicht unter einem reservierten Namen weitergeben. → Für den Client unproblematisch.
-- **Laden im Client:** keine Code-Änderung nötig – `fonts/cinzel.ttf` neben die `Metin2.exe` legen (FreeType, `ResolveFontPath` sucht `fonts/<name>.ttf`), im Python z. B. `SetFontName("Cinzel:16")` bzw. neuer Schlüssel `UI_TITLE_FONT Cinzel:16` in allen `locale_game.txt`. `fonts/` liegt **nicht** im Pack – in den Client-Ordner bzw. Installer/Patcher aufnehmen.
+- **Umgesetzt in `[C-DESIGN-f]`** (DONE). **Laden im Client:** keine Code-Änderung nötig – `fonts/cinzel.ttf` neben die `Metin2.exe` legen (FreeType, `ResolveFontPath` sucht `fonts/<name>.ttf`), im Python z. B. `SetFontName("Cinzel:16")` bzw. neuer Schlüssel `UI_TITLE_FONT Cinzel:16` in allen `locale_game.txt`. `fonts/` liegt **nicht** im Pack – in den Client-Ordner bzw. Installer/Patcher aufnehmen.
 - **Achtung Zeichenvorrat:** Die Website-Dateien sind Teilmengen (`cinzel.woff2` 212, `alegreya.woff2` 219 Zeichen; z. B. ő ş ț č ř ł Ž Ж λ ع fehlen) und variable WOFF2. Für den Client die **vollständigen TTF** aus den Upstream-Projekten (Adressen in den OFL-Dateien) nehmen, die Abdeckung mit `fontTools` prüfen und eine feste Stärke ausschneiden (`fontTools.varLib.instancer`, z. B. wght 700 → `cinzel bold.ttf`, Name „Cinzel Bold“). Für `ru`, `gr`, `ae` (und Zeichen außerhalb der Abdeckung) Titel weiter in Tahoma – Auswahl über `UI_TITLE_FONT` je Sprache.
 
 ### 4.3 Asset-Liste Phase 2 (Pfade unter `cl:assets/ETC/ymir work/ui/`, Größen = Bestand, gleiche Größe beibehalten)
@@ -139,7 +152,7 @@
 | Reichswahl/Erstellung | `introempire.dds` (512×1024), `intro/empire/*.sub`, `uiscript/selectempirewindow.py`, `createcharacterwindow.py` | DDS | Reichskarten in den Website-Reichsfarben |
 | Aufräumen | unbenutzte `intro/login/{metin2_logo_*,copyright,background_alpha}.sub`, `intrologin.dds`, `intro/loading/{00..23,gauge_*,loading}.sub`, `introloading.dds` | – | kleiner Pack |
 
-Werkzeuge: TGA mit Pillow (unkomprimiert, 32 Bit); DDS mit Pillow 13 (hier getestet: Schreiben `pixel_format="DXT1/DXT3/DXT5"`, BC7 nur lesen) – Atlas dekodieren, Rechtecke aus den `.sub`-Dateien gezielt neu zeichnen, wieder als DXT3 speichern. Vorher/Nachher immer über `tools/design/preview.py`-artige Simulation und unter Windows prüfen.
+Werkzeuge: TGA mit Pillow (unkomprimiert, 32 Bit); DDS: **nicht** mit Pillow 13 schreiben (DXT3-Alpha fehlerhaft, s. DONE `[C-DESIGN-c]`) – eigener Kodierer `gen_assets.write_dxt3` – Atlas dekodieren, Rechtecke aus den `.sub`-Dateien gezielt neu zeichnen, wieder als DXT3 speichern. Vorher/Nachher immer über `tools/design/preview.py`-artige Simulation und unter Windows prüfen.
 
 ### 4.4 Schritte (je ein Unterschritt, einzeln abnehmbar)
 
@@ -154,9 +167,56 @@ Werkzeuge: TGA mit Pillow (unkomprimiert, 32 Bit); DDS mit Pillow 13 (hier getes
 
 \* Schätzung inkl. Simulation; jeder Schritt braucht danach einen Windows-Sichttest.
 
+### 4.5 Stand Phase 2
+
+| Schritt | Stand | Commits | Vorschau (Simulation, nicht im Repo) |
+|---|---|---|---|
+| `[C-DESIGN-b]` | **erledigt 27.12.2026** – 36 Bilder in `pattern/` (+ `ae`-Titelleiste), `ui.py` (`HexColor`, ThinBoard-Fläche, Auswahl, SlotBar/Bar3D), `uitooltip.py`-Palette; Details DONE | `cl@a96cf76f`, `src@faeb0d6` | `/tmp/cdesign2/preview/b_*.png` |
+| `[C-DESIGN-c]` | **erledigt 27.12.2026** – `public.dds`: 66 von 118 Rechtecken neu (Knöpfe, Schließen/Minimieren, Bildlauf, Wertefelder, Slots, Haken), Geometrie unverändert, eigener DXT3-Kodierer | `cl@e7db0ce2`, `src@e900182` | `/tmp/cdesign2/preview/c_*.png` |
+| `[C-DESIGN-d]` | **erledigt 27.12.2026** – Charakterwahl/-erstellung: neuer Hintergrund 1920×1080 seitentreu; Reichswahl: Titel unverzerrt, Kachel/Leisten neu, Reichsfarben der Website, Pinselstrich-Pfeile | `cl@b7f29369`, `src@b50cc98` | `/tmp/cdesign2/preview/d_*.png` |
+| `[C-DESIGN-e]` | **erledigt 27.12.2026** – Taskleiste (Grund, Leisten-/EXP-Tafel, silberne Knöpfe), HP/SP/Ausdauer-Animationen, Chat-Ziehleiste, Chatprotokoll-Kopf, Chat-Hintergrund | `cl@8b005220`, `src@3643502` | `/tmp/cdesign2/preview/e_*.png` |
+| `[C-DESIGN-f]` | **erledigt 27.12.2026** – `fonts/cinzel.ttf` (OFL, Stärke 700) + `fonts/OFL.txt`, Schlüssel `UI_TITLE_FONT` (17 Sprachen), Fenstertitel in Cinzel/Silber mit Rückfall auf Tahoma | `cl@d3a2c9f8`, `src@29af574` | `/tmp/cdesign2/preview/f_*.png`, `*_f_*.png` |
+| `[C-DESIGN-g]` | **erledigt 27.12.2026** – Ausrüstungs-Puppe, Reiter (aktiv mit rotem Strich), Gesichtsrahmen, Plus/Minus, Schieberegler; 35 unbenutzte Intro-Dateien entfernt | `cl@ecb9c9ae`, `cl@26508b5d`, `src@3439b0f` | `/tmp/cdesign2/preview/g_*.png`, `*_g_*.png` |
+| `[C-DESIGN-h]` | **erledigt 27.12.2026** – Stern aus dem Logo (nachgezeichnet) an 4 Stellen, Itemshop-Münze mit goldenem Logo-Drachen (normal 16 Bilder, neu: Über-Zustand 8 Bilder); Kap. 4.6 | `cl@f3071ec8`, `src@74add4b` | `/tmp/cdesign3/preview/h_*.png`, `loading*.png` |
+
+Farbwahl Tooltip (Abweichung vom Plan 4.1): Boni (`POSITIVE_COLOR`) **blau `#9ccaf0`** statt Jade – so zeigt die Website die Boni in der Ausrüstungsliste (`.item-list ul`), Spiel und Website sehen damit gleich aus; Jade `#8fe0b6` für „Fertigkeit steigerbar“.
+
+### 4.6 Stern und Drachen-Münze (`[C-DESIGN-h]`, Auftrag 27.12.2026 12:55)
+
+**Stern** – Vorbild: Lichtstern im „A“ des Logos. Nicht freistellbar (liegt auf dem silbernen Buchstaben) → nachgezeichnet in `gen_assets.logo_star(w, h, rx, ry)` (Farben aus dem Original gemessen). Bewusst nur an wenigen Stellen:
+
+| Stelle | Datei(en) | vorher → nachher | Vorschau |
+|---|---|---|---|
+| Titelleiste (alle `BoardWithTitleBar`) | `pattern/titlebar_left.tga` (32×32), RTL `locale/ae/ui/pattern/titlebar_right.tga` | roter Pinselstrich beginnt dünn → beginnt an einem kleinen Lichtstern (25×15) | `h_titel_{vorher,neu}_zoom.png`, `h_zustaende.png` |
+| Login, roter Knopf „über“ | `intro/login/sw2_btn_red_02.tga` (88×21) | nur heller → zusätzlich Glanzstern oben rechts (21×11) | `h_zustaende.png` |
+| Ladebalken | neu `intro/loading/sw2_gauge_star.tga` (31×21), Kind `GageHead` in `uiscript/loadingwindow.py`, Position `root/introloading.py` `__SetGage` | Balken ohne Kopf → Stern am Ende der Füllung | `loading0_1920x1080.png`, `loading2_1280x720.png` (vorher `vorher_loading*.png`) |
+| Itemshop-Münze | `game/mall/mall.tga` | – → Stern blitzt auf dem Ring (normal), pulsiert (Maus darüber) | `h_zustaende.png` |
+
+Verworfen: Fenster-/ThinBoard-Ecken (Wiederholung, Tooltips), aktiver Reiter (DXT3 zu grob), Charakter-/Reichswahl (kein eigener Marker), Inventar/Handel/Shop/Tooltip (`[F-15]`-Dateien).
+
+**Itemshop-Münze** (`uiscript/taskbar.py` `RampageGauge`/`RampageGauge2`, 40×40, `delay 6`): Atlas `game/mall/mall.tga` (256×320, TGA 32 Bit). Normal = 16 Bilder in den bestehenden Rechtecken `00..16.sub` (Glanzband, dann Stern), Maus darüber = 8 neue Bilder (Zeilen 160–239) mit `game/mall/sw2_over_0..7.sub`, eingetragen in `uiscript/taskbar.py` und `locale/ae/ui/taskbar.py`. Gedrückt-Zustand gibt es im Layout nicht. Saison-Layouts (Ostern/Halloween/Valentin) unverändert. Vorschau: `h_taskbar_{vorher,neu,neu_over}_zoom.png`.
+
+
+### 4.7 Won-Anzeige (`[F-15]`, 27.12.2026)
+
+Neue UI-Elemente im Phase-2-Stil (dunkle Felder wie die vorhandenen `parameter_slot_*`, Silbertext, Gold für Geldbeträge):
+
+| Element | Datei(en) | Größe/Art | Vorschau |
+|---|---|---|---|
+| Won-Symbol | neu `ETC/ymir work/ui/game/windows/sw2_won_icon.tga` (Erzeuger `src:tools/design/gen_won_icon.py`) | 16×16 TGA 32 Bit: Goldrand `#d7a64a`/`#f0c46a`, roter Kern `#c8231b`, fünfzackiger Goldstern (Stern-Motiv des Logos, eigene Zeichnung) | `won_inventar_neu_zoom.png` |
+| Inventar | `uiscript/inventorywindow.py`, `locale/ae/ui/inventorywindow.py` | Fenster 565 → 587 px, Won-Zeile unter Yang | `won_inventar_{vorher,neu}_zoom.png` |
+| Handel | `uiscript/exchangedialog.py` | 167 → 188 px, je Seite ein Won-Feld (`parameter_slot_02` + Symbol) | `won_dialoge_neu_zoom.png` |
+| Preisdialog | neu `uiscript/priceinputdialog.py` (`uiCommon.PriceInputDialog`) | 220×134, zwei Eingaben (Won/Yang) mit Symbolen, Summenzeile | `won_dialoge_neu_zoom.png` |
+| Preise | `root/uitooltip.py`, `root/uishop.py`, `root/localeinfo.py` | „10 Won 5.000.000 Yang“ in `HIGH_PRICE_COLOR` (Gold) | `won_neu_1280x720.png` |
+
+Vorschau (Simulation, kein echter Client): `preview.py won` → `/tmp/f15/preview/`.
+
 ---
 
 ## 5. Werkzeuge (`src:tools/design/`)
+- Seit `[C-DESIGN-h]`: Schritt `h` (`logo_star`, `paste_star`, `gauge_star`, `dragon_coin`, `mall_coin`); `titlebar_set` und `button` (rot, über) enthalten den Stern jetzt fest – `b`/`a` erzeugen also ebenfalls die Stern-Fassung. `preview.py h` → Titelleiste, Taskleiste (normal/über), Ladebalken, Zustandstafel; Ausgabe mit `SW2_PREVIEW_OUT=/tmp/cdesign3/preview`.
+- Seit Phase 2: `gen_assets.py <ausgabe> [a|b|…]` (Schritt wählbar, ohne Angabe alle; `b` braucht nur `assets/grain.png`), `check_assets.py <cl/assets> [ico] [--base <rev>]` (zusätzlich alle 98 Layouts + `root/*.py`, alle `.sub`-Rechtecke im Atlas, geänderte Bilder gleiche Größe/Format seit `<rev>`, nur **neu** fehlende Pfade zählen als Fehler), `preview.py [login|loading|b|…]` (allgemeiner uiscript-Nachbau `Sim` mit der Kachelung aus `root/ui.py`, Ausgabe `/tmp/cdesign2/preview`, „vorher“ aus der git-Revision vor dem Schritt).
 - `gen_assets.py` – erzeugt **alle** Phase-1-Bilder deterministisch (feste Seeds) aus dem Website-Build (`SW2_DESIGN_SRC`, Standard `/tmp/w01`: `input/starworld2_logo_original.png`, `assets/_logo_full_src.png`, `_logo_word_src.png`, `_dragon_src.png`, `icon-512.png`, `grain.png`; diese Quellen liegen **nicht** im Repo). Ausgabe nach `cl:assets/ETC/`, `cl:assets/uiloading/` bzw. `src/starworld2.ico` kopieren.
 - `check_assets.py <cl/assets> [ico]` – führt die Layouts für 6 Auflösungen aus, prüft alle Bildpfade gegen die Pack-Ordner und die Datei-Köpfe (TGA/JPG/ICO).
+- `gen_won_icon.py <ausgabe.tga> <vorschau.png>` (`[F-15]`) – Won-Symbol 16×16, deterministisch; `preview.py won` – Inventar/Handel/Preisdialog/Tooltip mit Won.
 - `preview.py` – Simulation des Login-/Ladebildschirms als PNG (`M2DEV_CLIENT`, `SW2_PREVIEW_OUT`); „vorher“ aus der git-Revision vor `[C-DESIGN-a]`.
