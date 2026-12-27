@@ -1031,3 +1031,36 @@ Stand 27.12.2026 · Claude Opus 5.5 (Unteragent) · Teil des Auftrags „erst di
 - **Anzeige:** `de` „Preis: 120.000 Won“, `en` „Price: 120.000 Won“, `ru` „Цена: 120.000 Won“.
 - **Prüfung:** Test mit den echten Funktionen `LoadLocaleFile`/`NumberToSecondaryCoinString`/`NumberToMoneyString` aus `localeinfo.py` je Sprache (17/17, 9 Beträge, mit und ohne Schlüssel); Schlüsselprüfung: je Sprache dieselben bekannten Lücken wie vorher, keine Kollision; `py_compile` ok, `pyflakes` unverändert. Kein Sichttest im echten Client (Windows/DirectX).
 - ⚑ **Projektinhaber:** Packs `locale` und `root` neu bauen.
+
+---
+
+## `cl:[C-DESIGN-h]` — Stern und Drachen-Münze aus dem Logo
+
+- **Zeit / Modell:** 27.12.2026 (Europe/Berlin) · Claude Opus 5.5 (Unteragent). Auftrag Projektinhaber 27.12.2026 12:55: „Kannst du im Client im zu noch den Stern aus dem StarWorld Logo an passenden Stellen einarbeiten und den goldenen Drachen aus dem Logo für die Itemshop Münze unten links nutzen?“
+- **Branch-Prüfung:** nur `ki`; `main` unverändert (cl-src `1fa22c8`, cl `565a4a0`, srv-src `ff37302`, srv `baece27`).
+- **Commits:** `cl@f3071ec8` (Bilder, Layouts, `introloading.py`), `src@74add4b` (Werkzeuge), Doku.
+
+### Stern
+- **Quelle:** der orange-goldene Lichtstern im „A“ des Inhaber-Logos (`starworld2_logo_original.png`, Mitte ≈ x 462 / y 470). Er liegt **auf** den silbernen Strichen des „A“ und lässt sich nicht sauber freistellen (Buchstabe scheint durch) → **nachgezeichnet** (`src:tools/design/gen_assets.py` `logo_star`): 4-Punkt-Stern, lange waagrechte Flare-Arme, kürzere senkrechte, weiß-gelber Kern, Gold → Orange-Schein; Farben im Original gemessen (Kern `#fff8de`/`#ffde66`, Arme `#ffd66e`, Schein `#f08610`). Auf dunklem und mittelgrauem Grund geprüft; unter ca. 13×9 px wird er zum Punkt – deshalb überall ≥ 17×9 px.
+- **Eingesetzt (sparsam, 4 Stellen):**
+  1. **Titelleiste** aller `BoardWithTitleBar`-Fenster: Stern am **Anfang des roten Pinselstrichs** (der Strich „zündet“ am Stern wie die Flare-Linie unter dem Schriftzug) – `ETC/ymir work/ui/pattern/titlebar_left.tga`; RTL `locale/ae/ui/pattern/titlebar_right.tga` (gespiegelt, Stern rechts). Mitte/rechts unverändert (kein Konflikt mit dem Titeltext, nicht gekachelt).
+  2. **Login: roter Knopf, Maus darüber** (Verbinden, Server-OK): kleiner Glanzstern auf der oberen Kante rechts – `intro/login/sw2_btn_red_02.tga` (88×21, gleiche Größe). Normal/gedrückt unverändert.
+  3. **Ladebalken-Kopf:** neues Bild `intro/loading/sw2_gauge_star.tga` (31×21) als Kind `GageHead` in `uiscript/loadingwindow.py`; `root/introloading.py` setzt es in `__SetGage` an das Ende der Füllung (`70 + 336·p − 15`), `GetChild2` → fehlt das Kind (alter Pack), läuft alles wie vorher.
+  4. **Itemshop-Münze:** Stern blitzt auf dem Goldring auf (s. u.).
+- **Bewusst nicht** (geprüft, verworfen): Eckmarken der Fenster/ThinBoards (rote Marken sind schon das Motiv, Stern an jeder Ecke wirkt aufgesetzt; ThinBoard = jeder Tooltip), aktiver Reiter (`windows.dds` DXT3 – ein 4-px-Stern wird dort zu Blockrauschen), Charakter-/Reichswahl-Marker (es gibt dort keinen eigenen Auswahl-Marker; Lichtkreis/Reichsfarben aus `[C-DESIGN-d]` reichen), Inventar/Handel/Shop/Tooltip (Dateien des parallelen `[F-15]`, gesperrt).
+
+### Itemshop-Münze (Taskleiste unten links)
+- **Element:** `uiscript/taskbar.py` → `Gauge_Board` → `RampageGauge` (normal) und `RampageGauge2` (Maus darüber, `uitaskbar.py` `__RampageGauge_OverIn/OverOut`, Klick = `OnMouseLeftButtonUp` → `/in_game_mall`), je `ani_image` 40×40 bei x 8 / y 4, `delay 6`. Bilder `game/mall/00..16.sub` → Atlas `game/mall/mall.tga` (256×320, TGA Typ 2, 32 Bit); `10.sub` wird nicht benutzt. **Vorher** zeigten beide Zustände dieselbe drehende Metin2-Münze; einen Gedrückt-Zustand gibt es im Layout nicht (nicht hinzuerfunden).
+- **Neu** (`gen_assets.py` `dragon_coin`/`mall_coin`): dunkle Scheibe mit Goldring (Licht von links oben, innere Fase), darauf der **goldene Drache aus dem Logo** (`_dragon_src.png`, Kopf + Mähne), dunkle Kontur unter dem Drachen und dunkler Außenrand für Lesbarkeit, glühendes Auge.
+  - **Normal** (16 Bilder in den bestehenden Rechtecken `00..16`, Geometrie unverändert): Glanzband läuft einmal schräg über die Münze, danach blitzt der Stern auf dem Ring rechts oben auf, Rest ruhig.
+  - **Maus darüber:** 8 **neue** Bilder im freien Bereich von `mall.tga` (Zeilen 160–239, vorher leer) + neue `game/mall/sw2_over_0..7.sub`; Ring in `--gold-hi`, Drache heller, warmer Schein innen, Stern pulsiert. `RampageGauge2` in `uiscript/taskbar.py` **und** `locale/ae/ui/taskbar.py` zeigt jetzt diese 8 Bilder. Größe, Lage, Klickfläche unverändert.
+  - Übrige Pixel von `mall.tga` byte-gleich. **Nicht geändert:** Saison-Layouts `taskbar_easter/haloween/valentine.py` (eigene Saison-Bilder `easter_2012_*`, `shop_button_kuerbis*`, `herz*`).
+
+### Verifikation
+- `gen_assets.py <out> h`: deterministisch; gegen den Repo-Stand geprüft – außer den 5 beabsichtigten Bildern alle mit erzeugten Dateien (Knöpfe, Titelleiste Mitte/rechts, `ae` links/Mitte) byte-gleich.
+- `check_assets.py … --base e1ed9251`: Formatfehler 0, 0 **neu** fehlende Pfade (neue `.sub`/TGA werden über die Layouts gefunden), `.sub` 1572 geprüft, 0 Rechtecke außerhalb; geänderte Bilder gleiche Größe und gleiches TGA-Format. `py_compile` der 4 geänderten Python-Dateien.
+- **Simulation** (Pillow-Nachbau, **kein echter Client**): `/tmp/cdesign3/preview/` – `h_titel_{vorher,neu}_zoom.png`, `h_taskbar_{vorher,neu,neu_over}_zoom.png`, `h_taskbar_{vorher,neu}_1280x720.png`, `h_zustaende.png` (Titelleiste/Knopf vorher-neu, alle Münzbilder, Ladebalken-Kopf), `loading0_1920x1080.png`, `loading2_1280x720.png` (vorher: `vorher_loading*.png`), `login_neu_login_1280x720.png`.
+
+### Offene Punkte
+- ⚑ **Projektinhaber – Windows:** Packs `ETC`, `uiscript`, `locale`, `root` neu bauen; Sichtprüfung `client_design.md` Kap. 3.2 (`[C-DESIGN-h]`).
+- Folgeschritt möglich (nicht gemacht, Dateien von `[F-15]`): Stern als Akzent im Itemshop-/Won-Bereich von Inventar/Handel – erst nach Abschluss von `[F-15]` und nur auf Wunsch.
