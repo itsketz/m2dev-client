@@ -580,7 +580,7 @@ REFINE_FAILURE_GRADE_DOWN	لقد فشلت عملية الصقل. \n لقد تم 
 REFINE_FAILURE_KEEP_GRADE	لقد فشلت عملية الصقل.\nلحسن الحظ، لقد تم الحفاظ على هذا الشيء.
 REFINE_FAILURE_METIN_INSEPARABLE_ITEM	لا يمحنك حذف حجر الشبح.
 REFINE_FAILURE_NEED_BETTER_SCROLL	إنك بحاجة إلى لفيفة تحسين أحسن من هذه.
-REFINE_FAILURE_NO_GOLD_SOCKET	لا يوجد هناك مقبس ذهبي، لإضافة %s.
+REFINE_FAILURE_NO_GOLD_SOCKET0	لا يوجد هناك مقبس ذهبي، لإضافة %s.
 REFINE_FAILURE_NO_MORE_SOCKET	لا يُمكنك إضافة مقابس جديدة.
 REFINE_FAILURE_NO_SOCKET0	لا يوجد مقبس فارغ من أجل %s.
 REFINE_FAILURE_SOCKET_DISABLE_ITEM	لا يمكنك إضافة مقابس إضافية لهذا البند.

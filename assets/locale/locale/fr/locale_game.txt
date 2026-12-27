@@ -472,14 +472,14 @@ REFINE_DESTROY_WARNING_WITH_BONUS_PERCENT_1	Souhaitez-vous vraiment améliorer l
 REFINE_DESTROY_WARNING_WITH_BONUS_PERCENT_2	mais si vous échouez, l'objet pourra être détruit. Souhaitez vous continuer ?
 REFINE_DOWN_GRADE_WARNING	Le raffinage de l'objet peut lui faire perdre en niveau.
 REFINE_DO_YOU_SEPARATE_METIN	Retirer toutes les pierres d'esprit présentes ?
-REFINE_FAILURE_CAN_NOT_ATTACH	%s ne peut pas être mis sur l'objet.
+REFINE_FAILURE_CAN_NOT_ATTACH0	%s ne peut pas être mis sur l'objet.
 REFINE_FAILURE_DEL_ITEM	Le raffinage a échoué. \n L'objet a été détruit.
 REFINE_FAILURE_EQUIP_ITEM	Vous ne pouvez pas améliorer un objet dont vous êtes équipé.
 REFINE_FAILURE_GRADE_DOWN	Le raffinage a échoué. \n Le rang de l'objet a été rétrogradé.
 REFINE_FAILURE_KEEP_GRADE	Le raffinage a échoué.\nPar chance, votre objet sera conservé.
 REFINE_FAILURE_METIN_INSEPARABLE_ITEM	Aucune pierre d'esprit ne peut être retirée.
 REFINE_FAILURE_NEED_BETTER_SCROLL	Vous devez avoir un personnage plus avancé.
-REFINE_FAILURE_NO_GOLD_SOCKET	Il n'y a pas d'emplacement d'or pour l'ajouter %s .
+REFINE_FAILURE_NO_GOLD_SOCKET0	Il n'y a pas d'emplacement d'or pour l'ajouter %s .
 REFINE_FAILURE_NO_MORE_SOCKET	Vous ne pouvez pas ajouter d'emplacement supplémentaire.
 REFINE_FAILURE_NO_SOCKET0	Il n'y a pas d'emplacement libre pour la %s.
 REFINE_FAILURE_SOCKET_DISABLE_ITEM	Vous ne pouvez ajouter aucun emplacement sur cet objet.

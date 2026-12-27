@@ -474,14 +474,14 @@ REFINE_DESTROY_WARNING_WITH_BONUS_PERCENT_1	Czy na pewno chcesz ulepszyć przedm
 REFINE_DESTROY_WARNING_WITH_BONUS_PERCENT_2	ale jeśli zawiedziesz, Przedmiot zostanie zniszczony. Czy chcesz kontynuować?
 REFINE_DOWN_GRADE_WARNING	Przedmiot może zostać zdegradowany w ten sposób.
 REFINE_DO_YOU_SEPARATE_METIN	Czy chcesz usunąć wszystkie Kamienie Duszy?
-REFINE_FAILURE_CAN_NOT_ATTACH	%s nie może zostać uwzględniony w tym Przedmiocie.
+REFINE_FAILURE_CAN_NOT_ATTACH0	%s nie może zostać uwzględniony w tym Przedmiocie.
 REFINE_FAILURE_DEL_ITEM	Uszlachetnienie nie powiodło się. \n Przedmiot został zniszczony.
 REFINE_FAILURE_EQUIP_ITEM	Nie możesz ulepszać założonych przedmiotów.
 REFINE_FAILURE_GRADE_DOWN	Uszlachetnienie nie powiodło się. \n Stopień przedmiotu został obniżony.
 REFINE_FAILURE_KEEP_GRADE	Uszlachetnienie nie powiodło się.\nNa szczęście twój przedmiot został zachowany.
 REFINE_FAILURE_METIN_INSEPARABLE_ITEM	Żaden Kamień Duszy nie może zostać wyjęty.
 REFINE_FAILURE_NEED_BETTER_SCROLL	Potrzebujesz lepszego Zwoju.
-REFINE_FAILURE_NO_GOLD_SOCKET	Nie ma Złotej Kieszeni by uwzględnić %s .
+REFINE_FAILURE_NO_GOLD_SOCKET0	Nie ma Złotej Kieszeni by uwzględnić %s .
 REFINE_FAILURE_NO_MORE_SOCKET	Nie możesz zrobić więcej Kieszeni.
 REFINE_FAILURE_NO_SOCKET0	Nie ma slotu, w którym można umieścić %s.
 REFINE_FAILURE_SOCKET_DISABLE_ITEM	Nie możesz zrobić żadnych Kieszeni w tym Przedmiocie.

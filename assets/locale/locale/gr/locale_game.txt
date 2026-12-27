@@ -474,14 +474,14 @@ REFINE_DESTROY_WARNING_WITH_BONUS_PERCENT_1	Θέλεις να αναβαθμίσ
 REFINE_DESTROY_WARNING_WITH_BONUS_PERCENT_2	αλλά αν αποτύχεις, το αντικείμενο μπορεί να καταστραφεί. \n Θέλεις να συνεχίσεις;
 REFINE_DOWN_GRADE_WARNING	Το αντικείμενο μπορεί να υποβαθμιστεί κατά τον \n εξευγενισμό.
 REFINE_DO_YOU_SEPARATE_METIN	Να αφαιρεθούν όλοι οι Λίθοι Πνεύματος;
-REFINE_FAILURE_CAN_NOT_ATTACH	%s δε μπορεί να περιληφθεί σε αυτό το αντικείμενο.
+REFINE_FAILURE_CAN_NOT_ATTACH0	%s δε μπορεί να περιληφθεί σε αυτό το αντικείμενο.
 REFINE_FAILURE_DEL_ITEM	Ο εξευγενισμός απέτυχε. \n Το αντικείμενο καταστράφηκε.
 REFINE_FAILURE_EQUIP_ITEM	Δεν μπορείς να βελτιώσεις αντικείμενα που φοράς.
 REFINE_FAILURE_GRADE_DOWN	Ο εξευγενισμός απέτυχε. \n Ο βαθμός του αντικειμένου μειώθηκε.
 REFINE_FAILURE_KEEP_GRADE	Ο εξευγενισμός απέτυχε.\nΕυτυχώς, το αντικείμενο διατηρήθηκε.
 REFINE_FAILURE_METIN_INSEPARABLE_ITEM	Δε μπορεί να αφαιρεθεί η Λίθος Metin.
 REFINE_FAILURE_NEED_BETTER_SCROLL	Χρειάζεσαι καλύτερο Πάπυρο Προόδου.
-REFINE_FAILURE_NO_GOLD_SOCKET	Δεν υπάρχει Χρυσή υποδοχή για να περιλάβει το %s .
+REFINE_FAILURE_NO_GOLD_SOCKET0	Δεν υπάρχει Χρυσή υποδοχή για να περιλάβει το %s .
 REFINE_FAILURE_NO_MORE_SOCKET	Δε μπορείς να φτιάξεις άλλες υποδοχές.
 REFINE_FAILURE_NO_SOCKET0	Δεν υπάρχει ελεύθερη υποδοχή για το %s.
 REFINE_FAILURE_SOCKET_DISABLE_ITEM	Δε μπορείς να φτιάξεις υποδοχές σε αυτό το αντικείμενο.

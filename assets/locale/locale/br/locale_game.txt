@@ -474,14 +474,14 @@ REFINE_DESTROY_WARNING_WITH_BONUS_PERCENT_1	Queres mesmo melhorar este item?
 REFINE_DESTROY_WARNING_WITH_BONUS_PERCENT_2	O item será destruído no caso de falha. Deseja continuar?	
 REFINE_DOWN_GRADE_WARNING	O item perderá refinação no caso de falha!
 REFINE_DO_YOU_SEPARATE_METIN	Deseja remover a Jóia?	
-REFINE_FAILURE_CAN_NOT_ATTACH	Não podes incluir %s nesse Item.
+REFINE_FAILURE_CAN_NOT_ATTACH0	Não podes incluir %s nesse Item.
 REFINE_FAILURE_DEL_ITEM	A refinação falhou. \n O item foi destruído.
 REFINE_FAILURE_EQUIP_ITEM	Não é possível refinar um item equipado.	
 REFINE_FAILURE_GRADE_DOWN	A refinação falhou. \n O grau do item foi reduzido.
 REFINE_FAILURE_KEEP_GRADE	A refinação falhou.\nFelizmente, o item saiu ileso.
 REFINE_FAILURE_METIN_INSEPARABLE_ITEM	Não há uma Pedra para ser removida.	
 REFINE_FAILURE_NEED_BETTER_SCROLL	É necessário um Pergaminho melhor para a refinação.	
-REFINE_FAILURE_NO_GOLD_SOCKET	Não existe Socket para se adicionar %s.
+REFINE_FAILURE_NO_GOLD_SOCKET0	Não existe Socket para se adicionar %s.
 REFINE_FAILURE_NO_MORE_SOCKET	Não é possível a criação de Slots adicionais.	
 REFINE_FAILURE_NO_SOCKET0	Não possui Slot para poder adicionar %s.
 REFINE_FAILURE_SOCKET_DISABLE_ITEM	Não é possível a criação de Slots adicionais neste item.	

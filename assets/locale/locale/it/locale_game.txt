@@ -474,14 +474,14 @@ REFINE_DESTROY_WARNING_WITH_BONUS_PERCENT_1	Vuoi veramente effettuare l'upgrade 
 REFINE_DESTROY_WARNING_WITH_BONUS_PERCENT_2	ma in caso di fallimento l'oggetto sarà distrutto. Desideri continuare?
 REFINE_DOWN_GRADE_WARNING	L'oggetto durante il miglioramento potrebbe peggiorare.
 REFINE_DO_YOU_SEPARATE_METIN	Desideri rimuovere tutte le Pietre Spirituali?
-REFINE_FAILURE_CAN_NOT_ATTACH	%s questo oggetto non può essere inserito.
+REFINE_FAILURE_CAN_NOT_ATTACH0	%s questo oggetto non può essere inserito.
 REFINE_FAILURE_DEL_ITEM	Il raffinamento non ha avuto successo. \n L'oggetto è stato distrutto.
 REFINE_FAILURE_EQUIP_ITEM	Non puoi migliorare gli oggetti in uso.
 REFINE_FAILURE_GRADE_DOWN	Il raffinamento non ha avuto successo. \n Il grado dell'oggetto è stato ridotto.
 REFINE_FAILURE_KEEP_GRADE	Il raffinamento non è andato a buon fine.\nL'oggetto, però, rimarrà intatto.
 REFINE_FAILURE_METIN_INSEPARABLE_ITEM	Nessuna Pietra Spirituale può essere tolta.
 REFINE_FAILURE_NEED_BETTER_SCROLL	Ti serve un migliore papiro del miglioramento .
-REFINE_FAILURE_NO_GOLD_SOCKET	Non hai nessuna montatura d'oro per inserire %s.
+REFINE_FAILURE_NO_GOLD_SOCKET0	Non hai nessuna montatura d'oro per inserire %s.
 REFINE_FAILURE_NO_MORE_SOCKET	Non puoi creare altre montature.
 REFINE_FAILURE_NO_SOCKET0	Non hai nessuna montatura per inserire %s.
 REFINE_FAILURE_SOCKET_DISABLE_ITEM	Su questo oggetto non può essere creata una montatura.

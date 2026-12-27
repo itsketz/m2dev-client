@@ -474,14 +474,14 @@ REFINE_DESTROY_WARNING_WITH_BONUS_PERCENT_1	Ønsker du virkelig at opgradere den
 REFINE_DESTROY_WARNING_WITH_BONUS_PERCENT_2	men hvis det mislykkes bliver genstanden ødelagt. Vil du fortsætte?
 REFINE_DOWN_GRADE_WARNING	Det kan ske at genstanden mister en level.
 REFINE_DO_YOU_SEPARATE_METIN	Vil du fjerne alle ånde-stenene?
-REFINE_FAILURE_CAN_NOT_ATTACH	%s kan ikke tilføjes til denne genstand.
+REFINE_FAILURE_CAN_NOT_ATTACH0	%s kan ikke tilføjes til denne genstand.
 REFINE_FAILURE_DEL_ITEM	Forædlingen mislykkedes. \n Genstanden blev ødelagt.
 REFINE_FAILURE_EQUIP_ITEM	Du kan ikke forbedre den udvalgte genstand, da den er i brug.
 REFINE_FAILURE_GRADE_DOWN	Forædlingen mislykkedes. \n Genstandens karakter er blevet reduceret.
 REFINE_FAILURE_KEEP_GRADE	Forædlingen mislykkedes.\nHeldigvis, er genstanden forblevet uskadt.
 REFINE_FAILURE_METIN_INSEPARABLE_ITEM	Der kan ikke fjernes en ånde-sten.
 REFINE_FAILURE_NEED_BETTER_SCROLL	Du har brug for et detaljeret forbedrings-dokument.
-REFINE_FAILURE_NO_GOLD_SOCKET	Der findes ingen guld-indfatning for at tilføje %s .
+REFINE_FAILURE_NO_GOLD_SOCKET0	Der findes ingen guld-indfatning for at tilføje %s .
 REFINE_FAILURE_NO_MORE_SOCKET	Du kan ikke tilføje yderligere indfatninger.
 REFINE_FAILURE_NO_SOCKET0	Der findes ingen indfatning for at tilføje %s.
 REFINE_FAILURE_SOCKET_DISABLE_ITEM	På denne genstand der der ikke tilføjes en indfatning.

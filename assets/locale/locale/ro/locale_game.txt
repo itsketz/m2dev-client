@@ -474,14 +474,14 @@ REFINE_DESTROY_WARNING_WITH_BONUS_PERCENT_1	Eşti sigur că doreşti să îmbun�
 REFINE_DESTROY_WARNING_WITH_BONUS_PERCENT_2	dar dacă nu îți reușește, obiectul va fi distrus. Continui?
 REFINE_DOWN_GRADE_WARNING	Obiectul poate fi distrus prin înnobilare.
 REFINE_DO_YOU_SEPARATE_METIN	Dorești să înlături toate Pietrele Spiritului disponibile?
-REFINE_FAILURE_CAN_NOT_ATTACH	%s nu poate fi adăugat obiectului.
+REFINE_FAILURE_CAN_NOT_ATTACH0	%s nu poate fi adăugat obiectului.
 REFINE_FAILURE_DEL_ITEM	Rafinarea a eşuat. \n Obiectul a fost distrus.
 REFINE_FAILURE_EQUIP_ITEM	Nu poți îmbunătăți Obiectele echipate.
 REFINE_FAILURE_GRADE_DOWN	Rafinarea a eşuat. \n Gradul obiectului a fost redus.
 REFINE_FAILURE_KEEP_GRADE	Rafinarea a eşuat. \nDin fericire, obiectul a rămas în stare bună.
 REFINE_FAILURE_METIN_INSEPARABLE_ITEM	Nu poate fi indepartata nici o piatra stafie.
 REFINE_FAILURE_NEED_BETTER_SCROLL	Ai nevoie de un pergament de îmbunătățire mai bun.
-REFINE_FAILURE_NO_GOLD_SOCKET	Nu există suport de aur pentru a adăuga %s.
+REFINE_FAILURE_NO_GOLD_SOCKET0	Nu există suport de aur pentru a adăuga %s.
 REFINE_FAILURE_NO_MORE_SOCKET	Nu poți să mai adaugi suporturi.
 REFINE_FAILURE_NO_SOCKET0	Nu există suport pentru a adăuga %s.
 REFINE_FAILURE_SOCKET_DISABLE_ITEM	Acestui obiect nu îi poate fi adăugat un suport.

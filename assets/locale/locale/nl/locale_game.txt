@@ -474,14 +474,14 @@ REFINE_DESTROY_WARNING_WITH_BONUS_PERCENT_1	Wil je dit item echt verbeteren?
 REFINE_DESTROY_WARNING_WITH_BONUS_PERCENT_2	Als je niet slaagt dan kan het Voorwerp vernietigd worden. /n Wil je doorgaan?
 REFINE_DOWN_GRADE_WARNING	Dit Voorwerp kan gedegradeerd worden.	
 REFINE_DO_YOU_SEPARATE_METIN	Wil je alle beschikbare Zielenstenen verwijderen?
-REFINE_FAILURE_CAN_NOT_ATTACH	%s kan niet toegevoegd worden aan dat Voorwerp.	
+REFINE_FAILURE_CAN_NOT_ATTACH0	%s kan niet toegevoegd worden aan dat Voorwerp.	
 REFINE_FAILURE_DEL_ITEM	De verbetering is mislukt. \n Het item is vernietigd.
 REFINE_FAILURE_EQUIP_ITEM	Je kunt geen voorwerpen die je draagt upgraden.
 REFINE_FAILURE_GRADE_DOWN	De verbetering is mislukt. \n De itemklasse is verminderd.
 REFINE_FAILURE_KEEP_GRADE	De verbetering is mislukt.\nGelukkig is het item onbeschadigd gebleven.
 REFINE_FAILURE_METIN_INSEPARABLE_ITEM	Er kon geen Zielen Steen weggehaald worden.	
 REFINE_FAILURE_NEED_BETTER_SCROLL	Je hebt een betere Bevorderings Geschrift nodig.	
-REFINE_FAILURE_NO_GOLD_SOCKET	Er is geen Goud fitting om %s in te zetten.	
+REFINE_FAILURE_NO_GOLD_SOCKET0	Er is geen Goud fitting om %s in te zetten.	
 REFINE_FAILURE_NO_MORE_SOCKET	Je kunt niet meer Fittingen maken.	
 REFINE_FAILURE_NO_SOCKET0	Er is geen Fitting om %s in te zetten.
 REFINE_FAILURE_SOCKET_DISABLE_ITEM	Je kunt geen Fitting maken in dit Voorwerp.	
