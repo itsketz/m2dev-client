@@ -968,3 +968,33 @@ Stand 27.12.2026 · Claude Opus 5.5 (Unteragent) · Teil des Auftrags „erst di
 
 ### Offene Punkte
 - ⚑ **Projektinhaber – Windows:** Packs `ETC`, `root`; Sichtprüfung `client_design.md` Kap. 3.2 (`[C-DESIGN-e]`).
+
+---
+
+## `cl:[C-DESIGN-f]` — Titelschrift Cinzel (Phase 2, Schritt f)
+
+- **Zeit / Modell:** 27.12.2026 (Europe/Berlin) · Claude Opus 5.5 (Unteragent). Auftrag wie `[C-DESIGN-b]`.
+- **Branch-Prüfung:** nur `ki`; `main` unverändert (cl-src `1fa22c8`, cl `565a4a0`, srv-src `ff37302`, srv `baece27`).
+- **Commits:** `cl@d3a2c9f8` (Schrift, Lizenz, `ui.py`, 17 `locale_game.txt`), `src@29af574` (Werkzeuge), Doku.
+
+### Schrift und Lizenz
+- **Quelle:** offizielles Google-Fonts-Repo, `github.com/google/fonts` → `ofl/cinzel/Cinzel[wght].ttf` (variable Schrift, Achse `wght` 400–900, 367 Zeichen, Teilmengen `latin`, `latin-ext`; SHA-256 `f4d83d34…0f34`) und `ofl/cinzel/OFL.txt` (SHA-256 `f2b3029a…5e83`). Laut `METADATA.pb` Gestalter Natanael Gama, Upstream `github.com/googlefonts/Cinzel`.
+- **Lizenz:** SIL Open Font License 1.1, „Copyright 2020 The Cinzel Project Authors“; **keine „Reserved Font Name“** in `OFL.txt` → eine abgeleitete feste Stärke darf den Namen behalten. Weitergabe mit der Software erlaubt, Lizenztext liegt bei (`fonts/OFL.txt`), die Schrift wird nicht allein verkauft.
+- **Datei im Client:** `cl:fonts/cinzel.ttf` = feste Stärke **700** (`fontTools.varLib.instancer`, Name „Cinzel Bold“, 77 KB, erzeugt von `src:tools/design/gen_assets.py` Schritt `f`, prüft die SHA-256 der Quelle, byte-gleich wiederholbar) + `cl:fonts/OFL.txt` (unverändert). Ordner `fonts/` liegt **neben der `Metin2.exe`, nicht im Pack**.
+- **Zeichenvorrat** (gegen alle Texte der `locale_interface.txt`/`locale_game.txt` geprüft): alle Buchstaben von `br cz de dk en es fr hu it nl pl pt ro tr` vorhanden (ß wird als SS gesetzt – Kapitälchen-Schrift); `ae` (37 fehlend), `gr` (59), `ru` (62) **nicht** → dort Tahoma. Satzzeichen/Ziffern vollständig.
+
+### Einbindung (keine C++-Änderung)
+- `src:src/EterLib/FontManager.cpp` `ResolveFontPath` (Z. 98 ff.): Name klein + `.ttf`, zuerst `fonts/<name>.ttf` relativ zum Arbeitsordner, dann `C:\Windows\Fonts` → `Cinzel:13` lädt `fonts/cinzel.ttf` (FreeType `FT_New_Face`, Größe über `FT_Set_Pixel_Sizes`). Fehlt die Datei, liefert `CreateFace` nichts und der Text würde **gar nicht** gezeichnet – deshalb prüft das Python vorher.
+- **Neuer Schlüssel** `UI_TITLE_FONT` in **allen 17** `cl:assets/locale/locale/<xx>/locale_game.txt` (direkt nach `UI_DEF_FONT_SMALL`): `Cinzel:13`, für `ru`, `gr`, `ae` `Tahoma:12`.
+- `cl:assets/root/ui.py`: `GetTitleFontName()` (Schlüssel fehlt oder `fonts/<name>.ttf` fehlt → `UI_DEF_FONT`), `FitTitleFont()` (Titel breiter als Leiste − 38 px → nur dieser Titel in der normalen Schrift; Text wird dafür leer und neu gesetzt, weil `CGraphicTextInstance::SetValue` gleichen Text sonst nicht neu setzt), `TITLE_TEXT_RGB` Silber `#f4f2ee`. Angewendet auf: Texte, die im Layout Kind eines `titlebar` sind und keine eigene Schrift/Farbe haben (`PythonScriptLoader.LoadElementText`), und `BoardWithTitleBar` (Titel im Konstruktor, `SetTitleName`, bei `SetSize` neu geprüft). Alle anderen Texte bleiben Tahoma.
+- Breitenprüfung (Layouts mit fester Titelleisten-Breite, 14 lateinische Sprachen, 266 Titel): 10 Titel waren schon mit Tahoma zu breit, mit Cinzel 13 wären es weitere – diese fallen über `FitTitleFont` auf Tahoma zurück.
+
+### Verifikation
+- **Simulation** (kein echter Client; Pillow nutzt `fonts/cinzel.ttf` wie `GetTitleFontName`): `/tmp/cdesign2/preview/b_fenster_{vorher_f,neu_f}_1280x720.png`, `c_knoepfe_neu_f_1280x720.png`, Vergrößerungen `f_titel_zoom_{vorher,neu}.png`.
+- `src:tools/design/smoke_title_font.py` (Attrappen für `wndMgr`/`app`/`grp`, echtes `ui.py`): Cinzel bei passender Breite, Rückfall vor `SetSize` (Leiste 64 px) und bei zu langem Titel, nach `SetSize` wieder Cinzel; ohne Schlüssel, mit `Tahoma:12` und ohne `fonts/cinzel.ttf` → `Tahoma:12`.
+- `py_compile`/`pyflakes` `ui.py`: gleiche Meldungen wie vorher. Schlüssel in 17/17 Sprachen. Kein C++ → kein CI nötig.
+- Nicht möglich: Darstellung mit der echten FreeType-Einbindung unter Windows.
+
+### Offene Punkte
+- ⚑ **Projektinhaber – Windows:** Ordner **`fonts/`** (mit `cinzel.ttf` **und** `OFL.txt`) neben die `Metin2.exe` legen und in Installer/Patcher aufnehmen; Packs `root`, `locale`; Sichtprüfung `client_design.md` Kap. 3.2 (`[C-DESIGN-f]`).
+- Charakterwahl/Ladebildschirm-Texte bleiben Tahoma (Plan nannte sie als Möglichkeit) – bei Wunsch eigener Unterschritt.
