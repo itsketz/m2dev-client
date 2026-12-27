@@ -946,3 +946,25 @@ Stand 27.12.2026 · Claude Opus 5.5 (Unteragent) · Teil des Auftrags „erst di
 
 ### Offene Punkte
 - ⚑ **Projektinhaber – Windows:** Packs `ETC`, `uiscript`, `locale`; Sichtprüfung `client_design.md` Kap. 3.2 (`[C-DESIGN-d]`) – vor allem: stehen die Figuren im Lichtkreis? Falls nicht: `SELECT_STAGE_X` und die Lichtkreis-Höhe (`H * 0.80`) in `src:tools/design/gen_assets.py` anpassen und neu erzeugen.
+
+---
+
+## `cl:[C-DESIGN-e]` — Taskleiste, Chat, HUD-Leisten (Phase 2, Schritt e)
+
+- **Zeit / Modell:** 27.12.2026 (Europe/Berlin) · Claude Opus 5.5 (Unteragent). Auftrag wie `[C-DESIGN-b]`.
+- **Branch-Prüfung:** nur `ki`; `main` unverändert (cl-src `1fa22c8`, cl `565a4a0`, srv-src `ff37302`, srv `baece27`).
+- **Commits:** `cl@8b005220` (29 Bilder + `uichat.py`), `src@3643502` (Werkzeuge), Doku.
+
+### Umsetzung (alle Größen, Rechtecke und Klickflächen unverändert)
+- `cl:assets/ETC/ymir work/ui/pattern/taskbar_base.tga` (256×37, waagrecht gekachelt): fast schwarz mit Rauch/Körnung, oben `--rule` + goldene Haarlinie (wie die Website-Kopfzeile).
+- **HP/SP/Ausdauer** `pattern/hpgauge|spgauge|stgauge/01..07.tga` (95×11 bzw. 95×6, Animation `delay 6` in `uiscript/taskbar.py`): senkrechter Verlauf Rot `#f05a4a→#c8231b→#6e1410`, Blau `#7ab0f0→#3d7fd0→#1c3c70`, Gold `#f6d486→#d7a64a→#7a561c` (Plan 4.4), ein Glanzband wandert über die 7 Bilder.
+- `cl:assets/ETC/ymir work/ui/taskbar.tga` (512×256, TGA 32 Bit; Rechtecke aus `game/taskbar/*.sub`, 55 von 89 neu): `gauge` (158×47) Tafel mit runder Fassung für die Kugel (`RampageGauge` 40×40) und Rinnen genau unter HP (59,14), SP (59,24), Ausdauer (59,38), roter Strich unter der Kugel; `exp_gauge` (105×37) Tafel mit 4 runden Fassungen; `exp_gauge_point` (19×19) Glut-Kugel Dunkelrot → Rot mit goldenem Kern (wie `progress.exp`); alle Knöpfe (Charakter, Gemeinschaft, Inventar, System, 6 Maus-Belegungen, Chat-/Flüster-/Senden-/Protokoll-/Ignorieren-Knöpfe, Schnellleisten-Pfeile) **silbern auf dunkel** – Form und Normal/Über/Gedrückt-Unterschiede aus der Helligkeit des Bestands erhalten, Über-Zustand etwas heller. **Unverändert:** Ziffern/F-Tasten-Zeichen (`0..9`, `f1..f4`, `g`, `m`, `p`) und die Itemshop-Kugel-Animation (`game/mall/*`).
+- **Chat:** `pattern/chat_bar_left/middle/right.tga` (Ziehleiste über dem Chat, 64×32): dunkle Schiene mit Lichtkante, Endkappen mit rotem Rautenknopf; `pattern/chatlogwindow_titlebar_*.tga` (Chatprotokoll, 32×64, genutzt 45 px): Fensterfläche wie `[C-DESIGN-b]` mit Titelstreifen, rotem Pinselstrich und Vertiefung für den Schließen-Knopf (RTL nutzt weiter `locale/ae/ui/pattern/titlebar_*` aus `[C-DESIGN-b]`). `cl:assets/root/uichat.py` `ChatWindow.BOARD_*_COLOR`: `--ink`-Ton statt Schwarz (Deckkraft 0 → 0,8 bzw. Mitte 0,55 statt 0,5).
+- Die 3 Saison-Layouts `taskbar_easter/haloween/valentine.py` nutzen dieselben Bilder (und werden von keinem Skript geladen) – keine Änderung nötig.
+
+### Verifikation
+- **Simulation** (kein echter Client): `/tmp/cdesign2/preview/e_hud_{vorher,neu}_1280x720.png`, `e_hud_neu_1920x1080.png`, Vergrößerungen `e_hud_{neu,vorher}_zoom_{links,rechts}.png` (Taskleiste aus `uiscript/taskbar.py`, Chat-Ziehleiste und -Hintergrund nach `uichat.py`, Chatprotokoll-Kopf).
+- `check_assets.py --base a6063827`: 0 neu fehlende Pfade, `.sub` 0 Fehler, 29 geänderte Bilder gleiche Größe, TGA Typ 2/32 Bit/8 Bit Alpha. `py_compile`/`pyflakes` `uichat.py`: gleiche Meldungen wie vorher. `gen_assets.py e` zweimal byte-gleich. Kein C++, keine neuen Texte.
+
+### Offene Punkte
+- ⚑ **Projektinhaber – Windows:** Packs `ETC`, `root`; Sichtprüfung `client_design.md` Kap. 3.2 (`[C-DESIGN-e]`).
