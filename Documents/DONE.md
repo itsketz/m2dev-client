@@ -918,3 +918,31 @@ Stand 27.12.2026 · Claude Opus 5.5 (Unteragent) · Teil des Auftrags „erst di
 ### Offene Punkte
 - ⚑ **Projektinhaber – Windows:** Pack `ETC` neu bauen; Sichtprüfung `client_design.md` Kap. 3.2 (`[C-DESIGN-c]`).
 - Knöpfe außerhalb von `public.dds` (Taskleiste, Charakterwahl, Fenster-Reiter in `windows.dds`/`game/windows/*`) folgen in `[C-DESIGN-d]`, `[C-DESIGN-e]`, `[C-DESIGN-g]`.
+
+---
+
+## `cl:[C-DESIGN-d]` — Charakterwahl, Charaktererstellung, Reichswahl (Phase 2, Schritt d)
+
+- **Zeit / Modell:** 27.12.2026 (Europe/Berlin) · Claude Opus 5.5 (Unteragent). Auftrag wie `[C-DESIGN-b]`.
+- **Branch-Prüfung:** nur `ki`; `main` unverändert (cl-src `1fa22c8`, cl `565a4a0`, srv-src `ff37302`, srv `baece27`).
+- **Commits:** `cl@b7f29369` (5 Bilder, 6 Layouts), `src@b50cc98` (Werkzeuge), Doku.
+
+### Bestand vorher
+- Charakterwahl und -erstellung: Metin2-Hof `intro/select/select.jpg` (1024×768 im 1024er-Atlas) mit `x_scale = W/1024`, `y_scale = H/768` → bei 16:9 **verzerrt**. Die 3D-Figuren zeichnet `root/introselect.py`/`introcreate.py` (`CharacterRenderer`) in einen Viewport `x 270..W`, volle Höhe – unabhängig vom Hintergrundbild.
+- Reichswahl: rotes Wolkenmuster (`intro/pattern/background_pattern.tga`), Mäander-Leisten (`line_pattern.tga`), Titel (Sprachbild) mit `W/800` × `H/600` → bei 16:9 breitgezogen; Karte/Reichsflächen in Braun/Rot/Ocker/Türkis (`introempire.dds`); Pfeile als Gameforge-Schwerter (`introselect.dds`).
+
+### Umsetzung
+- **Hintergrund** `cl:assets/ETC/ymir work/ui/intro/select/sw2_select_bg.jpg` (1920×1080, eigen: Rauch, Pagode und Bergketten aus dem Original-Logo des Inhabers, dunkler Steinboden in Perspektive mit leicht unregelmäßigen Fugen, warmer Lichtkreis unter den Figuren bei x = 57 % – Mitte des Figuren-Viewports bei 1920 px –, Glut). In `cl:assets/uiscript/uiscript/selectcharacterwindow.py` und `createcharacterwindow.py` (+ `cl:assets/locale/locale/ae/ui/…`) Kopf `SW2_BG_*`: einheitlicher Faktor `max(W/1920, H/1080)`, mittig, überstehende Ränder abgeschnitten (wie Login). Element `BackGround` bleibt (Elternfenster des `CharacterRenderer`; der Renderer nutzt einen festen Viewport, die neue Lage des Bildes ändert die Figuren nicht).
+- **Reichswahl** (`selectempirewindow.py` + `ae`): Titel mit **einem** Faktor `SW2_TITLE_SCALE = min(W/800, H/600)` um denselben Mittelpunkt wie vorher. `intro/pattern/background_pattern.tga` (128², kachelbarer dunkler Rauch mit leichtem Rot), `line_pattern.tga` (64², Zeilen 0–45 wie vorher deckend: fast schwarz, `--rule`-Linien, goldene Haarlinie). `introempire.dds` (512×1024 DXT3): Karte (`atlas`) in Erdton `#6a5a45`, Reichsflächen in den Website-Farben – Shinsoo `#c8231b`, Chunjo `#d9a62a`, Jinno `#3d7fd0` – mit erhaltener Struktur und silbernem Umriss; **Fahnen unverändert**.
+- **Pfeilknöpfe** in `introselect.dds` (Rechtecke aus den `.sub`-Dateien, Größen 160×36 bzw. 82×28 unverändert): roter Pinselstrich (Website/Logo `brush-stroke.png`) mit silbernem Winkel, Über heller, gedrückt dunkler und 1 px tiefer. `background_alpha` (Abdunklung) unverändert.
+- **Unverändert:** alle Namen, Positionen der Tafeln/Knöpfe, Klickflächen, Python-Logik, Klassennamen-Bilder (`locale/<xx>/ui/select/name_*`), Titelbild der Reichswahl (Sprachbild).
+- Nicht mehr benutzt (Aufräumen in `[C-DESIGN-g]`): `intro/select/select.jpg`, `select.sub`.
+
+### Verifikation
+- **Simulation** (kein echter Client; 3D-Figur nur als gelber Platzhalter, Lage geschätzt): `/tmp/cdesign2/preview/d_charakterwahl_{vorher_1920x1080,neu_1920x1080,neu_1280x720,neu_1024x768,neu_2560x1080}.png`, `d_erstellung_neu_1280x720.png`, `d_reichswahl_{vorher_1920x1080,neu_1920x1080,neu_1280x720}.png`.
+- `check_assets.py --base 606b9f77`: 0 neu fehlende Pfade (neuer Hintergrund in allen 4 Layouts gefunden), `.sub` 0 Fehler, 4 geänderte Bilder gleiche Größe/Format (TGA 32 Bit, DDS DXT3); JPG baseline 1920×1080.
+- `py_compile` der 6 Layouts; `pyflakes`: nur die bekannten Falschmeldungen `SCREEN_WIDTH/HEIGHT` (vom Loader gesetzt), je eine mehr durch den neuen Kopf, keine neue Meldungsart. Kein C++ geändert, keine neuen Texte.
+- `gen_assets.py d` zweimal: byte-gleich.
+
+### Offene Punkte
+- ⚑ **Projektinhaber – Windows:** Packs `ETC`, `uiscript`, `locale`; Sichtprüfung `client_design.md` Kap. 3.2 (`[C-DESIGN-d]`) – vor allem: stehen die Figuren im Lichtkreis? Falls nicht: `SELECT_STAGE_X` und die Lichtkreis-Höhe (`H * 0.80`) in `src:tools/design/gen_assets.py` anpassen und neu erzeugen.
