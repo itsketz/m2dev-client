@@ -1020,3 +1020,14 @@ Stand 27.12.2026 · Claude Opus 5.5 (Unteragent) · Teil des Auftrags „erst di
 
 ### Offene Punkte
 - ⚑ **Projektinhaber – Windows:** Packs `ETC`, `metin2_patch_w21_etc`, `metin2_patch_dss_box` (bzw. `--all`); Sichtprüfung `client_design.md` Kap. 3.2 (`[C-DESIGN-g]`).
+
+---
+
+## `cl:[G-17]` — Zweitwährung „Won“
+
+- **Zeit / Modell:** 27.12.2026 · Claude Sonnet 5.6 (Unteragent). Entscheidung Projektinhaber 27.12.2026 11:58: „G-17 Won“. Schließt den Teilstand aus `cl@cdf9b6e4` ab.
+- **Umsetzung (`cl@4433309e`):** Schlüssel `MONETARY_UNIT_JUN` = `Won` in allen 17 `cl:assets/locale/locale/*/locale_game.txt`, direkt nach `MONETARY_UNIT0` (UTF-8, Tabulator, LF). `cl:assets/root/localeinfo.py` `NumberToSecondaryCoinString` zeigt die Einheit wie bei Yang (Punkt als Tausendertrennzeichen, Leerzeichen, Einheit); fehlt der Schlüssel (alter Pack `locale`), Rückfall `Won` statt `NameError`.
+- **Schreibweise:** auch in `ru`, `gr` und `ae` lateinisch `Won` – vom Projektinhaber so benannt, keine gesicherte Transliteration erfunden (Yang steht dort als `янг`, `Yang`, `يانغ`).
+- **Anzeige:** `de` „Preis: 120.000 Won“, `en` „Price: 120.000 Won“, `ru` „Цена: 120.000 Won“.
+- **Prüfung:** Test mit den echten Funktionen `LoadLocaleFile`/`NumberToSecondaryCoinString`/`NumberToMoneyString` aus `localeinfo.py` je Sprache (17/17, 9 Beträge, mit und ohne Schlüssel); Schlüsselprüfung: je Sprache dieselben bekannten Lücken wie vorher, keine Kollision; `py_compile` ok, `pyflakes` unverändert. Kein Sichttest im echten Client (Windows/DirectX).
+- ⚑ **Projektinhaber:** Packs `locale` und `root` neu bauen.

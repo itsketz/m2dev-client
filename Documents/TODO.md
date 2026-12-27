@@ -242,7 +242,7 @@
 ## Gesamtaudit 27.12.2026 (`[G-nn]`, Einzelheiten `Documents/audit_gesamt_2026-12-27.md`)
 - [x] `[G-06]` Texte beim Einsetzen von Steinen: `REFINE_FAILURE_CAN_NOT_ATTACH`/`REFINE_FAILURE_NO_GOLD_SOCKET` in allen 17 `locale_game.txt` in `…0` umbenannt (wie `REFINE_FAILURE_NO_SOCKET0`, `localeinfo.py` Z. 361–369 erwartet `…0`; der alte Name überschrieb beim Sprachwechsel die gleichnamige Funktion) – `cl@03144f7e`, DONE „`cl:[G-06]`“. ⚑ Pack `locale` neu bauen.
 - [ ] `[G-07]` Locale `ae` unvollständig (`SYSTEM_OPTION_*_TILING_*`, `SYSTEM_OPTION_TILING_EXIT`); `REFINE_FAILURE_CAN_NOT_ATTACH` dort durch `[G-06]` erledigt.
-- [ ] `[G-17]` **Teil erledigt 27.12.2026** (`cl@cdf9b6e4`, DONE „`cl:[G-17]`“): kein `NameError` mehr (Zahl ohne Einheit, solange der Schlüssel fehlt). **Offen:** Name der Zweitwährung vom Projektinhaber → `MONETARY_UNIT_JUN` in alle 17 `locale_game.txt`. Ursprünglich: `MONETARY_UNIT_JUN` fehlt in allen 17 `locale_game.txt` (`cl:assets/root/localeinfo.py` Z. 389 `NumberToSecondaryCoinString`, Aufruf `uitooltip.py` Z. 1754) → `NameError` beim Preis in Zweitwährung. Text (Name der Zweitwährung) vom Projektinhaber. Weiter bekannt: `LOGIN_FAILURE_TIMEOUT`, `TOOLTIP_NEXT_SKILL_LEVEL_3` (Audit 23.12.).
+- [x] `[G-17]` Zweitwährung „Won“ (Entscheidung Projektinhaber 27.12.2026) – erledigt: `MONETARY_UNIT_JUN` in allen 17 `locale_game.txt`, Tooltip-Preis wieder mit Einheit (`cl@cdf9b6e4`, `cl@4433309e`), DONE „`cl:[G-17]` — Zweitwährung „Won““. ⚑ Packs `locale` und `root` neu bauen. Weiter bekannt: `LOGIN_FAILURE_TIMEOUT`, `TOOLTIP_NEXT_SKILL_LEVEL_3` (Audit 23.12.).
 - Server-Befunde `[G-01]`–`[G-05]`, `[G-16]`: siehe `src:Documents/TODO.md` (Server).
 
 ## Neue Features (nach Abschluss der Schritte 1–5)
