@@ -403,6 +403,7 @@ MINIMAP_OBSERVER_COUNT	%d observadores
 MINIMAP_SHOW_AREAMAP	Abrir Mapa Grande
 MINUTE	Minutos
 MONETARY_UNIT0	Yang
+MONETARY_UNIT_JUN	Won
 MONEY_INPUT_DIALOG_SELLPRICE	Preço de Venda:
 MOVE_ITEM_FAILURE_PRIVATE_SHOP	Não podes mover um Item quando tens uma Loja Privada aberta.
 MUSIC_EMPTY_MUSIC_LIST	Sem música de fundo.

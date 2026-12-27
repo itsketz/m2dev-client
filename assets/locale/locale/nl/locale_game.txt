@@ -391,6 +391,7 @@ MINIMAP_OBSERVER_COUNT	%d toeschouwers
 MINIMAP_SHOW_AREAMAP	Open Grote Map	
 MINUTE	Minuten	
 MONETARY_UNIT0	Yang
+MONETARY_UNIT_JUN	Won
 MONEY_INPUT_DIALOG_SELLPRICE	Verkoop Prijs:	
 MOVE_ITEM_FAILURE_PRIVATE_SHOP	Je kunt geen voorwerpen verplaatsen wanneer je een privé Warenhuis hebt geopend.
 MUSIC_EMPTY_MUSIC_LIST	Geen Achtergrond muziek.	

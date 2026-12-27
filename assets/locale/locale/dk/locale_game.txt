@@ -391,6 +391,7 @@ MINIMAP_OBSERVER_COUNT	%d tilskuer
 MINIMAP_SHOW_AREAMAP	Åben stort kort
 MINUTE	Min
 MONETARY_UNIT0	Yang
+MONETARY_UNIT_JUN	Won
 MONEY_INPUT_DIALOG_SELLPRICE	Salgspris:
 MOVE_ITEM_FAILURE_PRIVATE_SHOP	Du kan ikke flytte genstande mens du har en privat butik åben.
 MUSIC_EMPTY_MUSIC_LIST	Ingen baggrundsmusik.

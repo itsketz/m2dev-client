@@ -391,6 +391,7 @@ MINIMAP_OBSERVER_COUNT	%d izleyici
 MINIMAP_SHOW_AREAMAP	Genel Görünüm Haritası'nı aç
 MINUTE	Dakika
 MONETARY_UNIT0	Yang
+MONETARY_UNIT_JUN	Won
 MONEY_INPUT_DIALOG_SELLPRICE	Satış Fiyatı:
 MOVE_ITEM_FAILURE_PRIVATE_SHOP	Özel depo açtığın sürece nesneleri başka yere taşıyamazsın.
 MUSIC_EMPTY_MUSIC_LIST	Fon müziği yok.

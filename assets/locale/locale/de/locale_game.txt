@@ -389,6 +389,7 @@ MINIMAP_OBSERVER_COUNT	%d Zuschauer
 MINIMAP_SHOW_AREAMAP	Übersichtskarte öffnen
 MINUTE	Min
 MONETARY_UNIT0	Yang
+MONETARY_UNIT_JUN	Won
 MONEY_INPUT_DIALOG_SELLPRICE	Verkaufspreis:
 MOVE_ITEM_FAILURE_PRIVATE_SHOP	Du kannst keine Gegenstände verschieben, solange du einen privaten Laden geöffnet hast.
 MUSIC_EMPTY_MUSIC_LIST	Keine Hintergrundmusik.

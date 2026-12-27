@@ -391,6 +391,7 @@ MINIMAP_OBSERVER_COUNT	%d espectadores
 MINIMAP_SHOW_AREAMAP	Mostrar Mapa	
 MINUTE	m
 MONETARY_UNIT0	Gold	
+MONETARY_UNIT_JUN	Won
 MONEY_INPUT_DIALOG_SELLPRICE	Preço do item: 	
 MOVE_ITEM_FAILURE_PRIVATE_SHOP	Não é possível mover o item enquanto a Loja Particular estiver aberta.	
 MUSIC_EMPTY_MUSIC_LIST	Não contém BMG.	

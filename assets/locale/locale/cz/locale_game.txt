@@ -391,6 +391,7 @@ MINIMAP_OBSERVER_COUNT	%d divák
 MINIMAP_SHOW_AREAMAP	Velká mapa
 MINUTE	min
 MONETARY_UNIT0	Yang
+MONETARY_UNIT_JUN	Won
 MONEY_INPUT_DIALOG_SELLPRICE	Prodejní cena:
 MOVE_ITEM_FAILURE_PRIVATE_SHOP	Nemůžeš přesunout tento předmět, když jsi otevřel soukromý stánek.
 MUSIC_EMPTY_MUSIC_LIST	Bez hudby v pozadí	

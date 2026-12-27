@@ -391,6 +391,7 @@ MINIMAP_OBSERVER_COUNT	%d Наблюдатель
 MINIMAP_SHOW_AREAMAP	Открыть большую карту
 MINUTE	Мин.
 MONETARY_UNIT0	янг
+MONETARY_UNIT_JUN	Won
 MONEY_INPUT_DIALOG_SELLPRICE	Продажная цена:
 MOVE_ITEM_FAILURE_PRIVATE_SHOP	Вы не можешь перемещать предмет, когда открыта ваша лавка.
 MUSIC_EMPTY_MUSIC_LIST	Без фоновой музыки.

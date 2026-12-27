@@ -389,6 +389,7 @@ MINIMAP_OBSERVER_COUNT	%d néző
 MINIMAP_SHOW_AREAMAP	Nyitott Nagy térkép
 MINUTE	Min
 MONETARY_UNIT0	Yang
+MONETARY_UNIT_JUN	Won
 MONEY_INPUT_DIALOG_SELLPRICE	Eladási ára:
 MOVE_ITEM_FAILURE_PRIVATE_SHOP	Nem mozdíthatsz el a tárgyakat, amíg a magán boltot nyitva van.
 MUSIC_EMPTY_MUSIC_LIST	Nincs háttérzene.

@@ -389,6 +389,7 @@ MINIMAP_OBSERVER_COUNT	%d spectateurs
 MINIMAP_SHOW_AREAMAP	Carte générale
 MINUTE	Minutes
 MONETARY_UNIT0	Yang
+MONETARY_UNIT_JUN	Won
 MONEY_INPUT_DIALOG_SELLPRICE	Prix de vente :
 MOVE_ITEM_FAILURE_PRIVATE_SHOP	Vous ne pouvez pas déplacer d'objet lorsque votre magasin privé est ouvert.
 MUSIC_EMPTY_MUSIC_LIST	Pas de musique de fond.

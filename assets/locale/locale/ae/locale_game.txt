@@ -489,6 +489,7 @@ MINIMAP_OBSERVER_COUNT	مُشاهد %d
 MINIMAP_SHOW_AREAMAP	فتح الخريطة الكبيرة
 MINUTE	د
 MONETARY_UNIT0	يانغ
+MONETARY_UNIT_JUN	Won
 MONEY_INPUT_DIALOG_SELLPRICE	سعر البيع:
 MOVE_ITEM_FAILURE_PRIVATE_SHOP	لا يمكنك تغيير مكان أي شيء، طالما أنك تملك متجراً شخصياً.
 MUSIC_EMPTY_MUSIC_LIST	بدون موسيقى مرافقة.

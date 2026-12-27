@@ -391,6 +391,7 @@ MINIMAP_OBSERVER_COUNT	%d spectatori
 MINIMAP_SHOW_AREAMAP	Deschide hartă mare
 MINUTE	Min
 MONETARY_UNIT0	Yang
+MONETARY_UNIT_JUN	Won
 MONEY_INPUT_DIALOG_SELLPRICE	Preț de vânzare:
 MOVE_ITEM_FAILURE_PRIVATE_SHOP	Nu poți muta obiectul dacă ai deschis un magazin privat.
 MUSIC_EMPTY_MUSIC_LIST	Nicio muzică de fundal.
