@@ -386,7 +386,10 @@ def NumberToMoneyString(n):
 
 # Convert a integer amount into a string and add . as separator for secondary coin.
 def NumberToSecondaryCoinString(n):
-	return '0 {:s}'.format(MONETARY_UNIT_JUN) if (n <= 0) else '{:s} {:s}'.format('.'.join([(i - 3) < 0 and str(n)[:i] or str(n)[i - 3: i] for i in range(len(str(n)) % 3, len(str(n)) + 1, 3) if i]), MONETARY_UNIT_JUN)
+	# [G-17] MONETARY_UNIT_JUN steht in keiner locale_game.txt -> ohne Schluessel Zahl ohne Einheit statt NameError
+	# (Name der Zweitwaehrung legt der Projektinhaber fest: Schluessel MONETARY_UNIT_JUN in locale_game.txt)
+	unit = globals().get('MONETARY_UNIT_JUN', '')
+	return ('0 {:s}'.format(unit) if (n <= 0) else '{:s} {:s}'.format('.'.join([(i - 3) < 0 and str(n)[:i] or str(n)[i - 3: i] for i in range(len(str(n)) % 3, len(str(n)) + 1, 3) if i]), unit)).rstrip()
 
 # Return the title of alignment by points.
 def GetAlignmentTitleName(alignment):
