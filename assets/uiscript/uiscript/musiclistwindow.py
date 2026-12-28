@@ -3,12 +3,12 @@ import uiScriptLocale
 window = {
 	"name" : "MusicListWindow",
 
-	"x" : SCREEN_WIDTH - 170,
+	"x" : SCREEN_WIDTH - 200,
 	"y" : SCREEN_HEIGHT - 400 - 50,
 
 	"style" : ("movable", "float",),
 
-	"width" : 170,
+	"width" : 200,	## [C-DESIGN-i] 170 -> 200 wie locale/ae/ui/musiclistwindow.py: Platz fuer gewachsene Knoepfe
 	"height" : 300,
 
 	"children" :
@@ -21,7 +21,7 @@ window = {
 			"x" : 0,
 			"y" : 0,
 
-			"width" : 170,
+			"width" : 200,	## [C-DESIGN-i] 170 -> 200 wie locale/ae/ui/musiclistwindow.py: Platz fuer gewachsene Knoepfe
 			"height" : 300,
 			"title" : uiScriptLocale.MUSICLIST_TITLE,
 		},

@@ -455,6 +455,10 @@ class PartyMenu(ui.ThinBoard):
 
 		self.ChangePartyParameter(self.distributionMode)
 
+	def GetModeButtonWidth(self):
+		# [C-DESIGN-i] breitester Knopf der Erfahrungsverteilung (waechst mit langem Text)
+		return max([0] + [button.GetWidth() for button in list(self.modeButtonList.values())])
+
 	def __CreateButtons(self):
 		buttonConfig = (
 			(self.BTN_HEAL_ALL, "PARTY_HEAL_ALL_MEMBER",
@@ -604,7 +608,7 @@ class PartyWindow(ui.Window):
 
 	def __CreatePartyMenu(self):
 		partyMenu = PartyMenu()
-		partyMenu.SetSize(106, 70 + 70)
+		partyMenu.SetSize(max(106, partyMenu.GetModeButtonWidth() + 18), 70 + 70)	# [C-DESIGN-i] breiter, wenn die Knoepfe mit ihrem Text wachsen
 		partyMenu.Hide()
 		self.partyMenu = partyMenu
 

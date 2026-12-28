@@ -1035,6 +1035,219 @@ class AniImageBox(Window):
 	def OnEndFrame(self):
 		pass
 
+# [C-DESIGN-i] Knoepfe wachsen mit ihrem Text (Auftrag 28.12.2026 13:31): passt die Beschriftung (+ je Seite
+# BUTTON_TEXT_PAD) nicht in das Knopfbild, wird der Knopf breiter gezeichnet (C++ CButton::RenderStretched: linke und
+# rechte Bildhaelfte bleiben, ein Streifen aus der Mitte wird wiederholt). Passt der Text, bleibt alles wie vorher.
+# Ohne neue Metin2.exe (wndMgr kennt SetButtonStretchWidth nicht) bleibt das alte Verhalten.
+BUTTON_TEXT_PAD = 3
+BUTTON_EDGE_MARGIN = 6
+BUTTON_ROW_GAP = 2
+BUTTON_STRETCH = hasattr(wndMgr, "SetButtonStretchWidth") and hasattr(wndMgr, "GetButtonVisualWidth")
+
+def ButtonGrowWidth(textWidth, imageWidth):
+	# [C-DESIGN-i] zusaetzliche Breite (gerade Zahl, damit der Text mittig bleibt); 0 = Text passt
+	need = int(textWidth) + 2 * BUTTON_TEXT_PAD
+	if imageWidth <= 0 or need <= imageWidth:
+		return 0
+	grow = need - imageWidth
+	return grow + (grow & 1)
+
+def LayoutButtonRow(buttons, obstacles, parentWidth):
+	"""[C-DESIGN-i] Eine Zeile Knoepfe neu verteilen (reine Rechnung, ohne wndMgr - auch von tools/design/button_fit.py
+	genutzt). buttons: [(left, width, newWidth), ...] beschriftete Knoepfe einer Zeile in Elternkoordinaten (left/width =
+	Lage/Breite des Bildes, newWidth = mit Text); obstacles: [(left, width) oder (left, width, isText), ...] andere Fenster derselben Zeile
+	(isText: Beschriftung - ragt sie schon vorher in einen Knopf hinein, gilt dessen alte linke Kante als Grenze).
+	1. Jeder gewachsene Knopf waechst mittig um seine alte Mitte; liegt dann alles frei und im Elternfenster: fertig.
+	2. Sonst werden die Knoepfe zwischen zwei Hindernissen als Gruppe um ihre gemeinsame Mitte gelegt (Abstaende wie
+	   vorher, notfalls BUTTON_ROW_GAP) und in den freien Bereich geschoben.
+	3. Reicht der Platz auch dann nicht, bekommen die gewachsenen Knoepfe den Rest gleichmaessig (caps = hoechste
+	   Breite, Text wird dort mit "..." gekuerzt, der volle Text steht im Tooltip) - nie schmaler als ihr Bild.
+	Rueckgabe (neue lefts, ok, caps) - ok False: gekuerzt; caps[i] None = volle Breite."""
+	n = len(buttons)
+	result = [b[0] for b in buttons]
+	caps = [None] * n
+	if not n:
+		return result, True, caps
+	# Knoepfe, die sich schon vorher ueberdecken, sind Alternativen (nur einer sichtbar, z. B. Kaufen/Verkaufen oder
+	# Schliessen im Shop): jede ueberdeckungsfreie Gruppe wird fuer sich verteilt
+	groups = []
+	for i in range(n):
+		for gr in groups:
+			if not [1 for j in gr if buttons[i][0] < buttons[j][0] + buttons[j][1] and buttons[j][0] < buttons[i][0] + buttons[i][1]]:
+				gr.append(i)
+				break
+		else:
+			groups.append([i])
+	if len(groups) > 1:
+		ok = True
+		for gr in groups:
+			(lefts, gok, gcaps) = LayoutButtonRow([buttons[i] for i in gr], obstacles, parentWidth)
+			for k, i in enumerate(gr):
+				result[i] = lefts[k]
+				caps[i] = gcaps[k]
+			ok = ok and gok
+		return result, ok, caps
+	big = 1 << 30
+	pw = parentWidth if parentWidth > 0 else big
+	obs = []
+	for o in obstacles:
+		(ol, ow) = (o[0], o[1])
+		if ow <= 0:
+			continue
+		under = [l for (l, w, nw) in buttons if ol < l + w and l < ol + ow]
+		if under:
+			# zu lange Beschriftung links, die schon vorher in den Knopf ragt: Knopf darf nicht weiter nach links
+			if len(o) > 2 and o[2] and ol < min(under):
+				obs.append((ol, min(under) - ol))
+			# sonst Hintergrund (liegt schon vorher unter einem Knopf): kein Hindernis
+			continue
+		obs.append((ol, ow))
+
+	def limits(first, last):
+		lo = min(first[0], BUTTON_EDGE_MARGIN) if first[0] >= 0 else first[0]
+		hi = pw - min(max(0, pw - (last[0] + last[1])), BUTTON_EDGE_MARGIN) if pw < big else big
+		for (ol, ow) in obs:
+			if ol + ow <= first[0]:
+				lo = max(lo, ol + ow + min(BUTTON_ROW_GAP, first[0] - (ol + ow)))
+			elif ol >= last[0] + last[1]:
+				hi = min(hi, ol - min(BUTTON_ROW_GAP, ol - (last[0] + last[1])))
+		return lo, hi
+
+	order = sorted(range(n), key=lambda i: buttons[i][0])
+	# Schritt 1: jeder Knopf mittig
+	single = list(result)
+	for i in order:
+		(l, w, nw) = buttons[i]
+		if nw > w:
+			single[i] = l - (nw - w) // 2
+	clash = False
+	for a in range(n):
+		la, wa = single[a], max(buttons[a][1], buttons[a][2])
+		lo, hi = limits(buttons[a], buttons[a])
+		if buttons[a][2] > buttons[a][1] and (la < lo or la + wa > hi):
+			clash = True
+		for b in range(a + 1, n):
+			lb, wb = single[b], max(buttons[b][1], buttons[b][2])
+			if la < lb + wb and lb < la + wa:
+				clash = True
+	if not clash:
+		return single, True, caps
+
+	# Schritt 2: Gruppen zwischen Hindernissen
+	ok = True
+	segs = []
+	cur = []
+	for i in order:
+		if cur:
+			prev = buttons[cur[-1]]
+			if [1 for (ol, ow) in obs if prev[0] + prev[1] <= ol and ol + ow <= buttons[i][0]]:
+				segs.append(cur)
+				cur = []
+		cur.append(i)
+	if cur:
+		segs.append(cur)
+	for seg in segs:
+		if not [1 for i in seg if buttons[i][2] > buttons[i][1]]:
+			continue
+		first, last = buttons[seg[0]], buttons[seg[-1]]
+		lo, hi = limits(first, last)
+		gaps = [max(0, buttons[seg[k + 1]][0] - (buttons[seg[k]][0] + buttons[seg[k]][1])) for k in range(len(seg) - 1)]
+		widths = [max(buttons[i][1], buttons[i][2]) for i in seg]
+		total = sum(widths) + sum(gaps)
+		if total > hi - lo:
+			gaps = [min(g, BUTTON_ROW_GAP) for g in gaps]
+			total = sum(widths) + sum(gaps)
+		start = (first[0] + last[0] + last[1] - total) // 2
+		if total <= hi - lo:
+			start = min(max(start, lo), hi - total)
+		else:
+			# Schritt 3: Rest gleichmaessig auf die gewachsenen Knoepfe (wer weniger braucht, gibt ab)
+			ok = False
+			budget = (hi - lo) - sum(gaps) - sum(widths[k] for k, i in enumerate(seg) if buttons[i][2] <= buttons[i][1])
+			growers = sorted([k for k, i in enumerate(seg) if buttons[i][2] > buttons[i][1]], key=lambda k: widths[k])
+			left_count = len(growers)
+			for k in growers:
+				share = budget // left_count if left_count else 0
+				w = max(buttons[seg[k]][1], min(widths[k], share))
+				if w < widths[k]:
+					caps[seg[k]] = w
+				widths[k] = w
+				budget -= w
+				left_count -= 1
+			total = sum(widths) + sum(gaps)
+			start = lo if total <= hi - lo else start
+		x = start
+		for k, i in enumerate(seg):
+			result[i] = x
+			x += widths[k] + (gaps[k] if k < len(gaps) else 0)
+	return result, ok, caps
+
+def FitButtonRows(parent):
+	"""[C-DESIGN-i] Nach dem Laden eines Layouts: gewachsene Knoepfe einer Zeile gegen ihre Nachbarn verteilen."""
+	if not BUTTON_STRETCH:
+		return
+	children = [c for c in getattr(parent, "Children", ()) if isinstance(c, Window)]
+	grown = [c for c in children if isinstance(c, Button) and (c.sw2Grow > 0 or c.sw2Offset)]
+	if not grown:
+		if getattr(parent, "sw2Shortfall", 0):
+			parent.sw2Shortfall = 0
+		return
+	(px, py) = parent.GetGlobalPosition()
+	pw = parent.GetWidth()
+	rtl = app.IsRTL()
+
+	def rect(c):
+		(gx, gy) = c.GetGlobalPosition()
+		l, t, w, h = gx - px, gy - py, c.GetWidth(), c.GetHeight()
+		if isinstance(c, TextLine):
+			(tw, th) = c.GetTextSize()
+			al = c.textHAlign or ("right" if rtl else "left")
+			if al == "center":
+				l -= tw // 2
+			elif al == "right":
+				l -= tw
+			w, h = tw, max(h, th)
+		return (l, t, w, h)
+
+	done = []
+	shortfall = 0
+	for g in grown:
+		if g in done:
+			continue
+		(gl, gt, gw, gh) = rect(g)
+		row = [c for c in children if isinstance(c, Button) and c.ButtonText and c.sw2Base > 0 and c.IsShow()]
+		row = [c for c in row if c is g or (rect(c)[1] < gt + gh and gt < rect(c)[1] + rect(c)[3])]
+		if g not in row:
+			row.append(g)
+		done.extend(row)
+		items = []
+		for c in row:
+			(l, t, w, h) = rect(c)
+			l0 = l - c.sw2Offset  # Lage vor dem Wachsen
+			items.append((l0, c.sw2Base, max(c.sw2Base, c.sw2Want)))
+		obstacles = []
+		for c in children:
+			if c in row or not c.IsShow():
+				continue
+			(l, t, w, h) = rect(c)
+			if w > 0 and h > 0 and t < gt + gh and gt < t + h:
+				obstacles.append((l, w, isinstance(c, TextLine)))
+		(lefts, ok, caps) = LayoutButtonRow(items, obstacles, pw)
+		shortfall = max(shortfall, sum([items[k][2] - caps[k] for k in range(len(row)) if caps[k]]))
+		for k, c in enumerate(row):
+			c.SetMaxWidth(caps[k])
+			c.SetLayoutOffset(lefts[k] - items[k][0])
+	parent.sw2Shortfall = shortfall
+
+def GetButtonShortfall(parent):
+	"""[C-DESIGN-i] Pixel, die den Knopfzeilen unter parent (rekursiv) fehlen (dort wurde gekuerzt) - fuer einfache
+	Dialoge, die sich dann verbreitern (z. B. uigameoption.py)."""
+	need = getattr(parent, "sw2Shortfall", 0)
+	for c in getattr(parent, "Children", ()):
+		if isinstance(c, Window):
+			need = max(need, GetButtonShortfall(c))
+	return need
+
 class Button(Window):
 	def __init__(self, layer = "UI"):
 		Window.__init__(self, layer)
@@ -1045,6 +1258,19 @@ class Button(Window):
 		self.ButtonText = None
 		self.ToolTipText = None
 
+		# [C-DESIGN-i] Wachsen mit dem Text
+		self.sw2Base = 0		# Bildbreite (0 = nicht gestreckt / kein Bild)
+		self.sw2Grow = 0		# zusaetzliche Breite
+		self.sw2Offset = 0		# Verschiebung der linken Kante gegenueber der Lage ohne Wachsen
+		self.sw2Pos = None		# Position wie vom Aufrufer gesetzt
+		self.sw2Align = "left"
+		self.sw2ParentHwnd = None
+		self.sw2Parent = None
+		self.sw2AnchorLeft = False
+		self.sw2Want = 0		# Breite fuer den vollen Text
+		self.sw2FullText = None	# voller Text, solange gekuerzt (SetMaxWidth)
+		self.sw2CapToolTip = False
+
 	def __del__(self):
 		Window.__del__(self)
 
@@ -1054,8 +1280,162 @@ class Button(Window):
 	def RegisterWindow(self, layer):
 		self.hWnd = wndMgr.RegisterButton(self, layer)
 
+	# [C-DESIGN-i] Lage/Elternfenster merken, damit ein gewachsener Knopf um seine alte Mitte waechst
+	def SetParent(self, parent):
+		Window.SetParent(self, parent)
+		self.__SetSw2Parent(parent)
+
+	def SetParentProxy(self, parent):
+		Window.SetParentProxy(self, parent)
+		self.__SetSw2Parent(parent)
+
+	def __SetSw2Parent(self, parent):
+		self.sw2ParentHwnd = parent.hWnd
+		try:
+			self.sw2Parent = proxy(parent)
+		except TypeError:
+			self.sw2Parent = parent  # ist schon ein proxy
+
+	def SetWindowHorizontalAlignLeft(self):
+		Window.SetWindowHorizontalAlignLeft(self)
+		self.sw2Align = "left"
+		self.__ApplyPosition()
+
+	def SetWindowHorizontalAlignCenter(self):
+		Window.SetWindowHorizontalAlignCenter(self)
+		self.sw2Align = "center"
+		self.__ApplyPosition()
+
+	def SetWindowHorizontalAlignRight(self):
+		Window.SetWindowHorizontalAlignRight(self)
+		self.sw2Align = "right"
+		self.__ApplyPosition()
+
+	def SetPosition(self, x, y):
+		self.sw2Pos = (int(x), int(y))
+		self.__ApplyPosition()
+
+	def GetLocalPosition(self):
+		(x, y) = wndMgr.GetWindowLocalPosition(self.hWnd)
+		if self.sw2Pos and (self.sw2Grow or self.sw2Offset):
+			return self.sw2Pos
+		return (x, y)
+
+	def __ApplyPosition(self):
+		if not self.sw2Pos:
+			return
+		(x, y) = self.sw2Pos
+		if self.sw2Grow or self.sw2Offset:
+			if self.sw2Align == "right":
+				x -= self.sw2Offset
+			elif self.sw2Align == "center":
+				x += self.sw2Offset + self.sw2Grow // 2
+			else:
+				x += self.sw2Offset
+		wndMgr.SetWindowPosition(self.hWnd, x, y)
+
+	def SetGrowRight(self):
+		# [C-DESIGN-i] fuer Knoepfe, die der Code selbst nebeneinander legt (x += GetWidth() + Abstand)
+		self.sw2AnchorLeft = True
+		if self.sw2Grow:
+			self.sw2Offset = 0
+			self.__ApplyPosition()
+
+	def SetLayoutOffset(self, offset):
+		# [C-DESIGN-i] von FitButtonRows: linke Kante um offset Pixel gegenueber der Lage ohne Wachsen
+		self.sw2Offset = int(offset)
+		self.__ApplyPosition()
+
+	def __DefaultOffset(self):
+		# mittig wachsen, im Elternfenster bleiben (gleiche Rechnung wie LayoutButtonRow ohne Nachbarn)
+		if self.sw2Align == "center" or self.sw2AnchorLeft:
+			# mittig ausgerichtet: die Mitte bleibt (Elternbreite steht oft erst spaeter fest, z. B. Ziel-Fenster);
+			# links verankert (SetGrowRight): waechst nur nach rechts (Code legt die Knoepfe selbst nebeneinander)
+			return 0 if self.sw2AnchorLeft else -(self.sw2Grow // 2)
+		pw = wndMgr.GetWindowWidth(self.sw2ParentHwnd) if self.sw2ParentHwnd else 0
+		left = 0
+		if self.sw2Pos:
+			(x, y) = self.sw2Pos
+			if self.sw2Align == "right":
+				left = pw - x
+			elif self.sw2Align == "center":
+				left = (pw - self.sw2Base) // 2 + x
+			else:
+				left = x
+		(lefts, ok, caps) = LayoutButtonRow([(left, self.sw2Base, self.sw2Base + self.sw2Grow)], [], pw)
+		return lefts[0] - left
+
+	def SetMaxWidth(self, width):
+		# [C-DESIGN-i] Notfall (FitButtonRows: Platz reicht nicht): hoechstens width Pixel breit, Text mit "..."
+		# gekuerzt, voller Text im Tooltip. None = wieder voller Text.
+		if not self.ButtonText or self.sw2Base <= 0:
+			return
+		if width is None or width >= self.sw2Want:
+			if self.sw2FullText is not None:
+				full = self.sw2FullText
+				self.sw2FullText = None
+				self.ButtonText.SetText(full)
+				self.__SetGrow(ButtonGrowWidth(self.ButtonText.GetTextSize()[0], self.sw2Base))
+			return
+		full = self.sw2FullText if self.sw2FullText is not None else self.ButtonText.GetText()
+		self.sw2FullText = full
+		limit = int(width) - 2 * BUTTON_TEXT_PAD
+		lo, hi = 0, len(full)
+		while lo < hi:
+			mid = (lo + hi + 1) // 2
+			self.ButtonText.SetText(full[:mid].rstrip() + "...")
+			if self.ButtonText.GetTextSize()[0] <= limit:
+				lo = mid
+			else:
+				hi = mid - 1
+		self.ButtonText.SetText(full[:lo].rstrip() + "...")
+		self.__SetGrow(max(0, int(width) - self.sw2Base))
+		if (not self.ToolTipText or self.sw2CapToolTip) and "TEXT" in createToolTipWindowDict:
+			self.SetToolTipText(full)
+			self.sw2CapToolTip = True
+
+	def __SetGrow(self, grow):
+		self.sw2Grow = grow
+		wndMgr.SetButtonStretchWidth(self.hWnd, self.sw2Base + grow if grow else 0)
+		self.ButtonText.SetPosition(self.GetWidth() // 2, self.GetHeight() // 2)
+
+	def FitToText(self):
+		# [C-DESIGN-i] Knopfbreite an die Beschriftung anpassen (auch bei spaeterem SetText, z. B. Sprachwechsel)
+		if not BUTTON_STRETCH or not self.ButtonText:
+			return
+		base = wndMgr.GetButtonVisualWidth(self.hWnd)
+		if base <= 0:
+			return
+		self.sw2FullText = None
+		(tw, th) = self.ButtonText.GetTextSize()
+		grow = ButtonGrowWidth(tw, base)
+		self.sw2Want = base + grow
+		if self.sw2CapToolTip and self.ToolTipText:
+			self.ToolTipText.SetText(self.ButtonText.GetText())
+		if grow != self.sw2Grow or base != self.sw2Base:
+			wasGrown = self.sw2Grow
+			self.sw2Base = base
+			self.sw2Grow = grow
+			wndMgr.SetButtonStretchWidth(self.hWnd, base + grow if grow else 0)
+			self.sw2Offset = self.__DefaultOffset() if grow else 0
+			self.__ApplyPosition()
+			self.ButtonText.SetPosition(self.GetWidth() // 2, self.GetHeight() // 2)
+			# spaeteres SetText (z. B. QuestionDialog.SetAcceptText): Nachbarn derselben Zeile mit verteilen
+			parent = self.sw2Parent
+			if parent is not None and self.sw2Pos and (grow or wasGrown):
+				try:
+					if self in getattr(parent, "Children", ()):
+						FitButtonRows(parent)
+				except ReferenceError:
+					self.sw2Parent = None
+			return
+		self.ButtonText.SetPosition(self.GetWidth() // 2, self.GetHeight() // 2)
+
 	def SetUpVisual(self, filename):
 		wndMgr.SetUpVisual(self.hWnd, filename)
+		if self.ButtonText:
+			self.sw2Base = -1  # Bild gewechselt: neu messen
+			self.FitToText()
 
 	def SetOverVisual(self, filename):
 		wndMgr.SetOverVisual(self.hWnd, filename)
@@ -1115,6 +1495,7 @@ class Button(Window):
 			self.ButtonText = textLine
 
 		self.ButtonText.SetText(text)
+		self.FitToText()
 
 	def SetFormToolTipText(self, type, text, x, y):
 		if not self.ToolTipText:		
@@ -3134,6 +3515,9 @@ class PythonScriptLoader(object):
 			self.LoadChildren(parent.Children[Index], ElementValue)
 			Index += 1
 
+		# [C-DESIGN-i] gewachsene Knoepfe einer Zeile gegen ihre Nachbarn verteilen
+		FitButtonRows(parent)
+
 	def CheckKeyList(self, name, value, key_list):
 
 		for DataKey in key_list:
@@ -3153,14 +3537,16 @@ class PythonScriptLoader(object):
 				window.SetWindowVerticalAlignBottom()
 
 		if parentWindow.IsRTL():
-			loc_x = int(value["x"]) + window.GetWidth()
+			# [C-DESIGN-i] gewachsener Knopf: mit der Bildbreite spiegeln, das Wachsen (mittig) macht Button.SetPosition
+			mirrorWidth = window.sw2Base if isinstance(window, Button) and window.sw2Grow else window.GetWidth()
+			loc_x = int(value["x"]) + mirrorWidth
 			if "horizontal_align" in value:
 				if "center" == value["horizontal_align"]:
 					window.SetWindowHorizontalAlignCenter()
 					loc_x = - int(value["x"])
 				elif "right" == value["horizontal_align"]:
 					window.SetWindowHorizontalAlignLeft()
-					loc_x = int(value["x"]) - window.GetWidth()
+					loc_x = int(value["x"]) - mirrorWidth
 					## loc_x = parentWindow.GetWidth() - int(value["x"]) + window.GetWidth()
 			else:
 				window.SetWindowHorizontalAlignRight()

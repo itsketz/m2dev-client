@@ -509,16 +509,22 @@ class TargetBoard(ui.ThinBoard):
 	def __ArrangeButtonPosition(self):
 		showingButtonCount = len(self.showingButtonList)
 
-		pos = -(showingButtonCount // 2) * 68
+		# [C-DESIGN-i] Abstand nach dem breitesten (mit seinem Text gewachsenen) Knopf, vorher fest 68 px
+		step = 68
+		for button in self.showingButtonList:
+			step = max(step, button.GetWidth() + 7)
+		step += step & 1
+
+		pos = -(showingButtonCount // 2) * step
 
 		if 0 == showingButtonCount % 2:
-			pos += 34
+			pos += step // 2
 
 		for button in self.showingButtonList:
 			button.SetPosition(pos, 33)
-			pos += 68
+			pos += step
 
-		self.SetSize(max(150, showingButtonCount * 75), 65)
+		self.SetSize(max(150, showingButtonCount * max(75, step + 7)), 65)
 		self.UpdatePosition()
 
 	def OnUpdate(self):

@@ -975,12 +975,13 @@ class ChatLogWindow(ui.Window):
 		btnAll.SetOverVisual("d:/ymir work/ui/public/xsmall_button_02.sub")
 		btnAll.SetDownVisual("d:/ymir work/ui/public/xsmall_button_03.sub")
 		btnAll.SetText(localeInfo.CHAT_ALL)
+		btnAll.SetGrowRight()	# [C-DESIGN-i] die Filter-Knoepfe liegen nebeneinander, Abstand nach der echten Breite
 		btnAll.SetEvent(ui.__mem_func__(self.ToggleAllChatMode))
 		btnAll.Down()
 		btnAll.Show()
 		self.btnAll = btnAll
 
-		x = bx + 48
+		x = bx + max(48, btnAll.GetWidth() + 10)
 		i = 0
 		self.modeButtonList = []
 		for name in self.CHAT_MODE_NAME:
@@ -991,6 +992,7 @@ class ChatLogWindow(ui.Window):
 			btn.SetOverVisual("d:/ymir work/ui/public/xsmall_button_02.sub")
 			btn.SetDownVisual("d:/ymir work/ui/public/xsmall_button_03.sub")
 			btn.SetText(name)
+			btn.SetGrowRight()	# [C-DESIGN-i]
 			btn.Show()
 
 			mode = self.CHAT_MODE_INDEX[i]
@@ -998,7 +1000,7 @@ class ChatLogWindow(ui.Window):
 			btn.SetToggleDownEvent(lambda arg=mode: self.ToggleChatMode(arg))
 			self.modeButtonList.append(btn)
 
-			x += 48
+			x += max(48, btn.GetWidth() + 10)	# [C-DESIGN-i] vorher fest 48
 			i += 1
 
 	def __CreateScrollBar(self):

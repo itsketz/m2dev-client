@@ -90,6 +90,18 @@ class OptionDialog(ui.ScriptWindow):
 
 		self.__Load_BindObject()
 
+		# [C-DESIGN-i] reicht der Platz fuer die (mit ihrem Text gewachsenen) Knoepfe nicht (z. B. ru, gr), wird der
+		# Dialog nach rechts breiter statt Texte zu kuerzen
+		need = ui.GetButtonShortfall(self.GetChild("board"))
+		if need > 0:
+			width = self.GetWidth() + need + (need & 1)
+			board = self.GetChild("board")
+			self.SetSize(width, self.GetHeight())
+			board.SetSize(width, board.GetHeight())
+			self.titleBar.SetWidth(width - 16)
+			self.UpdateRect()
+			ui.FitButtonRows(board)
+
 		self.SetCenterPosition()
 
 		self.titleBar.SetCloseEvent(ui.__mem_func__(self.Close))

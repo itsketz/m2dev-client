@@ -664,6 +664,7 @@ class LoginWindow(ui.ScriptWindow):
 	def __SetServerInfo(self, name):
 		net.SetServerInfo(name.strip())
 		self.serverInfo.SetText(name)
+		ui.FitButtonRows(self.connectBoard)	# [C-DESIGN-i] "Waehlen" neben dem (jetzt anderen) Servernamen neu verteilen
 
 	def __LoadLoginInfo(self, loginInfoFileName):
 		# This should not work in production
@@ -704,6 +705,7 @@ class LoginWindow(ui.ScriptWindow):
 
 				net.SetServerInfo(addr+":"+str(port))
 				self.serverInfo.SetText("K:"+addr+":"+str(port))
+				ui.FitButtonRows(self.connectBoard)	# [C-DESIGN-i]
 
 			slot=loginInfo.get("slot", 0)
 			isAutoLogin=loginInfo.get("auto", 0)

@@ -65,7 +65,7 @@ window = {
 					"x" : 144,
 					"y" : 33,
 
-					"width" : 130,
+					"width" : 138,	## [C-DESIGN-i] 130 -> 138 (bis 8 px vor den Tafelrand): Platz fuer einen gewachsenen Annehmen-Knopf
 					"height" : 151,
 
 					"children" :
@@ -168,8 +168,10 @@ window = {
 							"name" : "Owner_Accept_Button",
 							"type" : "toggle_button",
 
-							"x" : 85,
-							"y" : 101,
+							## [C-DESIGN-i] vorher x 85, y 101 (rechts neben dem Licht, nur 1 px Luft): jetzt in der Won-Zeile rechts neben
+							## dem Won-Feld, mittig im freien Bereich x 62..138 - dort kann der Knopf mit langem Text wachsen
+							"x" : 79,
+							"y" : 122,
 
 							"text" : uiScriptLocale.EXCHANGE_ACCEPT,
 
