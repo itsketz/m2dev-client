@@ -1293,3 +1293,28 @@ Metrik wie `[C-DESIGN-i]`: Wine-Tahoma 12/14 px (Griechisch DejaVu × 0,912), Ci
 
 ### Offene Punkte
 - ⚑ **Projektinhaber – Windows:** nur Pack `root` neu bauen (kein Layout und kein C++ geändert, keine neue `Metin2.exe` nötig; mit der `[C-DESIGN-i]`-exe wachsen die Knöpfe zusätzlich); Sichtprüfung nach `client_design.md` Kap. 3.2 (`[C-DESIGN-j]`).
+
+---
+
+## `cl:[F-18]` — Größeres Handelsfenster (Client)
+
+- **Zeit / Modell:** 28.12.2026 · Claude (Unteragent). Auftrag Projektinhaber 28.12.2026 14:42 (wörtlich): „Ebenfalls die Handelsfenstergröße anpassne, dass mehr Slots zur Verfügung stehen“. Keine Zahl vorgegeben → gewählt **24 Felder je Seite (4 Spalten × 6 Reihen, vorher 4 × 3 = 12)**. Server-Teil, Begründung und Tests: `src:Documents/DONE.md` „`[F-18]` — Größeres Handelsfenster“ (m2dev-server-src).
+- **Branch:** nur `ki`, `main` unberührt (cl-src `1fa22c8`, cl `565a4a0`, srv-src `ff37302`, srv `baece27`). Nur die Handels-Dateien angefasst (`[C-DESIGN-j]` lief parallel, `root/ui.py` nicht berührt).
+- **Commits:** `src@695c6ea` (C++), `src@643baf8` (Werkzeuge), `cl@908db2c2` (Layout), Doku.
+
+### Änderungen
+- `src:src/UserInterface/PythonExchange.h` Z. 11–19: `EXCHANGE_GRID_WIDTH` 4, `EXCHANGE_GRID_HEIGHT` 6, `EXCHANGE_ITEM_MAX_NUM` = Breite × Höhe = **24** (vorher fest 12). Die Felder liegen nach der Rasternummer, die der Server im `ITEM_ADD` schickt (`arg2.cell`); die Bereichsprüfungen in `PythonExchange.cpp` (`pos >= EXCHANGE_ITEM_MAX_NUM`) und `exchange.EXCHANGE_ITEM_MAX_NUM` (Python) folgen automatisch. **Paketformate unverändert** (Paket-Prüfgerüst `/tmp/cl2b10`: 321 bestanden, 0 Fehler, gcc und clang).
+- `cl:assets/uiscript/uiscript/exchangedialog.py` Z. 5–12: `GRID_X_COUNT` 4 / `GRID_Y_COUNT` 6, daraus `GRID_EXTRA` (96 px). Beide Raster `grid_table` 4 × 6 (Z. 95/220); Yang-Zeile, Won-Zeile, Annahme-Licht und „Annehmen“ (`[C-DESIGN-i]`: in der Won-Zeile, Owner-Fenster 138 px) rücken um `GRID_EXTRA` nach unten (Abstände untereinander unverändert); Fenster/Board 282 × 188 → **282 × 284**, Seitenfenster 151 → 247 px hoch. Trennbalken: `windows/middlebar.sub` (4 × 129, über die ganze Höhe gleich) zweimal **ungestreckt** übereinander (Z. 58–71, `Middle_Bar`, `Middle_Bar2`), zusammen 240 px bis unter die Won-Zeile (vorher 129 px, endete über der Won-Zeile). Keine neuen Bilder.
+- `cl:assets/root/uiexchange.py`: **unverändert** – Schleifen laufen schon über `exchange.EXCHANGE_ITEM_MAX_NUM`, Tooltips über die Feldnummer.
+- Kein `ae`-Sonderlayout für den Handel vorhanden (gespiegelt wird wie bisher von `ui.py`).
+
+### Größe ändern (für später)
+Server `src/game/exchange.h` `EXCHANGE_GRID_WIDTH/HEIGHT`, Client `PythonExchange.h` gleiche Werte, `exchangedialog.py` `GRID_X_COUNT/GRID_Y_COUNT` – alles Weitere rechnet sich. Breite ≠ 4 braucht zusätzlich eine breitere Fensteraufteilung (Owner/Target-Fenster, Trennbalken x).
+
+### Prüfung (Linux, kein echter Client)
+- `py_compile` ok; `pyflakes` `exchangedialog.py`/`uiexchange.py` 0 Meldungen (vorher 0); `keycheck_all.py` gleiche Ausgabe wie vorher (41 Befunde); `check_assets.py … --base 492cedbc`: Formatfehler 0, 0 neu fehlende Pfade, `.sub` 1.572 geprüft; `button_fit.py` (mit `[C-DESIGN-j]`-`ui.py`): 0 Konflikte, „Annehmen“ in allen 17 Sprachen ohne Konflikt; `label_fit.py`: keine Meldung zum Handel.
+- **Simulation** (Pillow-Nachbau, `src:tools/design/preview.py f18`, `SW2_PREVIEW_OUT=/tmp/f18/preview`): `f18_{vorher,neu}_{1024x768,1280x720,1920x1080}.png`, `f18_{vorher,neu}_zoom.png` – beide Seiten voll belegt (zwei 3-hohe Speere, 2-hohe Rüstungen/Schwerter, Einzelfelder). Handel mittig (`SetCenterPosition`): 1024×768 bei (371, 242), 1280×720 bei (499, 218), 1920×1080 bei (819, 398) – passt überall und überdeckt das Inventar (rechts, x 848 / 1104 / 1744) nicht.
+- **CI** `ki` (Lauf `52379769222`, `src@643baf8`): grün; Warnungsliste gleich wie vor `[F-18]` (Lauf `52300106961`).
+
+### Offene Punkte
+- ⚑ **Projektinhaber – Windows:** neue `Metin2.exe` (CI-Artefakt) und Pack `uiscript` **nur zusammen mit dem neuen Server** (`[F-18]`): eine alte exe kennt nur 12 Felder und zeigt Gegenstände an Feld 12–23 nicht an (der Handel ginge trotzdem durch!) – deshalb nie neuen Server mit alter exe. Neue exe + altes `uiscript` zeigt nur 4 × 3 Felder. Sichtprüfung `client_design.md` Kap. 3.2 (`[F-18]`).
