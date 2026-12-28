@@ -1222,7 +1222,7 @@ Gekürzt (Platz reicht trotz Wachsen nicht, voller Text im Tooltip): Gilden-Fert
 
 Metrik: **Wine-Tahoma** (`fonts-wine`, metrisch kompatibel zu MS Tahoma) 12 px über FreeType (Pillow, gehintete Vorschübe wie `GrpFontTexture` mit `FT_Set_Pixel_Sizes(…, 12)`); Griechisch fehlt in Wine-Tahoma → DejaVu Sans × 0,912 (Breitenverhältnis lateinisches Alphabet). Erwartete Abweichung zum Client ±1 px – der Rand von 3 px je Seite fängt das ab. Texte, die der Code ersetzt (Registrieren, Fertigkeitsgruppen je Klasse als Szenarien, Gruppenanfrage „Annehmen/Ablehnen“, Popup, Servername), sind in `button_fit.py` (`DYN`, `SCENARIOS`, `DYN_TEXT`) mit Quelle vermerkt.
 
-Nebenbefund (nicht geändert, keine Knöpfe): zu lange **Beschriftungen** links neben Knopfzeilen (z. B. Spieloptionen ru „Цвет имен…“, „блокирова…“; gr „Εφαρμογή PvP“) und lange Fenstertitel (Gildenzeichen-Liste „Gildenzeichen registrieren“ in Cinzel) ragen schon vorher über – eigener Schritt, falls gewünscht.
+Nebenbefund (nicht geändert, keine Knöpfe): zu lange **Beschriftungen** links neben Knopfzeilen (z. B. Spieloptionen ru „Цвет имен…“, „блокирова…“; gr „Εφαρμογή PvP“) und lange Fenstertitel (Gildenzeichen-Liste „Gildenzeichen registrieren“ in Cinzel) ragen schon vorher über – eigener Schritt, falls gewünscht. → umgesetzt in `[C-DESIGN-j]`.
 
 ### Prüfung (Linux, kein echter Client)
 - `button_fit.py` (oben); Rauchtest `root/ui.py` mit nachgebautem `wndMgr` (Geometrie wie `CWindow::UpdateRect`, `/tmp/cdesign4/smoke_ui.py`): Laden von Handel, Listen, Spieloptionen, Frage-Dialog, Shop in de/ru/nl – Breiten/Verschiebungen gleich der statischen Rechnung; spätes `SetAcceptText` wächst und schrumpft wieder; Kürzen + Tooltip und Zurücksetzen.
@@ -1232,3 +1232,64 @@ Nebenbefund (nicht geändert, keine Knöpfe): zu lange **Beschriftungen** links 
 
 ### Offene Punkte
 - ⚑ **Projektinhaber – Windows:** neue `Metin2.exe` (CI-Artefakt, Pflicht – ohne sie wächst nichts) und Packs `root`, `uiscript` neu bauen; Sichtprüfung nach `client_design.md` Kap. 3.2 (`[C-DESIGN-i]`).
+
+## `cl:[C-DESIGN-j]` — Beschriftungen und Fenstertitel passen
+
+- **Zeit / Modell:** 28.12.2026 · Claude (Unteragent). Auftrag Projektinhaber 28.12.2026 14:42 auf den Nebenbefund aus `[C-DESIGN-i]` („Ein paar Beschriftungen neben Knopfreihen und manche Fenstertitel stehen schon länger über, zum Beispiel die Spieloptionen in Russisch. Das sind keine Knöpfe. …“): „setzte um und korrigiere.“
+- **Branch:** nur `ki`, `main` unberührt (cl-src `1fa22c8`, cl `565a4a0`, srv-src `ff37302`, srv `baece27`). `[F-18]` (`root/uiexchange.py`, `exchangedialog*.py`, `tools/design/preview.py`) nicht angefasst; kein C++ geändert (keine neue `Metin2.exe` nötig für diesen Schritt).
+- **Commits:** `cl@8c81f6e8` (Python), `src@7f7ebd3` (Werkzeuge), Doku.
+
+### Mechanismus (`cl:assets/root/ui.py`, reine Rechnung auch von `src:tools/design/label_fit.py` genutzt)
+- **1. Einfache Dialoge werden breiter** (bevorzugt): `PythonScriptLoader.LoadScriptFile` ruft für die Layouts in `LABEL_WIDEN_LAYOUTS` vor dem Erzeugen der Fenster `WidenScriptForLabels(Body)` → `WidenLayoutForLabels`: misst jede Beschriftung (unsichtbare `TextLine`, Schrift wie im Layout) gegen ihren Nachbarn in Leserichtung (Knopf, Feld, Schieber …, mit Bildgrößen aus einer unsichtbaren `ImageBox`), gegen ihr Feld (Beschriftung vor dem Passwortfeld) und gegen den Board-Rand (4 px); Titel (`board_with_titlebar`, Text in `titlebar`) gegen Titelleiste − 38 px in der **Titelschrift** (Cinzel bleibt). Fehlen Pixel, rückt alles rechts der Trennlinie (linke Kante des ersten Nachbarn) um sie nach rechts; Behälter, die die Linie kreuzen (Fenster, Board, Titelleiste, Halter-Fenster), werden breiter; mittige Elemente bleiben mittig; bei Titeln/mittigen Zeilen liegt die Linie in der Fenstermitte. In LTR gerechnet – `LoadDefaultData` spiegelt das Ergebnis für `ae`.
+- **Danach** verteilen die Knöpfe ihre Zeilen wie in `[C-DESIGN-i]` (Beschriftung = linke Grenze); die Spieloptionen verbreitern sich weiter, wenn den Knöpfen noch Platz fehlt.
+- **2. Notfall „...“ + Tooltip:** `FitLabels(parent)` nach jedem Layout (nach `FitButtonRows`): ragt eine Beschriftung in einen sichtbaren Nachbarn (auch Inhalt unsichtbarer Halter-Fenster) oder über ihr sichtbares Elternfenster (Board/ThinBoard −4 px, Bild/Feld/Knopf/Leiste ≥ 24 px, nur wenn der Text darin steht), kürzt `TextLine.SetMaxWidth` mit „...“ (Binärsuche, Luft 3 px) und legt eine unsichtbare Fläche `_TextHover` (Flag `attach`: Ziehen bewegt das Fenster wie vorher) mit dem vollen Text als Tooltip darüber. Späteres `SetText` hebt die Kürzung auf (Platzhalter wie „999“ werden ohnehin vom Code ersetzt und nicht gemessen). RTL: Wachsrichtung gespiegelt wie `GrpTextInstance` (links ausgerichtet → nach links).
+- **Hilfe-Overlay:** `FitLabelsInTree(root)` – gleiche Regel gegen alle sichtbaren Fenster des Overlays (die Beschriftungen hängen an eigenen Hilfslinien und kreuzten fremde); `root/uihelp.py` ruft es nach dem Laden (mehrseitig: je Seite).
+- **Titel:** `FitTitleFont` (seit `[C-DESIGN-f]`): Titelschrift → zu breit → Tahoma → immer noch zu breit → „...“ + Tooltip. Neu: wird die Titelleiste breiter (`TitleBar.SetWidth`, z. B. Veredeln/Metin einsetzen nach dem Tooltip, `BoardWithTitleBar.SetSize`), wird neu geprüft und – wenn wieder Platz ist – die Titelschrift zurückgesetzt (vorher blieb ein beim Laden mit Breite 0 auf Tahoma gefallener Titel immer Tahoma). `BoardWithTitleBar.GetTitleShortfall()` meldet fehlende Pixel.
+- **Titel aus dem Code:** `root/uicommon.py` `InputDialog.SetTitle` (auch `InputDialogWithDescription`): Dialog breiter (`SetBoardWidth`, Inhalt mittig, `SetMaxLength` macht ihn nicht wieder schmaler); `root/uipickmoney.py` `__ApplyLayout`: breiter, Eingabefeld um die halbe Zusatzbreite nach rechts (Knöpfe sind schon mittig), `ae`: Board neu rechts angelegt.
+
+### Fenster und Vorgehen
+| Fenster | Datei(en) | Vorgehen |
+|---|---|---|
+| Spieloptionen | `uiscript/gameoptiondialog.py` | breiter, Knopfspalte rückt (ru +48 px, gr +66, it bis „Trefferanzeige“) – alle 55 Fälle |
+| Systemoptionen | `systemoptiondialog.py` | breiter (dk/ro „Grafik…“, ru „Звуковые эффекты“ vor dem Schieber) |
+| Passwort ändern / Lager-Passwort | `changepassworddialog.py`, `passworddialog.py` | breiter (Felder rücken; Beschreibungszeilen mittig) |
+| Gildenkrieg erklären/annehmen, Rangname | `declareguildwardialog.py`, `acceptguildwardialog.py`, `changegradenamedialog.py` | breiter (Kampfart-Zeile, Titel) |
+| Gildenzeichen-Liste, Privatladen, Steinauswahl, Item-Shop-Lager | `marklistwindow.py`, `privateshopbuilder.py`, `selectitemwindow.py`, `mallwindow.py` | breiter für den Titel (Cinzel bleibt) |
+| Eingabe-/Namensdialoge, Yang-/Mengen-Dialog | `root/uicommon.py`, `root/uipickmoney.py` | breiter für Titel aus dem Code („Name des privaten Ladens“, „Charakternamen ändern“, „Drachengeist aufladen“ …) |
+| Drachenstein-Fenster (Reiter), -Verfeinerung, Gildenfenster Ränge/Mitglieder/Fertigkeit, Gildenbau, Fertigkeitsseite (pl) | `dragonsoulwindow.py`, `dragonsoulrefinewindow.py`, `guildwindow_gradepage.py`, `guildwindow_memberpage.py`, `guildwindow_guildskillpage.py`, `buildguildbuildingwindow.py`, `characterwindow.py` | feste Fenster/Spalten → „...“ + Tooltip |
+| Hilfe-Overlay | `helpwindow.py`, `helpwindow2.py` | „...“ + Tooltip (HP/MP-Beschriftung zwischen zwei Hilfslinien) |
+| Gildenfenster „Basis“ | `guildwindow_baseinfopage.py` | nicht geändert: Reiter ist im Code gesperrt (`uiguild.py` `tabButtonDict["BASE_INFO"].Disable()`), 118 Funde getrennt gezählt |
+
+### Überläufe (statisch, `src:tools/design/label_fit.py`, alle Layouts + `ae`-Layouts + 26 Titel aus dem Code, 17 Sprachen, Knöpfe schon mit `[C-DESIGN-i]`-Breite)
+| Sprache | Beschriftungen vorher | Titel vorher | verbreitert | passt (Nachbar gekürzt) | gekürzt + Tooltip | bleibt |
+|---|---|---|---|---|---|---|
+| ae | 21 | 5 | 14 | 0 | 12 | 0 |
+| br | 10 | 2 | 8 | 0 | 4 | 0 |
+| cz | 12 | 4 | 9 | 0 | 7 | 0 |
+| de | 9 | 4 | 8 | 0 | 5 | 0 |
+| dk | 7 | 0 | 3 | 0 | 4 | 0 |
+| en | 9 | 3 | 7 | 0 | 5 | 0 |
+| es | 18 | 7 | 14 | 2 | 9 | 0 |
+| fr | 19 | 9 | 18 | 1 | 9 | 0 |
+| gr | 18 | 10 | 17 | 0 | 11 | 0 |
+| hu | 5 | 3 | 4 | 0 | 4 | 0 |
+| it | 17 | 8 | 16 | 1 | 8 | 0 |
+| nl | 14 | 3 | 9 | 0 | 8 | 0 |
+| pl | 14 | 3 | 7 | 0 | 10 | 0 |
+| pt | 14 | 6 | 15 | 0 | 5 | 0 |
+| ro | 16 | 7 | 16 | 0 | 7 | 0 |
+| ru | 19 | 6 | 12 | 1 | 12 | 0 |
+| tr | 11 | 2 | 6 | 0 | 7 | 0 |
+| **Summe** | **233** | **82** | **183** | **5** | **127** | **0** |
+
+„Vorher“ = Stand nach `[C-DESIGN-i]` (Titel mit dem Tahoma-Rückfall aus `[C-DESIGN-f]` gerechnet). Gekürzte Titel: nur 1 (gr „Καταχώρηση σημαίας Συντεχνίας“ der Gildenzeichen-Liste, vom Code gesetzt). Nachprüfung mit den gekürzten Nachbarn, auch über Halter-Fenster hinweg: **0 Überdeckungen, 0 überstehende Texte**; an keiner vorher passenden Stelle wird zusätzlich gekürzt (0). Gemessen werden nur Texte aus den Sprachdateien; Platzhalter („999“, Hangul-Mustertexte) und Namen, die der Code anspricht (Werte wie Spieler-/Gildennamen), nicht.
+
+Metrik wie `[C-DESIGN-i]`: Wine-Tahoma 12/14 px (Griechisch DejaVu × 0,912), Cinzel 13 aus `fonts/cinzel.ttf`; Erwartete Abweichung ±1 px, Luft 3 px.
+
+### Prüfung (Linux, kein echter Client)
+- `label_fit.py` (oben); Rauchtest `root/ui.py` mit nachgebautem `wndMgr` (`/tmp/cdesign5/smoke_j.py`, Grundlage `/tmp/cdesign4/smoke_ui.py`): 16 Layouts × 17 Sprachen – Fensterbreite und gekürzte Beschriftungen gleich der statischen Rechnung (0 Abweichungen); `InputDialog.SetTitle` (de „Name des privaten Ladens“ 170 → 236 px, Cinzel) und `PickMoneyDialog` („Drachengeist aufladen“ 170 → 224 px, Feld 20 → 47); Titel 170 px → „...“ + Tooltip, 400 px → wieder Cinzel, Tooltip aus; `SetText` hebt Kürzung auf. RTL nur rechnerisch (Spiegelung), der Rauchtest läuft LTR.
+- `py_compile` ok; `pyflakes` je geänderter Datei keine neue Meldung; `keycheck_all.py` gleiche Ausgabe wie `HEAD` (41 Befunde); `check_assets.py … --base HEAD`: Formatfehler 0, 0 neu fehlende Pfade, keine geänderten Bilder; `button_fit.py` unverändert 0 Konflikte.
+- **Simulation** (Pillow-Nachbau, `src:tools/design/preview_labels.py`, `SW2_PREVIEW_OUT=/tmp/cdesign5/preview`) → `/tmp/cdesign5/preview/j_<szene>_<sprache>_{vorher,neu}.png`: `optionen` (ru, gr, de, it), `gilde` (ru, gr, fr, de), `gilde_mitglieder` (ru, gr, es), `charakter` (ru, gr, pl, de), `dialoge` (fr, ru, gr, de, es), `titel_code` (de, ru, fr), `hilfe` (ru, de, fr); gelb gepunktet = gekürzt, ein Tooltip je Bild beispielhaft.
+
+### Offene Punkte
+- ⚑ **Projektinhaber – Windows:** nur Pack `root` neu bauen (kein Layout und kein C++ geändert, keine neue `Metin2.exe` nötig; mit der `[C-DESIGN-i]`-exe wachsen die Knöpfe zusätzlich); Sichtprüfung nach `client_design.md` Kap. 3.2 (`[C-DESIGN-j]`).
