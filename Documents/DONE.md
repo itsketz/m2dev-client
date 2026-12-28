@@ -1169,3 +1169,66 @@ Nicht geändert (kein Yang-Betrag oder nicht vom Client auszuwerten): Won-Felder
 
 ### Offene Punkte
 - ⚑ **Projektinhaber – Windows:** neue `Metin2.exe` (CI-Artefakt) und Packs `root`, `uiscript`, `locale` **nur zusammen mit dem neuen Server** (`[F-16]`, Migration vorher); Sichtprüfung `client_design.md` Kap. 3.2 (`[F-16]`).
+
+---
+
+## `cl:[C-DESIGN-i]` — Knöpfe wachsen mit ihrem Text
+
+- **Zeit / Modell:** 28.12.2026 · Claude (Unteragent). Auftrag Projektinhaber 28.12.2026 13:31: „füge zur arbeit hinzu: in Feldern die geklickt werden können, bspw. bestätigen, etc. das Feld soweit dynamisch erweitern, dass der Text da drinne nicht übersteht, um ein sauberes Design beizubehalten“. Bekanntes Beispiel: „Annehmen“ im Handelsfenster (`[F-15]`-Vorschau).
+- **Branch:** nur `ki`, `main` unberührt (cl-src `1fa22c8`, cl `565a4a0`, srv-src `ff37302`, srv `baece27`). `[F-15]`, `[F-16]` (`uiinventory.py`/Inventar-Layouts nicht angefasst), `[F-17]` und `[C-DESIGN-a…h]` bleiben unverändert.
+- **Commits:** `src@79373b9` (C++, Werkzeuge), `cl@492cedbc` (Python, Layouts), Doku.
+
+### Mechanismus
+- **C++** (`src:src/EterPythonLib/PythonWindow.cpp`, `.h`, `PythonWindowManagerModule.cpp`, `src:src/EterLib/GrpImageInstance.cpp`, `.h`): `CButton::SetStretchWidth(width)` – der Knopf ist mindestens so breit (auch nach `SetUp/Over/Down/DisableVisual`, `ApplyVisualSize`); `CButton::OnRender` zeichnet dann `RenderStretched`: **linke und rechte Bildhälfte unverändert** (Ecken, Rand, Glanzstern des roten Login-Knopfs), dazwischen wird ein Streifen aus der Bildmitte (höchstens 8 px, ¼ der Bildbreite) wiederholt – für **alle Zustände** (normal/über/gedrückt/gesperrt, Radio-/Umschaltknöpfe), ohne neue Bilder. Die Phase-2-Knöpfe (`[C-DESIGN-c]`, `gen_assets.button`) sind waagerecht gleichförmig (senkrechter Verlauf, Rand, Haarlinie, roter Strich), daher keine sichtbare Naht. Neu `CGraphicImageInstance::RenderHorizontalPart` (Teilstreifen, gleiche Vertex-Art wie `OnRender`). Python: `wndMgr.SetButtonStretchWidth(hWnd, width)` (0 = aus), `wndMgr.GetButtonVisualWidth(hWnd)`. Passt der Text, wird nichts gestreckt (Zeichnen wie vorher).
+- **Python** (`cl:assets/root/ui.py`): `Button.SetText` → `FitToText`: misst die Beschriftung (`TextLine.GetTextSize`, also die echte Schrift des Knopftextes – Tahoma 12 aus `UI_DEF_FONT`), braucht der Text + je Seite `BUTTON_TEXT_PAD` (3 px) mehr als das Bild, wächst der Knopf um die fehlenden Pixel (gerade Zahl, Text bleibt mittig). **Wachstumsrichtung:** mittig um die alte Mitte (`SetPosition` merkt die Lage, `GetLocalPosition` liefert sie unverändert zurück; links-, rechts- und mittig ausgerichtete Knöpfe), innerhalb des Elternfensters (Randabstand höchstens `BUTTON_EDGE_MARGIN` 6 px = Board-Rahmen 4 px + Luft). **Zeilen:** nach jedem geladenen Layout `FitButtonRows(parent)` – Knöpfe einer Zeile werden gegen Nachbarn (andere Knöpfe, Bilder, Felder, Beschriftungen) verteilt: erst jeder mittig, sonst die Gruppe zwischen zwei Hindernissen um ihre gemeinsame Mitte (Abstände wie vorher, notfalls 2 px). Sich vorher schon überdeckende Knöpfe gelten als Alternativen (z. B. Shop Kaufen/Verkaufen ↔ Laden schließen) und werden getrennt verteilt; eine Beschriftung, die schon vorher in den ersten Knopf ragt, ist die linke Grenze. **Notfall** (Platz reicht auch so nicht): `SetMaxWidth` – die gewachsenen Knöpfe teilen sich den Rest, Text mit „...“ gekürzt, voller Text im Tooltip (nur wenn der Knopf keinen eigenen Tooltip hat). `GetButtonShortfall(parent)` meldet fehlende Pixel für Dialoge, die sich verbreitern. **Spätere Texte:** jedes `SetText` (Sprachwechsel, `QuestionDialog.SetAcceptText`, Fertigkeitsgruppen) misst neu und verteilt die Zeile neu; kürzerer Text → Knopf wieder in Bildgröße. **RTL (`ae`):** `LoadDefaultData` spiegelt gewachsene Knöpfe mit der Bildbreite, das Wachsen ist symmetrisch. **Ohne neue `Metin2.exe`** (`wndMgr` ohne `SetButtonStretchWidth`) bleibt alles wie vorher.
+- Code-Knöpfe, die selbst nebeneinander gelegt werden: `Button.SetGrowRight()` (wächst nur nach rechts).
+
+### Sonderfälle
+| Stelle | Datei(en) | Änderung |
+|---|---|---|
+| Handel „Annehmen“ | `uiscript/exchangedialog.py` | Knopf von x 85/y 101 (1 px neben dem Annahme-Licht, Rand 2 px) in die Won-Zeile: x 79, y 122 (mittig im freien Bereich rechts vom Won-Feld); unsichtbarer Container `Owner` 130 → 138 px (bis 8 px vor den Tafelrand). Licht bleibt in der Yang-Zeile |
+| Gildenzeichen-/Musikliste | `uiscript/marklistwindow.py`, `musiclistwindow.py` | 170 → 200 px wie schon `locale/ae/ui/musiclistwindow.py` (3 Knöpfe „OK/Abbruch/Aktualisieren“) |
+| Spieloptionen | `root/uigameoption.py` | reicht der Platz nicht (ru, gr: PvP-Modus-Zeile), wird der Dialog um die fehlenden Pixel breiter (Fenster, Board, Titelleiste) |
+| Zielfenster | `root/uitarget.py` `__ArrangeButtonPosition` | Abstand nach dem breitesten Knopf (vorher fest 68 px), Fensterbreite entsprechend |
+| Chatprotokoll-Filter | `root/uichat.py` | Knöpfe wachsen nach rechts, Abstand nach echter Breite (vorher fest 48 px) |
+| Gruppe Erfahrungsverteilung | `root/uiparty.py` | Menü mindestens breitester Knopf + 18 px (vorher fest 106) |
+| Verbindungstafel (Login) | `root/intrologin.py` | nach dem Setzen des Servernamens „Wählen“ neu verteilen |
+
+### Überläufe (statisch, `src:tools/design/button_fit.py`, alle 99 Layouts + `ae`-Layouts + Code-Knöpfe, 17 Sprachen)
+| Sprache | Knöpfe mit Überlauf vorher | nachher: wächst, Text ganz | nachher: gekürzt + Tooltip | nur im seltenen Fall* |
+|---|---|---|---|---|
+| ae | 45 | 39 | 4 | 2 |
+| br | 40 | 37 | 0 | 3 |
+| cz | 38 | 36 | 0 | 2 |
+| de | 72 | 69 | 0 | 3 |
+| dk | 38 | 36 | 0 | 2 |
+| en | 25 | 24 | 0 | 1 |
+| es | 60 | 57 | 0 | 3 |
+| fr | 69 | 66 | 1 | 2 |
+| gr | 80 | 75 | 2 | 3 |
+| hu | 58 | 55 | 0 | 3 |
+| it | 69 | 67 | 0 | 2 |
+| nl | 67 | 62 | 2 | 3 |
+| pl | 30 | 29 | 0 | 1 |
+| pt | 58 | 56 | 1 | 1 |
+| ro | 50 | 49 | 0 | 1 |
+| ru | 89 | 84 | 2 | 3 |
+| tr | 31 | 29 | 0 | 2 |
+| **Summe** | **919** | **870** | **12** | **37** |
+
+Nachher steht **kein Text mehr über**; Konflikte (Überdeckung von Nachbarn, aus dem Fenster ragend) nach dem Wachsen: **0**. \* Fertigkeitsseite mit drei Gruppen-Reitern (noch keine Gruppe gewählt **und** Reiten verfügbar): 3 × 43 px vor der Punkteanzeige, die Reiter teilen sich 138 px.
+
+Gekürzt (Platz reicht trotz Wachsen nicht, voller Text im Tooltip): Gilden-Fertigkeiten Knopf `Heal_GSP_Button` (`GUILD_SKIlL_HEAL_GSP`, de „Aufladen“ passt; `guildwindow_guildskillpage.py`, zwischen Kraftanzeige und Seitenrand höchstens 107 px: ae, fr „Récupérer un Esprit de Dragon“ 174 px, gr, nl, pt); Fertigkeitsseite Reiten-Reiter (ae, gr, nl, ru) bzw. ru „Умственный“ neben „Исскуство наездника“; Gildenkrieg-Typ `NormalButton` (`GUILD_WAR_NORMAL`) nur `ae` (84 statt 95 px, `declareguildwardialog.py`/`acceptguildwardialog.py`).
+
+Metrik: **Wine-Tahoma** (`fonts-wine`, metrisch kompatibel zu MS Tahoma) 12 px über FreeType (Pillow, gehintete Vorschübe wie `GrpFontTexture` mit `FT_Set_Pixel_Sizes(…, 12)`); Griechisch fehlt in Wine-Tahoma → DejaVu Sans × 0,912 (Breitenverhältnis lateinisches Alphabet). Erwartete Abweichung zum Client ±1 px – der Rand von 3 px je Seite fängt das ab. Texte, die der Code ersetzt (Registrieren, Fertigkeitsgruppen je Klasse als Szenarien, Gruppenanfrage „Annehmen/Ablehnen“, Popup, Servername), sind in `button_fit.py` (`DYN`, `SCENARIOS`, `DYN_TEXT`) mit Quelle vermerkt.
+
+Nebenbefund (nicht geändert, keine Knöpfe): zu lange **Beschriftungen** links neben Knopfzeilen (z. B. Spieloptionen ru „Цвет имен…“, „блокирова…“; gr „Εφαρμογή PvP“) und lange Fenstertitel (Gildenzeichen-Liste „Gildenzeichen registrieren“ in Cinzel) ragen schon vorher über – eigener Schritt, falls gewünscht.
+
+### Prüfung (Linux, kein echter Client)
+- `button_fit.py` (oben); Rauchtest `root/ui.py` mit nachgebautem `wndMgr` (Geometrie wie `CWindow::UpdateRect`, `/tmp/cdesign4/smoke_ui.py`): Laden von Handel, Listen, Spieloptionen, Frage-Dialog, Shop in de/ru/nl – Breiten/Verschiebungen gleich der statischen Rechnung; spätes `SetAcceptText` wächst und schrumpft wieder; Kürzen + Tooltip und Zurücksetzen.
+- `py_compile` ok; `pyflakes` je geänderter Datei gleiche Meldungen wie vorher (keine neue); `keycheck_all.py` unverändert 41 Befunde (gleiche Ausgabe wie `HEAD`); `check_assets.py … --base HEAD`: Formatfehler 0, 0 neu fehlende Bildpfade, keine neuen/geänderten Bilder.
+- **Simulation** (Pillow-Nachbau, `src:tools/design/preview.py i`, `SW2_PREVIEW_OUT=/tmp/cdesign4/preview`, Knopftext Wine-Tahoma, Streckung wie `RenderStretched`) → `/tmp/cdesign4/preview/`: `i_handel_{de,ru,nl}_{vorher,neu}.png` (Handel, Gruppenanfrage, Eingabe-/Geld-Dialog), `i_login_{de,ru,fr}_*`, `i_shop_lager_{de,ru}_*` (NPC-/Privatladen, Lager, Gildenzeichen-Liste), `i_optionen_{ru,de}_*`, `i_gilde_{ru,de}_*`, `i_auswahl_{ru,de}_*` (Charaktererstellung, Reichswahl), `i_fertigkeiten_{ru,de,nl}_*`, `i_ziel_{de,ru}_*`, `i_zustaende_zoom.png` (normal/über/gedrückt 1:1 und gestreckt).
+- **CI** `ki` (Lauf `52300106961`, `src@79373b9`): grün; nur die bekannten fremden Warnungen (FreeType `C4005 WIN32_LEAN_AND_MEAN`, Node-Hinweise beim Hochladen) – wie Lauf `52131255154`.
+
+### Offene Punkte
+- ⚑ **Projektinhaber – Windows:** neue `Metin2.exe` (CI-Artefakt, Pflicht – ohne sie wächst nichts) und Packs `root`, `uiscript` neu bauen; Sichtprüfung nach `client_design.md` Kap. 3.2 (`[C-DESIGN-i]`).
