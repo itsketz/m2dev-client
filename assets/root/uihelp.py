@@ -33,6 +33,8 @@ class HelpWindow(ui.ScriptWindow):
 			import exception
 			exception.Abort("DialogWindow.LoadDialogSinglePage.BindObject")
 
+		ui.FitLabelsInTree(self) # [C-DESIGN-j] Beschriftungen nicht ueber fremde Hilfslinien
+
 
 	def LoadDialogMultiPage(self):
 		try:
@@ -54,6 +56,11 @@ class HelpWindow(ui.ScriptWindow):
 			self.btnPages[0].SAFE_SetEvent(self.__OnClickPage1)
 			self.btnPages[1].SAFE_SetEvent(self.__OnClickPage2)
 
+			# [C-DESIGN-j] Beschriftungen nicht ueber fremde Hilfslinien - je Seite (die andere ist dabei versteckt)
+			for (shown, hidden) in ((0, 1), (1, 0)):
+				self.pages[hidden].Hide()
+				self.pages[shown].Show()
+				ui.FitLabelsInTree(self)
 			self.__SelectPage(0)
 
 		except:

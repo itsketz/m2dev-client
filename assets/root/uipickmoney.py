@@ -95,6 +95,19 @@ class PickMoneyDialog(ui.ScriptWindow):
 			(width, height, slotWidth, buttonY) = (200, 119, 160, 87)
 			(maxX, maxY) = (3, 21)
 
+		# [C-DESIGN-j] zu langer Titel (z. B. "Drachengeist aufladen"): breiter, Feld und Knoepfe bleiben mittig
+		self.board.SetSize(width, height)
+		extra = self.board.GetTitleShortfall()
+		if extra > 0:
+			width += extra
+			if not app.IsRTL():
+				(sx, sy) = self.moneySlot.GetLocalPosition()
+				self.moneySlot.SetPosition(20 + extra // 2, sy)
+			else:
+				self.board.SetPosition(width, 0)
+		elif not app.IsRTL():
+			(sx, sy) = self.moneySlot.GetLocalPosition()
+			self.moneySlot.SetPosition(20, sy)
 		self.SetSize(width, height)
 		self.board.SetSize(width, height)
 		self.moneySlot.SetSize(slotWidth, 18)

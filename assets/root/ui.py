@@ -54,15 +54,28 @@ def GetTitleFontName():
 		return localeInfo.UI_DEF_FONT
 	return name
 
-def FitTitleFont(textLine, maxWidth):
+def FitTitleFont(textLine, maxWidth, hoverParent = None):
 	# [C-DESIGN-f] Cinzel ist ~10 % breiter als Tahoma: passt ein Titel nicht neben den Schliessen-Knopf,
 	# bekommt nur dieser Titel die normale Schrift (Text danach neu setzen, damit neu gesetzt wird).
+	# [C-DESIGN-j] wieder breiter (TitleBar.SetWidth): zurueck zur Titelschrift; passt er auch in der normalen
+	# Schrift nicht: "..." + voller Titel als Tooltip.
+	text = textLine.GetFullText()
+	textLine.UpdateRect()
+	want = getattr(textLine, "sw2TitleFont", None)
+	if want and getattr(textLine, "fontName", None) != want:
+		textLine.SetFontName(want)
+		textLine.SetText("")
+		textLine.SetText(text)
+	elif textLine.sw2FullText is not None:
+		textLine.SetMaxWidth(None)
 	(width, height) = textLine.GetTextSize()
 	if width > maxWidth and getattr(textLine, "fontName", localeInfo.UI_DEF_FONT) != localeInfo.UI_DEF_FONT:
-		text = textLine.GetText()
 		textLine.SetFontName(localeInfo.UI_DEF_FONT)
 		textLine.SetText("") # gleicher Text wuerde sonst nicht neu gesetzt (CGraphicTextInstance::SetValue)
 		textLine.SetText(text)
+		(width, height) = textLine.GetTextSize()
+	if width > maxWidth and maxWidth > 0:
+		textLine.SetMaxWidth(maxWidth, hoverParent)
 
 ## Window Manager Event List##
 ##############################
@@ -484,6 +497,9 @@ class TextLine(Window):
 		self.textVAlign = None
 		# MR-15: -- END OF -- Multiline dialog messages
 
+		self.sw2FullText = None # [C-DESIGN-j] gekuerzt (SetMaxWidth): voller Text
+		self.sw2Hover = None
+
 		self.SetFontName(localeInfo.UI_DEF_FONT)
 
 	def __del__(self):
@@ -578,6 +594,11 @@ class TextLine(Window):
 		wndMgr.SetFontColor(self.hWnd, color)
 
 	def SetText(self, text):
+		if self.sw2FullText is not None: # [C-DESIGN-j] neuer Text: Kuerzung aufheben
+			self.sw2FullText = None
+			if self.sw2Hover:
+				self.sw2Hover.Hide()
+
 		# MR-15: Multiline dialog messages
 		for line in self.extraLines:
 			line.Hide()
@@ -630,6 +651,64 @@ class TextLine(Window):
 
 	def GetTextSize(self):
 		return wndMgr.GetTextSize(self.hWnd)
+
+	def GetFullText(self):
+		# [C-DESIGN-j] voller Text auch nach SetMaxWidth
+		return self.sw2FullText if self.sw2FullText is not None else self.GetText()
+
+	def SetMaxWidth(self, width, hoverParent = None):
+		"""[C-DESIGN-j] Notfall: hoechstens width Pixel breit, Text mit "..." gekuerzt, voller Text als Tooltip ueber
+		dem sichtbaren Text. None = wieder voller Text. Nur einzeilige Texte (MR-15-Zeilen bleiben unveraendert)."""
+		if self.extraLines:
+			return
+		if self.sw2FullText is not None:
+			full = self.sw2FullText
+			self.sw2FullText = None
+			wndMgr.SetText(self.hWnd, full)
+			if self.sw2Hover:
+				self.sw2Hover.Hide()
+		if width is None:
+			return
+		full = wndMgr.GetText(self.hWnd)
+		width = int(width)
+		if not full or self.GetTextSize()[0] <= width:
+			return
+		lo, hi = 0, len(full)
+		while lo < hi:
+			mid = (lo + hi + 1) // 2
+			wndMgr.SetText(self.hWnd, full[:mid].rstrip() + "...")
+			if self.GetTextSize()[0] <= width:
+				lo = mid
+			else:
+				hi = mid - 1
+		wndMgr.SetText(self.hWnd, full[:lo].rstrip() + "..." if lo > 0 else "...")
+		self.sw2FullText = full
+		self.__ShowHover(hoverParent)
+
+	def __ShowHover(self, hoverParent):
+		parent = hoverParent or self.parentWindow
+		if not parent or not hasattr(parent, "hWnd"):
+			return
+		try:
+			(tw, th) = self.GetTextSize()
+			(gx, gy) = self.GetGlobalPosition()
+			(px, py) = parent.GetGlobalPosition()
+		except (ReferenceError, AttributeError):
+			return
+		al = self.textHAlign or "left"
+		if al == "center":
+			gx -= tw // 2
+		elif (al == "right") != bool(app.IsRTL()):
+			gx -= tw
+		if self.textVAlign == "center":
+			gy -= th // 2
+		if not self.sw2Hover:
+			self.sw2Hover = _TextHover()
+			self.sw2Hover.SetParent(parent)
+		self.sw2Hover.SetSize(max(1, tw), max(th, 12))
+		self.sw2Hover.SetPosition(gx - px, gy - py)
+		self.sw2Hover.SetToolTipText(self.sw2FullText)
+		self.sw2Hover.Show()
 
 class EmptyCandidateWindow(Window):
 	def __init__(self):
@@ -1247,6 +1326,425 @@ def GetButtonShortfall(parent):
 		if isinstance(c, Window):
 			need = max(need, GetButtonShortfall(c))
 	return need
+
+# [C-DESIGN-j] Beschriftungen und Fenstertitel passen: zu lange Beschriftungen neben Knopfzeilen/Feldern und zu lange
+# Titel. Erst bekommen einfache Dialoge (LABEL_WIDEN_LAYOUTS) beim Laden mehr Breite (WidenLayoutForLabels: die Spalte
+# rechts der Beschriftungen ruecken nach rechts, Fenster/Board/Titelleiste wachsen), sonst Notfall "..." + voller
+# Text als Tooltip (FitLabels nach jedem Layout, TextLine.SetMaxWidth). Titel: Titelschrift, zu breit -> Tahoma
+# ([C-DESIGN-f]), dann "..." + Tooltip. Reine Rechnung ohne wndMgr - auch von tools/design/label_fit.py genutzt.
+TITLE_CLOSE_SPACE = 38 # Titelleiste minus Schliessen-Knopf und Luft (wie FitTitleFont seit [C-DESIGN-f])
+LABEL_EDGE_MARGIN = 4 # Board-Rahmen
+LABEL_GAP = 3 # Luft zwischen Beschriftung und Nachbar
+LABEL_MIN_IMAGE = 24 # schmalere Bilder (Linien, Pfeile) begrenzen keine Beschriftung
+LABEL_WIDEN_LAYOUTS = ("gameoptiondialog.py", "systemoptiondialog.py", "changepassworddialog.py", "passworddialog.py",
+	"acceptguildwardialog.py", "declareguildwardialog.py", "changegradenamedialog.py", "marklistwindow.py",
+	"privateshopbuilder.py", "selectitemwindow.py", "mallwindow.py")
+LABEL_CONTAINER_TYPES = ("window", "board", "board_with_titlebar", "thinboard", "titlebar", "horizontalbar", "bar")
+LABEL_VISIBLE_TYPES = ("board", "board_with_titlebar", "thinboard", "image", "expanded_image", "slotbar", "bar", "horizontalbar")
+LABEL_SOLID_TYPES = ("button", "radio_button", "toggle_button", "dragbutton", "editline", "slotbar", "slot", "grid_table",
+	"image", "expanded_image", "ani_image", "listbox", "listbox2", "listboxex", "scrollbar", "thin_scrollbar",
+	"small_thin_scrollbar", "sliderbar", "gauge", "text", "thinboard", "bar", "box", "candidate_list")
+
+def LabelIsPlaceholder(text):
+	# Platzhalter, die der Code ersetzt ("999", "0/0", Hangul-Mustertexte): nicht messen
+	text = str(text)
+	for ch in text:
+		if 0xac00 <= ord(ch) <= 0xd7a3:
+			return True
+	return not [ch for ch in text if not (ch.isdigit() or ch in " -+/%.,:")]
+
+def LabelRoom(anchor, align, textWidth, obstacles, lo, hi):
+	"""[C-DESIGN-j] Platz einer Beschriftung (reine Rechnung). anchor = Ankerpunkt, align = Richtung, in die der Text
+	waechst ("left": nach rechts, "right": nach links, "center": beidseitig), obstacles = [(left, width), ...] in
+	derselben Zeile (ohne Hintergrund), lo/hi = Innenkanten des Elternfensters (None = keine).
+	Rueckgabe None (passt) oder die hoechste Breite (mit LABEL_GAP Luft zum Nachbarn)."""
+	big = 1 << 30
+	right = hi if hi is not None else big
+	left = lo if lo is not None else -big
+	for (ol, ow) in obstacles:
+		if ow <= 0 or ol <= anchor < ol + ow:
+			continue
+		if ol >= anchor:
+			right = min(right, ol)
+		else:
+			left = max(left, ol + ow)
+	if align == "right":
+		if textWidth <= anchor - left:
+			return None
+		return max(0, anchor - left - (LABEL_GAP if left > -big else 0))
+	if align == "center":
+		# wie GrpTextInstance: links textWidth // 2, rechts der Rest
+		if textWidth // 2 <= anchor - left and textWidth - textWidth // 2 <= right - anchor:
+			return None
+		gap = LABEL_GAP if left > -big or right < big else 0
+		return max(0, min(2 * (anchor - left - gap) + 1, 2 * (right - anchor - gap)))
+	if textWidth <= right - anchor:
+		return None
+	return max(0, right - anchor - (LABEL_GAP if right < big else 0))
+
+def WidenLayoutForLabels(body, nodeSize, textWidth, titleWidth):
+	"""[C-DESIGN-j] Layout-Baum (dict aus uiscript) vor dem Erzeugen der Fenster: ragt eine Beschriftung in ihren
+	rechten Nachbarn (oder ueber den Board-Rand) bzw. passt ein Titel nicht neben den Schliessen-Knopf, wird alles
+	rechts der Trennlinie um die fehlenden Pixel verschoben und die Behaelter, die die Linie kreuzen (Fenster, Board,
+	Titelleiste ...), entsprechend breiter. nodeSize(node) -> (w, h), textWidth(node) -> px, titleWidth(text) -> px.
+	Rechnet in LTR - in RTL spiegelt LoadDefaultData das Ergebnis. Rueckgabe: zusaetzliche Breite (0 = nichts)."""
+	recs = []
+	seen = set()
+
+	def walk(node, parent):
+		if not isinstance(node, dict) or id(node) in seen:
+			return
+		seen.add(id(node))
+		try:
+			x, y = int(node.get("x", 0)), int(node.get("y", 0))
+		except (TypeError, ValueError):
+			x, y = 0, 0
+		(w, h) = nodeSize(node)
+		(pl, pt, pw, ph) = parent["rect"] if parent else (0, 0, w, h)
+		hal = "center" if node.get("all_align") else node.get("horizontal_align", "left")
+		val = "center" if node.get("all_align") else node.get("vertical_align", "top")
+		left = pl + (pw - w) // 2 + x if hal == "center" else (pl + pw - x if hal == "right" else pl + x)
+		top = pt + (ph - h) // 2 + y if val == "center" else (pt + ph - y if val == "bottom" else pt + y)
+		rec = {"node" : node, "rect" : (left, top, w, h), "parent" : parent, "children" : [], "align" : hal,
+			"type" : node.get("type", "window")}
+		if parent:
+			parent["children"].append(rec)
+		recs.append(rec)
+		for child in node.get("children", ()) or ():
+			walk(child, rec)
+
+	walk(body, None)
+	if not recs:
+		return 0
+	needs = []
+	for rec in recs:
+		node = rec["node"]
+		parent = rec["parent"]
+		if rec["type"] == "board_with_titlebar" and node.get("title"):
+			(l, t, w, h) = rec["rect"]
+			over = titleWidth(str(node["title"])) - (w - 15 - TITLE_CLOSE_SPACE)
+			if over > 0:
+				needs.append((over, None))
+			continue
+		if rec["type"] != "text" or not parent:
+			continue
+		text = str(node.get("text", ""))
+		if not text.strip() or LabelIsPlaceholder(text):
+			continue
+		if parent["type"] == "titlebar":
+			if not (node.get("fontsize") or node.get("fontname")) and parent["rect"][2] > 0:
+				over = titleWidth(text) - (parent["rect"][2] - TITLE_CLOSE_SPACE)
+				if over > 0:
+					needs.append((over, None))
+			continue
+		tw = textWidth(node)
+		anchor = rec["rect"][0]
+		align = "center" if node.get("all_align") else node.get("text_horizontal_align", "left")
+		(rec["tw"], rec["talign"]) = (tw, align)
+		tt = rec["rect"][1]
+		if node.get("all_align") or node.get("text_vertical_align") == "center":
+			tt -= 7
+		obstacles = []
+		for sib in parent["children"]:
+			if sib is rec or sib["type"] not in LABEL_SOLID_TYPES:
+				continue
+			(ol, ot, ow, oh) = sib["rect"]
+			if sib["type"] == "text":
+				continue
+			if ow <= 0 or oh <= 0 or min(tt + 14, ot + oh) - max(tt, ot) < 4:
+				continue
+			obstacles.append((ol, ow))
+		(pl, pt, pw, ph) = parent["rect"]
+		if parent["type"] in LABEL_VISIBLE_TYPES and not (pl <= anchor <= pl + pw) and pw >= LABEL_MIN_IMAGE:
+			obstacles.append((pl, pw)) # Beschriftung vor ihrem Feld (z. B. Passwort-Felder)
+		lo = hi = None
+		for anc in [parent] + [a for a in [parent["parent"]] if a]:
+			(al, at, aw, ah) = anc["rect"]
+			if anc["type"] in ("board", "board_with_titlebar", "thinboard") and al + LABEL_EDGE_MARGIN <= anchor <= al + aw - LABEL_EDGE_MARGIN:
+				(lo, hi) = (al + LABEL_EDGE_MARGIN, al + aw - LABEL_EDGE_MARGIN)
+				break
+		room = LabelRoom(anchor, align, tw, obstacles, lo, hi)
+		if room is None:
+			continue
+		if align == "center":
+			# mittig (z. B. Beschreibungszeilen): beidseitig breiter, Trennlinie in der Fenstermitte
+			left = max([ol + ow for (ol, ow) in obstacles if ol + ow <= anchor] + [lo if lo is not None else anchor - tw])
+			right = min([ol for (ol, ow) in obstacles if ol > anchor] + [hi if hi is not None else anchor + tw])
+			over = max(tw // 2 - (anchor - left), tw - tw // 2 - (right - anchor)) + LABEL_GAP
+			needs.append((2 * over, None))
+		elif align == "right":
+			split = max([ol + ow for (ol, ow) in obstacles if ol + ow <= anchor] + [lo if lo is not None else anchor])
+			needs.append((tw + LABEL_GAP - (anchor - split), split))
+		else:
+			split = min([ol for (ol, ow) in obstacles if ol > anchor] + [hi if hi is not None else anchor + tw])
+			needs.append((anchor + tw + LABEL_GAP - split, split))
+	if not needs:
+		return 0
+	need = max([n for (n, s) in needs])
+	need += need & 1
+	splits = [s for (n, s) in needs if s is not None]
+	(rl, rt, rw, rh) = recs[0]["rect"]
+	split = min(splits) if splits else rl + rw // 2
+	shift = {}
+	widened = {}
+	for rec in recs:
+		(l, t, w, h) = rec["rect"]
+		if rec["type"] in LABEL_CONTAINER_TYPES and "width" in rec["node"] and l < split < l + w:
+			widened[id(rec)] = True
+			shift[id(rec)] = 0
+		elif rec["type"] != "text" and l < split < l + w:
+			shift[id(rec)] = need // 2 # kreuzt die Linie (Raster, Feld): bleibt mittig im breiteren Bereich
+		elif rec["type"] == "text" and (rec.get("talign") == "center" or rec["node"].get("all_align") or rec["node"].get("text_horizontal_align") == "center") \
+				and l - rec.get("tw", 0) // 2 <= split <= l + rec.get("tw", 0) - rec.get("tw", 0) // 2:
+			shift[id(rec)] = need // 2 # mittiger Text ueber der Linie: bleibt mittig
+		elif l >= split or (rec["type"] == "text" and l == split):
+			shift[id(rec)] = need
+		else:
+			shift[id(rec)] = 0
+	for rec in recs:
+		node = rec["node"]
+		parent = rec["parent"]
+		if id(rec) in widened:
+			node["width"] = int(node["width"]) + need
+		if not parent:
+			continue
+		auto = 0
+		if id(parent) in widened:
+			auto = need if rec["align"] == "right" else (need // 2 if rec["align"] == "center" else 0)
+		delta = shift[id(rec)] - shift[id(parent)] - auto
+		if delta:
+			node["x"] = int(node.get("x", 0)) + (-delta if rec["align"] == "right" else delta)
+	return need
+
+def LayoutNodeSize(node, imageSize):
+	"""[C-DESIGN-j] Groesse eines Layout-Knotens wie beim Laden (imageSize(path) -> (w, h) oder None)."""
+	kind = node.get("type", "window")
+	size = None
+	if kind in ("button", "radio_button", "toggle_button", "dragbutton") and node.get("default_image"):
+		size = imageSize(node["default_image"])
+	elif kind in ("image", "expanded_image") and node.get("image"):
+		size = imageSize(node["image"])
+		if size and kind == "expanded_image":
+			size = (int(size[0] * float(node.get("x_scale", 1.0))), int(size[1] * float(node.get("y_scale", 1.0))))
+	elif kind == "ani_image" and node.get("images"):
+		size = imageSize(node["images"][0])
+	elif kind == "sliderbar":
+		size = imageSize("d:/ymir work/ui/game/windows/sliderbar.sub") # wie SliderBar.__init__
+	elif kind == "grid_table":
+		try:
+			size = (int(node["x_count"]) * int(node["x_step"]), int(node["y_count"]) * int(node["y_step"]))
+		except (KeyError, TypeError, ValueError):
+			size = None
+	if size:
+		return size
+	try:
+		return (int(node.get("width", 0)), int(node.get("height", 0)))
+	except (TypeError, ValueError):
+		return (0, 0)
+
+class _LayoutMeasure:
+	"""[C-DESIGN-j] Messhilfe zur Laufzeit (unsichtbare ImageBox/TextLine, Ergebnisse gemerkt)."""
+	images = {}
+	texts = {}
+
+	def ImageSize(self, path):
+		key = str(path).lower()
+		if key not in self.images:
+			img = ImageBox()
+			img.LoadImage(path)
+			self.images[key] = (img.GetWidth(), img.GetHeight())
+			img.Hide()
+		return self.images[key]
+
+	def TextWidth(self, text, fontName):
+		key = (fontName, text)
+		if key not in self.texts:
+			line = TextLine()
+			line.SetFontName(fontName)
+			width = 0
+			for part in str(text).replace("\\n", "\n").replace("/n", "\n").split("\n"):
+				wndMgr.SetText(line.hWnd, part.strip(" "))
+				width = max(width, line.GetTextSize()[0])
+			self.texts[key] = width
+		return self.texts[key]
+
+	def NodeTextWidth(self, node):
+		if node.get("fontsize") == "LARGE":
+			font = localeInfo.UI_DEF_FONT_LARGE
+		else:
+			font = node.get("fontname") or localeInfo.UI_DEF_FONT
+		return self.TextWidth(node.get("text", ""), font)
+
+	def TitleWidth(self, text):
+		# Titel: Titelschrift - passt sie nach dem Verbreitern, bleibt sie (Phase-2-Aussehen)
+		return self.TextWidth(text, GetTitleFontName())
+
+def WidenScriptForLabels(body):
+	measure = _LayoutMeasure()
+	return WidenLayoutForLabels(body, lambda node: LayoutNodeSize(node, measure.ImageSize), measure.NodeTextWidth, measure.TitleWidth)
+
+class _TextHover(Window):
+	"""[C-DESIGN-j] unsichtbare Flaeche ueber einer gekuerzten Beschriftung: zeigt den vollen Text als Tooltip;
+	Ziehen bewegt das Fenster wie vorher ("attach")."""
+	def __init__(self):
+		Window.__init__(self)
+		self.AddFlag("attach")
+		self.toolTip = None
+
+	def __del__(self):
+		Window.__del__(self)
+
+	def SetToolTipText(self, text):
+		if not self.toolTip:
+			if "TEXT" not in createToolTipWindowDict:
+				return
+			toolTip = createToolTipWindowDict["TEXT"]()
+			toolTip.SetParent(self)
+			toolTip.SetSize(0, 0)
+			toolTip.SetHorizontalAlignCenter()
+			toolTip.SetOutline()
+			toolTip.Hide()
+			self.toolTip = toolTip
+		self.toolTip.SetPosition(self.GetWidth() // 2, -19)
+		self.toolTip.SetText(text)
+
+	def OnMouseOverIn(self):
+		if self.toolTip:
+			self.toolTip.Show()
+
+	def OnMouseOverOut(self):
+		if self.toolTip:
+			self.toolTip.Hide()
+
+def FitLabels(parent):
+	"""[C-DESIGN-j] Nach dem Laden eines Layouts (nach FitButtonRows): Beschriftungen, die in einen Nachbarn derselben
+	Zeile oder ueber den Rand ihres sichtbaren Elternfensters ragen, mit "..." kuerzen (voller Text im Tooltip).
+	Spaeteres SetText hebt das wieder auf."""
+	children = [c for c in getattr(parent, "Children", ()) if isinstance(c, Window)]
+	labels = [c for c in children if isinstance(c, TextLine) and not isinstance(c, EditLine) and c.IsShow()]
+	if not labels or isinstance(parent, TitleBar):
+		return
+	(px, py) = parent.GetGlobalPosition()
+	pw = parent.GetWidth()
+	rtl = app.IsRTL()
+
+	def textRect(c):
+		(gx, gy) = c.GetGlobalPosition()
+		(tw, th) = c.GetTextSize()
+		(l, t) = (gx - px, gy - py)
+		al = c.textHAlign or "left"
+		if al == "center":
+			l -= tw // 2
+		elif (al == "right") != rtl:
+			l -= tw
+		if c.textVAlign == "center":
+			t -= th // 2
+		return (l, t, tw, max(th, 1))
+
+	visible = isinstance(parent, (Board, ThinBoard, ImageBox, SlotBar, Bar, HorizontalBar, Button)) and pw >= LABEL_MIN_IMAGE
+	solid = (Button, TextLine, ImageBox, AniImageBox, SlotBar, Bar, Box, Bar3D, SlotWindow, ListBox, ListBoxEx, ScrollBar,
+		SliderBar, Gauge, ThinBoard, ComboBox)
+	margin = LABEL_EDGE_MARGIN if isinstance(parent, (Board, ThinBoard)) else 0
+	# Nachbarn: sichtbare Geschwister; unsichtbare Halter (Window/ScriptWindow) zaehlen nicht, wohl aber ihr Inhalt
+	others = []
+
+	def collect(window, depth):
+		for c in getattr(window, "Children", ()):
+			if not isinstance(c, Window) or not c.IsShow():
+				continue
+			if isinstance(c, solid):
+				others.append(c)
+			elif type(c) in (Window, ScriptWindow) and depth < 3:
+				collect(c, depth + 1)
+	collect(parent, 0)
+	for label in labels:
+		label.SetMaxWidth(None)
+		text = label.GetText()
+		if not text.strip() or LabelIsPlaceholder(text):
+			continue
+		(gx, gy) = label.GetGlobalPosition()
+		anchor = gx - px
+		(l, t, tw, th) = textRect(label)
+		al = label.textHAlign or "left"
+		if al != "center" and rtl:
+			al = "left" if al == "right" else "right" # RTL: Text waechst gespiegelt (GrpTextInstance)
+		align = {"left" : "left", "right" : "right", "center" : "center"}[al]
+		obstacles = []
+		for c in others:
+			if c is label:
+				continue
+			if isinstance(c, TextLine) and not isinstance(c, EditLine):
+				if not c.GetText().strip():
+					continue
+				(ol, ot, ow, oh) = textRect(c)
+			else:
+				(cx, cy) = c.GetGlobalPosition()
+				(ol, ot, ow, oh) = (cx - px, cy - py, c.GetWidth(), c.GetHeight())
+			if ow > 0 and oh > 0 and min(t + th, ot + oh) - max(t, ot) >= 4:
+				obstacles.append((ol, ow))
+		(lo, hi) = (None, None)
+		inside = visible and 0 <= t + th // 2 <= parent.GetHeight() # Text steht im Elternfenster (nicht darunter/darueber)
+		if inside and 0 <= anchor <= pw:
+			(lo, hi) = (margin, pw - margin)
+		elif inside:
+			obstacles.append((0, pw)) # Beschriftung vor ihrem Feld
+		room = LabelRoom(anchor, align, tw, obstacles, lo, hi)
+		if room is not None:
+			label.SetMaxWidth(room)
+
+def FitLabelsInTree(root):
+	"""[C-DESIGN-j] Wie FitLabels, aber gegen alle sichtbaren Fenster unter root (nicht nur Geschwister) - fuer
+	Ueberlagerungen, deren Beschriftungen an eigenen Linien haengen (Hilfe-Fenster, root/uihelp.py)."""
+	items = []
+	solid = (Button, TextLine, ImageBox, AniImageBox, SlotBar, Bar, Box, Bar3D, SlotWindow, ListBox, ListBoxEx, ScrollBar,
+		SliderBar, Gauge, ThinBoard, ComboBox)
+
+	def walk(window, path):
+		for c in getattr(window, "Children", ()):
+			if isinstance(c, Window) and c.IsShow() and not isinstance(c, _TextHover):
+				items.append((c, path))
+				walk(c, path + [c])
+	walk(root, [root])
+	rtl = app.IsRTL()
+
+	def rect(c):
+		(gx, gy) = c.GetGlobalPosition()
+		if isinstance(c, TextLine) and not isinstance(c, EditLine):
+			(tw, th) = c.GetTextSize()
+			al = c.textHAlign or "left"
+			if al == "center":
+				gx -= tw // 2
+			elif (al == "right") != rtl:
+				gx -= tw
+			if c.textVAlign == "center":
+				gy -= th // 2
+			return (gx, gy, tw, max(th, 1))
+		return (gx, gy, c.GetWidth(), c.GetHeight())
+
+	for (label, path) in items:
+		if not isinstance(label, TextLine) or isinstance(label, EditLine):
+			continue
+		label.SetMaxWidth(None)
+		text = label.GetText()
+		if not text.strip() or LabelIsPlaceholder(text):
+			continue
+		(l, t, tw, th) = rect(label)
+		anchor = label.GetGlobalPosition()[0]
+		al = label.textHAlign or "left"
+		if al != "center" and rtl:
+			al = "left" if al == "right" else "right"
+		obstacles = []
+		for (c, cpath) in items:
+			if c is label or c in path or not isinstance(c, solid):
+				continue
+			if isinstance(c, TextLine) and not isinstance(c, EditLine) and not c.GetText().strip():
+				continue
+			(ol, ot, ow, oh) = rect(c)
+			if ow > 0 and oh > 0 and min(t + th, ot + oh) - max(t, ot) >= 4:
+				obstacles.append((ol, ow))
+		room = LabelRoom(anchor, al, tw, obstacles, None, None)
+		if room is not None:
+			label.SetMaxWidth(room, path[-1])
 
 class Button(Window):
 	def __init__(self, layer = "UI"):
@@ -2098,6 +2596,10 @@ class TitleBar(Window):
 
 		self.SetSize(width, self.BLOCK_HEIGHT)
 
+		title = getattr(self, "sw2TitleText", None) # [C-DESIGN-j] Titel aus dem Layout: Breite neu pruefen
+		if title:
+			FitTitleFont(title, width - TITLE_CLOSE_SPACE, self)
+
 	def SetCloseEvent(self, event):
 		self.btnClose.SetEvent(event)
 
@@ -2322,6 +2824,7 @@ class BoardWithTitleBar(Board):
 		titleName = TextLine()
 		titleName.SetParent(titleBar)
 		titleName.SetFontName(GetTitleFontName()) # [C-DESIGN-f]
+		titleName.sw2TitleFont = GetTitleFontName() # [C-DESIGN-j]
 		titleName.SetFontColor(*TITLE_TEXT_RGB)
 		titleName.SetPosition(0, 4)
 		titleName.SetWindowHorizontalAlignCenter()
@@ -2354,9 +2857,21 @@ class BoardWithTitleBar(Board):
 		if getattr(self.titleName, "fontName", None) != titleFont:
 			self.titleName.SetFontName(titleFont)
 			self.titleName.SetText("")
+		self.titleName.sw2TitleFont = titleFont # [C-DESIGN-j]
 		self.titleText = name
 		self.titleName.SetText(name)
-		FitTitleFont(self.titleName, self.titleBar.GetWidth() - 38)
+		FitTitleFont(self.titleName, self.titleBar.GetWidth() - TITLE_CLOSE_SPACE, self.titleBar)
+
+	def GetTitleShortfall(self):
+		# [C-DESIGN-j] Pixel, die dem Titel in der Titelschrift neben dem Schliessen-Knopf fehlen (gerade Zahl, 0 = passt)
+		# - fuer einfache Dialoge, die dann breiter werden (uicommon.InputDialog, uipickmoney)
+		text = getattr(self, "titleText", None)
+		if not text:
+			return 0
+		need = _LayoutMeasure().TitleWidth(text) - (self.titleBar.GetWidth() - TITLE_CLOSE_SPACE)
+		if need <= 0:
+			return 0
+		return need + (need & 1)
 
 	def SetCloseEvent(self, event):
 		self.titleBar.SetCloseEvent(event)
@@ -3303,6 +3818,13 @@ class PythonScriptLoader(object):
 		Body = self.ScriptDictionary["window"]
 		self.CheckKeyList("window", Body, self.BODY_KEY_LIST)
 
+		# [C-DESIGN-j] einfache Dialoge werden breiter, wenn Beschriftungen oder Titel nicht passen
+		if os.path.basename(FileName.replace("\\", "/")).lower() in LABEL_WIDEN_LAYOUTS:
+			try:
+				WidenScriptForLabels(Body)
+			except Exception as err:
+				dbg.TraceError("WidenScriptForLabels %s: %s" % (FileName, err))
+
 		window.ClearDictionary()
 		self.InsertFunction = window.InsertChild
 
@@ -3517,6 +4039,8 @@ class PythonScriptLoader(object):
 
 		# [C-DESIGN-i] gewachsene Knoepfe einer Zeile gegen ihre Nachbarn verteilen
 		FitButtonRows(parent)
+		# [C-DESIGN-j] Beschriftungen, die trotzdem ueberstehen: "..." + Tooltip
+		FitLabels(parent)
 
 	def CheckKeyList(self, name, value, key_list):
 
@@ -3801,6 +4325,8 @@ class PythonScriptLoader(object):
 
 		elif isinstance(parentWindow, TitleBar): # [C-DESIGN-f] Fenstertitel in der Titelschrift
 			window.SetFontName(GetTitleFontName())
+			window.sw2TitleFont = GetTitleFontName() # [C-DESIGN-j]
+			parentWindow.sw2TitleText = window
 
 		if "text_horizontal_align" in value:
 			if "left" == value["text_horizontal_align"]:
@@ -3838,10 +4364,11 @@ class PythonScriptLoader(object):
 				window.SetOutline()
 		if True == ("text" in value):
 			window.SetText(value["text"])
-			if isinstance(parentWindow, TitleBar) and not ("fontsize" in value or "fontname" in value):
-				FitTitleFont(window, parentWindow.GetWidth() - 38) # [C-DESIGN-f]
 
 		self.LoadDefaultData(window, value, parentWindow)
+
+		if "text" in value and isinstance(parentWindow, TitleBar) and not ("fontsize" in value or "fontname" in value):
+			FitTitleFont(window, parentWindow.GetWidth() - TITLE_CLOSE_SPACE, parentWindow) # [C-DESIGN-f], [C-DESIGN-j] nach der Lage (Tooltip-Flaeche)
 
 		return True
 

@@ -106,6 +106,12 @@ class InputDialog(ui.ScriptWindow):
 
 	def SetTitle(self, name):
 		self.board.SetTitleName(name)
+		# [C-DESIGN-j] zu langer Titel (z. B. "Name des privaten Ladens"): Dialog breiter statt "..." - Inhalt ist mittig
+		self.sw2TitleWidth = 0
+		need = self.board.GetTitleShortfall()
+		if need > 0:
+			self.sw2TitleWidth = self.GetWidth() + need
+			self.SetBoardWidth(self.sw2TitleWidth - 50)
 
 	def SetNumberMode(self):
 		self.inputValue.SetNumberMode()
@@ -129,6 +135,7 @@ class InputDialog(ui.ScriptWindow):
 			self.inputValue.SetPosition(self.inputValue.GetWidth(), 0)
 
 	def SetBoardWidth(self, width):
+		width = max(width, getattr(self, "sw2TitleWidth", 0) - 50) # [C-DESIGN-j] nicht schmaler als der Titel braucht
 		self.SetSize(max(width + 50, 160), self.GetHeight())
 		self.board.SetSize(max(width + 50, 160), self.GetHeight())	
 		if self.IsRTL():
