@@ -1140,3 +1140,32 @@ Nicht geändert (kein Yang-Betrag oder nicht vom Client auszuwerten): Won-Felder
 
 ### Offene Punkte
 - ⚑ **Projektinhaber – Windows:** Packs `root`, `uiscript`, `locale` neu bauen; Sichtprüfung: Fallenlassen, Handel, Privatladen-Preis (Tastatur inkl. `.`/`,`, Layout des breiteren Dialogs), Stapel teilen unverändert.
+
+---
+
+## `cl:[F-16]` — Inventar mit 4 Seiten (Client)
+
+- **Zeit / Modell:** 27./28.12.2026 · Claude (Unteragent). Auftrag Projektinhaber 27.12.2026 15:53: „Erweiterte auf 4 Inventarseiten …“. Server-Teil und Feldaufteilung: `src:Documents/DONE.md` „`[F-16]` — Inventar mit 4 Seiten“ (m2dev-server-src).
+- **Branch:** nur `ki`, `main` unberührt (cl-src `1fa22c8`, cl `565a4a0`). `[F-15]` (Won-Zeile), `[C-DESIGN-h]` (Stern, Münze) und `[F-17]` (k-Eingabe, `root/uicommon.py` nicht angefasst) bleiben unverändert.
+- **Commits:** `src@003bd3c` (C++), `src@910ad20` (Werkzeuge), `cl@ad34f9a1` (Python, Layouts, Texte), Doku.
+
+### C++ (`src:src/UserInterface/`)
+- `GameType.h` Z. 41: `c_Inventory_Page_Count` 2 → **4** (`c_ItemSlot_Count` 180); Z. 121/122: `c_DragonSoul_Equip_Reserved_Count` = 0 (wie Server `DRAGON_SOUL_DECK_RESERVED_MAX_NUM` 0). Daraus: Ausrüstung 180..211, Drachenstein 212..223, Gürtel 224..239, `c_Inventory_Count` 240. `static_assert` Z. 139–143 (gleiche Werte wie Server, alles < 255).
+- `PythonPlayerModule.cpp` Z. 2080: neue Konstante `player.INVENTORY_PAGE_COUNT` (4). `player.EQUIPMENT_SLOT_START`, `item.EQUIPMENT_BELT`, `item.BELT_INVENTORY_SLOT_START`, `player.DRAGON_SOUL_EQUIPMENT_SLOT_START` leiten sich ab.
+- Paketformate unverändert (Feldnummern als `TItemPos.cell` WORD bzw. Schnellleiste BYTE < 255).
+
+### Oberfläche (`cl:assets/`)
+- `uiscript/inventorywindow.py` und `locale/ae/ui/inventorywindow.py`: zwei große Reiter (78 px) → **vier kleine Reiter I, II, III, IV** (`tab_button_small_0x.sub`, 32×19 – dieselben Phase-2-Bilder wie die Ausrüstungs-Reiter I/II: dunkel, silberne Ziffern, aktiv mit rotem Strich) bei x = 10/51/93/134, y wie vorher (33 + 191); Fensterhöhe unverändert 587 (Won-Zeile `[F-15]` und Titelstern `[C-DESIGN-h]` bleiben). `EQUIPMENT_START_INDEX` = `player.EQUIPMENT_SLOT_START` statt fest 90 (auch `beltinventorywindow.py`, dort ungenutzt).
+- `root/uiinventory.py` Z. 313 ff.: Reiter per Schleife über `player.INVENTORY_PAGE_COUNT`, `SetInventoryPage` löst alle anderen Reiter (vorher `1-page`). Seitenrechnung (`inventoryPageIndex * INVENTORY_PAGE_SIZE`) war schon allgemein; Ziehen/Ablegen zwischen Seiten, Schnellleiste, Handel, Laden, Lager arbeiten mit der globalen Feldnummer.
+- `root/uiselectitem.py` Z. 83: Auswahl „Stein einsetzen“ über alle 4 Seiten (vorher `INVENTORY_PAGE_SIZE*2`).
+- Texte `INVENTORY_PAGE_BUTTON_TOOLTIP_3/_4` in allen 17 `locale_interface.txt` (Muster der vorhandenen 1/2: „3. Inventar“, „4. Inventory“, `fr` „3e inventaire“, `it` „3° Inventario“, `br` „Inventário III/IV“).
+- Keine Tastenkürzel für Seiten vorhanden (unverändert). `game.py` Strg+J sucht Reittier-Gegenstände weiter nur auf Seite 1 (wie vorher).
+
+### Prüfung (Linux, kein echter Client)
+- `py_compile` ok; `pyflakes` (root, uiscript, locale): 844 Meldungen vorher wie nachher, **keine neue**; `keycheck_all.py` unverändert 41 Befunde; Tooltips 3/4 in 17/17 Sprachen; `check_assets.py … --base HEAD`: Formatfehler 0, 0 neu fehlende Bildpfade, `.sub` 1.572 geprüft (keine neuen Bilder).
+- Server-Tests mit dem Testclient prüfen dieselben Felder, die dieser Client sendet (Seiten 3/4, Ausrüstung 180 ff., Gürtel 224 ff., Schnellleiste).
+- **Simulation** (Pillow-Nachbau, `src:tools/design/preview.py inv4`) → `/tmp/f16/preview/`: `inv4_vorher_1280x720_seite1.png`, `inv4_neu_{1280x720,1024x768,1920x1080}_seite{1,3,4}.png`, `inv4_reiter_{vorher,neu_*}_zoom.png`, `inv4_neu_1280x720_fenster.png`; Fenster passt bei 1024×768 (x 848, y 144) und 1280×720 (x 1104, y 96).
+- **CI** `ki` (Lauf `52131255154`, `src@910ad20`): grün; nur die 2 bekannten fremden Warnungen.
+
+### Offene Punkte
+- ⚑ **Projektinhaber – Windows:** neue `Metin2.exe` (CI-Artefakt) und Packs `root`, `uiscript`, `locale` **nur zusammen mit dem neuen Server** (`[F-16]`, Migration vorher); Sichtprüfung `client_design.md` Kap. 3.2 (`[F-16]`).
