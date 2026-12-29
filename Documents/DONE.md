@@ -1318,3 +1318,12 @@ Server `src/game/exchange.h` `EXCHANGE_GRID_WIDTH/HEIGHT`, Client `PythonExchang
 
 ### Offene Punkte
 - ⚑ **Projektinhaber – Windows:** neue `Metin2.exe` (CI-Artefakt) und Pack `uiscript` **nur zusammen mit dem neuen Server** (`[F-18]`): eine alte exe kennt nur 12 Felder und zeigt Gegenstände an Feld 12–23 nicht an (der Handel ginge trotzdem durch!) – deshalb nie neuen Server mit alter exe. Neue exe + altes `uiscript` zeigt nur 4 × 3 Felder. Sichtprüfung `client_design.md` Kap. 3.2 (`[F-18]`).
+
+## `cl:[R2-15]`/`[G-13]` — Werkzeuge und CI (Run2 B3)
+
+Stand 29.12.2026 · Claude (Unteragent B3). Auftrag Projektinhaber 29.12.2026 17:17 (wörtlich): „Ja starte parallel“.
+- **Branch-Prüfung:** nur `ki`; `main` unverändert (cl-src `1fa22c8`, cl `565a4a0`).
+- **`cl-src@7c586f6`:** `tools/python/keycheck_all.py` ([G-06]-Schlüsselprüfung, vorher nur in der Arbeitsumgebung) – Pfad aus Argument, `M2DEV_CLIENT` oder `../m2dev-client`; Vergleich mit `tools/python/keycheck_baseline.txt` (41 bekannte Befunde: 17 × `LOGIN_FAILURE_TIMEOUT`, 17 × `TOOLTIP_NEXT_SKILL_LEVEL_3`, 7 × ae-Tiling `[G-07]`), Exit 1 nur bei neuem Befund. Lokal: 17 Sprachen, 765 Referenzen, 41 bekannt / 0 neu.
+- **`cl-src@c0c5184`:** `.github/workflows/main.yml` neuer Job **`python-tools`** (ubuntu-24.04): Checkout `m2dev-client` vom gleichen Branch nur `assets/root`, `assets/uiscript/uiscript`, `assets/locale/locale/*/locale_game.txt` (sparse, ohne Blobs), dann `test_moneyinput.py -v` und `keycheck_all.py`. Alle Actions per Commit-SHA mit Versionskommentar (`actions/checkout` v4.4.0, `actions/upload-artifact` v4.6.2, `microsoft/setup-msbuild` v2.0.0 – jeweils der Stand des bisherigen Major-Tags).
+- **CI:** Lauf `52572161454` (`cl-src@c0c5184`) grün – `python-tools` 15 s, Windows-Build 8:50 min. Push startet keinen Lauf (Start per `gh workflow run main.yml --ref ki`).
+- **Server-Seite:** Paketgrößen Server ↔ Client (`src:tests/packets/compare_sizes.py`, 142 Typen, 4 bekannte Unterschiede) und das `[2b-10]`-Rahmengerüst (321/321) laufen im Server-Job `linux-asan` gegen die Header dieses Repos (gleicher Branch) – Lauf `52600967748` grün. Einzelheiten `src:Documents/DONE.md` „`[R2-15]`/`[G-13]`“.
