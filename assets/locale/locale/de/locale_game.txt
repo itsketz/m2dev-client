@@ -876,8 +876,8 @@ REGISTER_ERR_RATE_LIMIT	Zu viele Versuche. Bitte versuche es später erneut.
 REGISTER_ERR_BUSY	Der Server ist ausgelastet. Bitte versuche es gleich noch einmal.
 REGISTER_ERR_ERROR	Das Konto konnte nicht erstellt werden.\nBitte versuche es später erneut.
 REGISTER_ERR_CONNECTION	Die Verbindung zum Server wurde unterbrochen.\nBitte versuche es erneut.
-REGISTER_OK_CONFIRM	Konto erstellt! Wir haben dir eine E-Mail geschickt.\nBitte bestätige deine E-Mail-Adresse über den Link,\ndanach kannst du dich einloggen.\nLöschcode für Charaktere: %s (bitte notieren)
-REGISTER_OK	Konto erstellt! Du kannst dich jetzt einloggen.\nLöschcode für Charaktere: %s (bitte notieren)
+REGISTER_OK_CONFIRM	Konto erstellt! Wir haben dir eine E-Mail geschickt.\nBitte bestätige deine E-Mail-Adresse über den Link,\ndanach kannst du dich einloggen.\nLöschcode für Charaktere: %s\nNur jetzt sichtbar - bitte notieren!\n(Vergessen? Auf der Website zurücksetzen.)
+REGISTER_OK	Konto erstellt! Du kannst dich jetzt einloggen.\nLöschcode für Charaktere: %s\nNur jetzt sichtbar - bitte notieren!\n(Vergessen? Auf der Website zurücksetzen.)
 LOGIN_FAILURE_UNCONFIRMED	Bitte bestätige zuerst deine E-Mail-Adresse.
 EXCHANGE_WON	Won anbieten
 EXCHANGE_NO_WON	Du besitzt keine Won.

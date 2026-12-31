@@ -879,8 +879,8 @@ REGISTER_ERR_RATE_LIMIT	Too many attempts. Please try again later.
 REGISTER_ERR_BUSY	The server is busy. Please try again in a moment.
 REGISTER_ERR_ERROR	The account could not be created.\nPlease try again later.
 REGISTER_ERR_CONNECTION	The connection to the server was lost.\nPlease try again.
-REGISTER_OK_CONFIRM	Account created! We have sent you an e-mail.\nPlease confirm your e-mail address with the link,\nthen you can log in.\nCharacter deletion code: %s (please write it down)
-REGISTER_OK	Account created! You can log in now.\nCharacter deletion code: %s (please write it down)
+REGISTER_OK_CONFIRM	Account created! We have sent you an e-mail.\nPlease confirm your e-mail address with the link,\nthen you can log in.\nCharacter deletion code: %s\nShown only now - please write it down!\n(Forgotten? Reset it on the website.)
+REGISTER_OK	Account created! You can log in now.\nCharacter deletion code: %s\nShown only now - please write it down!\n(Forgotten? Reset it on the website.)
 LOGIN_FAILURE_UNCONFIRMED	Please confirm your e-mail address first.
 EXCHANGE_WON	Offer Won
 EXCHANGE_NO_WON	You do not have any Won.
